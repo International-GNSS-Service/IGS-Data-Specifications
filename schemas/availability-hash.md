@@ -45,7 +45,19 @@ To maximize ingestion throughput (zero-allocation hashing) and ensure cross-plat
 | `10`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
 | `11-12`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
 | `13-14`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                      |
-| `15`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which specific measurements (Code, Phase, Doppler, SNR, etc.) are present and non-null for this epoch. _(See `availability-dictionary.md` for exact bit definitions)._                                            |
+| `15`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which observables are present and non-null for this epoch (see [bit definition](#observable-mask-bit-definitions)).                                                                                               |
+
+#### 3.2.1 Observable Mask Bit Definitions
+
+A bit value of `0` means the observable is missing (or null) for this epoch; `1` means it is present. For example, a mask of `0b00000011` (`0x03`) indicates that Code and Phase are present, while Doppler and SNR are absent.
+
+| Bit | Observable | Description                                  |
+| --- | ---------- | -------------------------------------------- |
+| 0   | Code       | Pseudorange measurement (e.g., C1C)          |
+| 1   | Phase      | Carrier phase measurement (e.g., L1C)        |
+| 2   | Doppler    | Doppler shift measurement (e.g., D1C)        |
+| 3   | SNR        | Signal-to-noise ratio (e.g., S1C)            |
+| 4–7 | _Reserved_ | Must be set to `0` for forward compatibility |
 
 ## 4. Aggregation & The Synchronization Protocol
 
