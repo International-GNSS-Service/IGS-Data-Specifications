@@ -1,6 +1,6 @@
 # GNSS Observations Schema Specification
 
-**Version:** 1.0.0
+**Version:** 0.1.0
 
 **Domain:** Storage & Data Access
 
@@ -48,11 +48,11 @@ Currently, this specification uses a single, global identifier for spatial origi
 
 Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis.
 
-| Field          | Type             | Required | Description                                                                                                                       |
-| -------------- | ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `epoch`        | `timestamp(ns)`  | **Yes**  | The base timestamp in GPS Time (nanosecond precision natively supported by Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000000`). |
-| `epoch_pico`   | `uint16`         | **Yes**  | Picosecond remainder (range: `0–999`). Ensures lossless compatibility with the sub-nanosecond precision introduced in RINEX 4.02. |
-| `clock_offset` | `float64`        | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                         |
+| Field          | Type            | Required | Description                                                                                                                       |
+| -------------- | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `epoch`        | `timestamp(ns)` | **Yes**  | The base timestamp in GPS Time (nanosecond precision natively supported by Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000000`). |
+| `epoch_pico`   | `uint16`        | **Yes**  | Picosecond remainder (range: `0–999`). Ensures lossless compatibility with the sub-nanosecond precision introduced in RINEX 4.02. |
+| `clock_offset` | `float64`       | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                         |
 
 ### 4.3 Observation Dimensions
 

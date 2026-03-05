@@ -1,6 +1,6 @@
 # GNSS Observation Availability Hash
 
-**Version:** 1.0.0
+**Version:** 0.1.0
 
 **Domain:** Storage & Data Synchronization
 
@@ -38,14 +38,14 @@ To maximize ingestion throughput (zero-allocation hashing) and ensure cross-plat
 
 ### 3.2 Payload Layout
 
-| Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                     |
-| ----------- | ------------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Nanoseconds since the GPS Time Epoch (Midnight, Jan 6, 1980). _Must be GPS Time to avoid UTC leap-second anomalies._                                                                            |
+| Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                                                                |
+| ----------- | ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Nanoseconds since the GPS Time Epoch (Midnight, Jan 6, 1980). _Must be GPS Time to avoid UTC leap-second anomalies._                                                                                                                       |
 | `8-9`       | **Epoch Pico**      | `uint16`  | 2 bytes | Picosecond remainder beyond nanosecond precision (valid range: `0–999`). Derived from the `epoch_pico` field in the [Observation Schema](./observation-spec.md). Set to `0` for data sources that do not provide sub-nanosecond precision. |
-| `10`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                     |
-| `11-12`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                           |
-| `13-14`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                           |
-| `15`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which specific measurements (Code, Phase, Doppler, SNR, etc.) are present and non-null for this epoch. _(See `availability-dictionary.md` for exact bit definitions)._ |
+| `10`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
+| `11-12`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
+| `13-14`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                      |
+| `15`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which specific measurements (Code, Phase, Doppler, SNR, etc.) are present and non-null for this epoch. _(See `availability-dictionary.md` for exact bit definitions)._                                            |
 
 ## 4. Aggregation & The Synchronization Protocol
 
