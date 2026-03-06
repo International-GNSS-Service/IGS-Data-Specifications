@@ -58,11 +58,29 @@ Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during t
 
 These fields define the specific target and signal of the measurement.
 
-| Field           | Type     | Required | Description                                                                                                   |
-| --------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                           |
-| `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                                  |
-| `signal`        | `string` | **Yes**  | The standard 2-character RINEX 3/4 observation code defining the band and attribute (e.g., `1C`, `2W`, `5Q`). |
+| Field           | Type     | Required | Description                                                                                              |
+| --------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                      |
+| `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                             |
+| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See below. |
+
+#### The `signal` Code
+
+RINEX 3/4 identifies every observation with a three-character code composed of three positional components:
+
+| Position | Name          | Description                                                                                          | Examples           |
+| -------- | ------------- | ---------------------------------------------------------------------------------------------------- | ------------------ |
+| 1st      | **Type**      | The observable type: pseudorange (`C`), carrier phase (`L`), Doppler (`D`), or SNR (`S`).            | `C`, `L`, `D`, `S` |
+| 2nd      | **Band**      | The frequency band digit, constellation-dependent (e.g., `1` = L1/G1/E1, `2` = L2/G2, `5` = L5/E5a). | `1`, `2`, `5`, `7` |
+| 3rd      | **Attribute** | The tracking mode or channel (e.g., `C` = C/A, `W` = Z-tracking, `Q` = pilot, `L` = L2C long code).  | `C`, `W`, `P`, `Q` |
+
+For example, `C1W` is a pseudorange (`C`) on band 1 (`1`) using Z-tracking (`W`).
+
+This schema's long columnar structure already separates the observable type into dedicated columns (`code`, `phase`, `doppler`, `snr`), so the first character is redundant. The `signal` field therefore stores only the **band + attribute** pair — the second and third characters — as a 2-character code (e.g., `1W`, `2W`, `5Q`).
+
+> _Refer to **§5.2.17 Observation Codes** in the [RINEX 4.02 format specification](https://files.igs.org/pub/data/format/rinex_4.02.pdf) for more detail on the three-character code._
+
+> _Legacy RINEX 2.11 codes lack the attribute character and must be resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
 
 ### 4.4 The Measurements (Observables)
 
@@ -86,3 +104,70 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 | `boc_tracking`         | `bool`    | **Yes**  | Indicates BOC-tracking of an MBOC-modulated signal (which may suffer from increased noise). Unpacked from RINEX LLI (Bit 2).                                                                                                                            |
 | `lock_time`            | `float64` | No       | Continuous tracking lock time in seconds. Decoded from the raw RTCM `lock_time_indicator` (DF402) so the data is physically meaningful at query time. _(Must be re-encoded according to RTCM range mappings if streaming back to legacy RTCM formats)._ |
 | `epoch_flag`           | `uint8`   | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
+
+---
+
+## Appendix A: RINEX 2.11 Signal Code Mapping
+
+### A.1 The Problem
+
+RINEX 2.11 uses only a two-character observation descriptor (e.g., `P1`, `L2`) composed of an observable type and a band digit. Unlike RINEX 3/4 (see [Section 4.3](#the-signal-code)), no attribute character exists. This creates a fundamental ambiguity: a column labeled `L2` could contain L2C (civil) or L2W (semicodeless Z-tracking) observations depending on the receiver and its configuration. The RINEX 2.11 format provides no mechanism to resolve this at the file level.
+
+Because this schema requires every row to carry a concrete `signal` value, ingesting RINEX 2.11 data requires a deterministic mapping from the legacy codes to RINEX 3/4 signal codes. The mapping below documents default assumptions to apply **only when a RINEX 2.11 file is the sole available source**. When better information exists, it should be used instead:
+
+- **Receiver binary data** (e.g., Septentrio SBF, Trimble T0x) carries the full signal identity and can be converted to unambiguous RINEX 3/4 codes without assumptions.
+- **A priori knowledge** of the receiver configuration or station setup (e.g., from sitelogs or operator documentation) can be used to assign the correct attribute directly.
+
+### A.2 Default Mapping Tables
+
+These tables define the assumed RINEX 3/4 signal code for each RINEX 2.11 observation code, per constellation. The mapping applies identically across all measurement types (pseudorange, carrier phase, Doppler, SNR) — only the resolved `signal` value is shown.
+
+#### GPS
+
+| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                                         |
+| ------------ | ----------------- | ------------------ | ------------------------------------------------- |
+| `C1`         | `1C`              | `x1C`              | C/A code on L1.                                   |
+| `P1`         | `1W`              | `x1W`              | P(Y)-code / Z-tracking on L1 under Anti-Spoofing. |
+| `C2`         | `2L`              | `x2L`              | L2C civil long code.                              |
+| `P2`         | `2W`              | `x2W`              | P(Y)-code / Z-tracking on L2 under Anti-Spoofing. |
+| `x5`         | `5Q`              | `x5Q`              | L5 Q-channel (pilot).                             |
+| `x1` (L,D,S) | `1C`              | `x1C`              | Phase/Doppler/SNR assumed C/A on L1.              |
+| `x2` (L,D,S) | `2W`              | `x2W`              | Phase/Doppler/SNR assumed Z-tracking on L2.       |
+
+> **Key decision:** GPS `P1`/`P2` map to the `W` (Z-tracking) attribute, not `P`, because the vast majority of legacy GPS RINEX 2 files were produced by geodetic receivers operating under Anti-Spoofing, where the receiver reconstructs the P-code via codeless or semicodeless techniques — which RINEX 3 designates as `W`.
+
+#### GLONASS
+
+| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                            |
+| ------------ | ----------------- | ------------------ | ------------------------------------ |
+| `C1`         | `1C`              | `x1C`              | Standard-accuracy C/A code on G1.    |
+| `P1`         | `1P`              | `x1P`              | High-accuracy P-code on G1.          |
+| `C2`         | `2C`              | `x2C`              | C/A code on G2.                      |
+| `P2`         | `2P`              | `x2P`              | High-accuracy P-code on G2.          |
+| `x1` (L,D,S) | `1C`              | `x1C`              | Phase/Doppler/SNR assumed C/A on G1. |
+| `x2` (L,D,S) | `2C`              | `x2C`              | Phase/Doppler/SNR assumed C/A on G2. |
+
+> **Key decision:** GLONASS `P1`/`P2` map to the `P` attribute (not `W`), because GLONASS does not employ Anti-Spoofing and receivers track the P-code directly.
+
+#### Galileo
+
+| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                 |
+| ------------ | ----------------- | ------------------ | ------------------------- |
+| `x1`         | `1C`              | `x1C`              | E1 OS (Open Service).     |
+| `x5`         | `5Q`              | `x5Q`              | E5a Q-channel (pilot).    |
+| `x7`         | `7Q`              | `x7Q`              | E5b Q-channel (pilot).    |
+| `x8`         | `8Q`              | `x8Q`              | E5(a+b) AltBOC Q-channel. |
+| `x6`         | `6C`              | `x6C`              | E6 PRS.                   |
+
+#### SBAS
+
+| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale            |
+| ------------ | ----------------- | ------------------ | -------------------- |
+| `x1`         | `1C`              | `x1C`              | L1 C/A.              |
+| `x5`         | `5I`              | `x5I`              | L5 I-channel (data). |
+
+### A.3 Limitations & Caveats
+
+- **The mapping is assumption-based.** RINEX 2.11 is inherently ambiguous for the tracking attribute. The defaults above reflect the most common geodetic receiver configurations, but individual files may contain observations from a different tracking mode than assumed.
+- **No `_` or `U` sentinel values.** Rather than storing an "unknown" marker (e.g., `1_` or `1U`), the schema always resolves to a concrete signal code at ingestion time. This avoids propagating ambiguity into downstream analysis, at the cost of being potentially wrong for edge-case files.
+- **RINEX 2 codes not listed in these tables are dropped** during ingestion, as no safe default mapping exists for them.
