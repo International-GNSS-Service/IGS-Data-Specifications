@@ -4,10 +4,9 @@ This repository contains schema definitions, curated resources, and service spec
 
 The project provides:
 
-- Schema definitions for common GNSS exchange formats
-- Curated lists of useful software packages for GNSS processing and data handling
-- API specifications for GNSS data services (station, availability, observations)
-- An OpenAPI specification generated with FastAPI for standardized service interfaces
+- [Schema](./schemas/) definitions for common GNSS exchange formats
+- Curated lists of useful [software packages](./software/) for GNSS processing and data handling
+- [API specifications](./web_services/) for GNSS data services (station, availability, observations) including an OpenAPI specification generated with FastAPI for standardized service interfaces
 
 ## Goals
 
