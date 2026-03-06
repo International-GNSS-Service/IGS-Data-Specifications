@@ -80,7 +80,7 @@ This schema's long columnar structure already separates the observable type into
 
 > _Refer to **Table 10 : RINEX Version 4.02 GPS Observation Codes** in the [RINEX 4.02 format specification](https://files.igs.org/pub/data/format/rinex_4.02.pdf) for more detail on the three-character code._
 
-> _For how legacy RINEX 2.11 codes (which lack the attribute character) are resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
+> _Legacy RINEX 2.11 codes lack the attribute character and must be resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
 
 ### 4.4 The Measurements (Observables)
 
