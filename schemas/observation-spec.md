@@ -113,7 +113,10 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 
 RINEX 2.11 uses only a two-character observation descriptor (e.g., `P1`, `L2`) composed of an observable type and a band digit. Unlike RINEX 3/4 (see [Section 4.3](#the-signal-code)), no attribute character exists. This creates a fundamental ambiguity: a column labeled `L2` could contain L2C (civil) or L2W (semicodeless Z-tracking) observations depending on the receiver and its configuration. The RINEX 2.11 format provides no mechanism to resolve this at the file level.
 
-Because this schema requires every row to carry a concrete `signal` value, ingesting RINEX 2.11 data requires a deterministic mapping from the legacy codes to RINEX 3/4 signal codes. The mapping below documents the default assumptions applied during ingestion.
+Because this schema requires every row to carry a concrete `signal` value, ingesting RINEX 2.11 data requires a deterministic mapping from the legacy codes to RINEX 3/4 signal codes. The mapping below documents default assumptions to apply **only when a RINEX 2.11 file is the sole available source**. When better information exists, it should be used instead:
+
+- **Receiver binary data** (e.g., Septentrio SBF, Trimble T0x) carries the full signal identity and can be converted to unambiguous RINEX 3/4 codes without assumptions.
+- **A priori knowledge** of the receiver configuration or station setup (e.g., from sitelogs or operator documentation) can be used to assign the correct attribute directly.
 
 ### A.2 Default Mapping Tables
 
