@@ -40,7 +40,7 @@ To maximize ingestion throughput (zero-allocation hashing) and ensure cross-plat
 
 | Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                                                                |
 | ----------- | ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Nanoseconds since the GPS Time Epoch (Midnight, Jan 6, 1980). _Must be GPS Time to avoid UTC leap-second anomalies._                                                                                                                       |
+| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Nanoseconds since the Unix Epoch (Midnight, Jan 1, 1970) expressed in **GPS Time** (i.e., without UTC leap-second corrections).                                                                                                            |
 | `8-9`       | **Epoch Pico**      | `uint16`  | 2 bytes | Picosecond remainder beyond nanosecond precision (valid range: `0–999`). Derived from the `epoch_pico` field in the [Observation Schema](./observation-spec.md). Set to `0` for data sources that do not provide sub-nanosecond precision. |
 | `10`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
 | `11-12`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
@@ -135,7 +135,7 @@ import (
 func GenerateAvailabilityHash(epochNs uint64, epochPico uint16, sys byte, prn uint16, sig [2]byte, obsMask uint8) uint64 {
 	var buf [16]byte
 
-	// 1. Epoch (8 bytes, Little-Endian)
+	// 1. Epoch in GPS Time as nanoseconds since Unix Epoch (8 bytes, Little-Endian)
 	binary.LittleEndian.PutUint64(buf[0:8], epochNs)
 
 	// 2. Epoch Pico Remainder (2 bytes, Little-Endian)
@@ -172,7 +172,7 @@ def generate_availability_hash(epoch_ns: int, epoch_pico: int, sys: bytes, prn: 
     """
     Format string breakdown:
       '<'  : Little-Endian AND disables automatic padding (CRITICAL)
-      'Q'  : uint64 (8 bytes) - Epoch
+      'Q'  : uint64 (8 bytes) - Epoch (GPS Time, nanoseconds since Unix Epoch)
       'H'  : uint16 (2 bytes) - Epoch Pico Remainder
       'c'  : char   (1 byte)  - Constellation
       'H'  : uint16 (2 bytes) - PRN
