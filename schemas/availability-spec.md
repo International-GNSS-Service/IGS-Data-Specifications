@@ -131,7 +131,7 @@ Query engines reading legacy data files will natively interpret the missing `sat
 
 The `signal_mask` is a 64-bit unsigned integer located inside each constellation struct. It tracks the presence of distinct RINEX 4.02 observation codes (Band + Attribute, e.g., `1C`, `2W`).
 
-Because this mask is scoped _per constellation struct_, the bits are mapped according to the specific signals broadcast by that constellation. The mapping uses the formula: `Bit Index = Signal ID - 1`, where Signal IDs are assigned sequentially per constellation starting at 1.
+Because this mask is scoped _per constellation struct_, the bits are mapped according to the specific signals broadcast by that constellation.
 
 #### GPS Signal Mapping (`gps.signal_mask`)
 
