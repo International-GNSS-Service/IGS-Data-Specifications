@@ -219,6 +219,8 @@ Because this mask is scoped _per constellation struct_, the bits are mapped acco
 
 #### QZSS Signal Mapping (`qzss.signal_mask`)
 
+_Note: L1Sb (`1B`) is excluded. RINEX 4.02 Table 14 assigns no QZSS-specific observation codes for L1Sb; receivers tracking this signal use the SBAS observation codes._
+
 | Bit Index | RINEX Code | Description           |
 | --------- | ---------- | --------------------- |
 | `0`       | `1C`       | L1 C/A                |
@@ -227,22 +229,21 @@ Because this mask is scoped _per constellation struct_, the bits are mapped acco
 | `3`       | `1L`       | L1C (P)               |
 | `4`       | `1X`       | L1C (D+P)             |
 | `5`       | `1Z`       | L1S / L1-SAIF         |
-| `6`       | `1B`       | L1Sb                  |
-| `7`       | `2S`       | L2C (M)               |
-| `8`       | `2L`       | L2C (L)               |
-| `9`       | `2X`       | L2C (M+L)             |
-| `10`      | `5I`       | L5 I (Block I+II)     |
-| `11`      | `5Q`       | L5 Q (Block I+II)     |
-| `12`      | `5X`       | L5 I+Q (Block I+II)   |
-| `13`      | `5D`       | L5S(I) (Block II)     |
-| `14`      | `5P`       | L5S(Q) (Block II)     |
-| `15`      | `5Z`       | L5S(I+Q) (Block II)   |
-| `16`      | `6S`       | L6D (Block I LEX)     |
-| `17`      | `6L`       | L6P (Block I LEX)     |
-| `18`      | `6X`       | L6(D+P) (Block I LEX) |
-| `19`      | `6E`       | L6E (Block II)        |
-| `20`      | `6Z`       | L6(D+E) (Block II)    |
-| `21-63`   | -          | _Reserved_            |
+| `6`       | `2S`       | L2C (M)               |
+| `7`       | `2L`       | L2C (L)               |
+| `8`       | `2X`       | L2C (M+L)             |
+| `9`       | `5I`       | L5 I (Block I+II)     |
+| `10`      | `5Q`       | L5 Q (Block I+II)     |
+| `11`      | `5X`       | L5 I+Q (Block I+II)   |
+| `12`      | `5D`       | L5S(I) (Block II)     |
+| `13`      | `5P`       | L5S(Q) (Block II)     |
+| `14`      | `5Z`       | L5S(I+Q) (Block II)   |
+| `15`      | `6S`       | L6D (Block I LEX)     |
+| `16`      | `6L`       | L6P (Block I LEX)     |
+| `17`      | `6X`       | L6(D+P) (Block I LEX) |
+| `18`      | `6E`       | L6E (Block II)        |
+| `19`      | `6Z`       | L6(D+E) (Block II)    |
+| `20-63`   | -          | _Reserved_            |
 
 #### BeiDou Signal Mapping (`beidou.signal_mask`)
 
