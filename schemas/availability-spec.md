@@ -67,7 +67,7 @@ These columns serve as the primary routing indices and provide high-level summar
 | `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                                                                     |
 | `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.                                                |
 | `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs.                                         |
-| `constellation_mask`   | `uint32`        | A bitmask representing which GNSS systems are present in this bin (e.g., Bit 1=GPS, Bit 2=GLONASS, Bit 4=Galileo), enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-uint32). |
+| `constellation_mask`   | `uint32`        | A bitmask representing which GNSS systems are present in this bin (e.g., Bit 0=GPS, Bit 1=GLONASS, Bit 3=Galileo), enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-uint32). |
 | `av_hash`              | `uint64`        | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Availability Hash Algorithm Specification](./availability-hash.md))._                                               |
 
 ### 4.2 Constellation Structs
@@ -91,17 +91,16 @@ The `constellation_mask` is a root-level 32-bit unsigned integer.
 
 | Bit Index | Constellation System            |
 | --------- | ------------------------------- |
-| `0`       | Unknown                         |
-| `1`       | GPS                             |
-| `2`       | GLONASS                         |
-| `3`       | SBAS                            |
-| `4`       | Galileo                         |
-| `5`       | BeiDou                          |
-| `6`       | QZSS                            |
-| `7`       | NavIC / IRNSS                   |
-| `8-31`    | _Reserved for future expansion_ |
+| `0`       | GPS                             |
+| `1`       | GLONASS                         |
+| `2`       | SBAS                            |
+| `3`       | Galileo                         |
+| `4`       | BeiDou                          |
+| `5`       | QZSS                            |
+| `6`       | NavIC / IRNSS                   |
+| `7-15`    | _Reserved for future expansion_ |
 
-_Example:_ A bin containing only GPS and Galileo data would have Bit 1 and Bit 4 set, resulting in an integer value of `18` ($2^1 + 2^4$).
+_Example:_ A bin containing only GPS and Galileo data would have Bit 0 and Bit 3 set, resulting in an integer value of `9` ($2^0 + 2^3$).
 
 ### A.2 Satellite Mask (`uint64`)
 
