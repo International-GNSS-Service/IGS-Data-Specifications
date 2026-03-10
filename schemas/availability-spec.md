@@ -98,7 +98,7 @@ The `constellation_mask` is a root-level 32-bit unsigned integer.
 | `4`       | BeiDou                          |
 | `5`       | QZSS                            |
 | `6`       | NavIC / IRNSS                   |
-| `7-15`    | _Reserved for future expansion_ |
+| `7-31`    | _Reserved for future expansion_ |
 
 _Example:_ A bin containing only GPS and Galileo data would have Bit 0 and Bit 3 set, resulting in an integer value of `9` ($2^0 + 2^3$).
 
