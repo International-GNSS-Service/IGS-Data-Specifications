@@ -126,7 +126,7 @@ def get_stations(
 )
 def get_station(
     station_id: str = Path(
-        ..., description="9-character IGS station identifier", examples="POTS00DEU"
+        ..., description="9-character IGS station identifier", example="POTS00DEU"
     ),
 ):
     """Get a single station by ID."""
