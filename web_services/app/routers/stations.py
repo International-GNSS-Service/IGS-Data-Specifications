@@ -98,6 +98,10 @@ def get_stations(
         description="List of networks to filter",
         examples=["IGS", "EPN"],
     ),
+    skip: int = Query(0, ge=0, description="Number of stations to skip"),
+    limit: int = Query(
+        100, ge=1, le=500, description="Maximum number of stations to return"
+    ),
 ):
     """Query all stations."""
 
@@ -122,7 +126,7 @@ def get_stations(
 )
 def get_station(
     station_id: str = Path(
-        ..., description="9-character IGS station identifier", examples="ALGO00CAN"
+        ..., description="9-character IGS station identifier", examples="POTS00DEU"
     ),
 ):
     """Get a single station by ID."""
