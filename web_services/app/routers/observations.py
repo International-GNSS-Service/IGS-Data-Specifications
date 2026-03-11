@@ -58,47 +58,47 @@ router = APIRouter(prefix="/observations", tags=["observations"])
 )
 def get_observations(
     station_id: str = Path(
-        ..., description="9-character IGS station identifier", exampes="ALGO00CAN"
+        ..., description="9-character IGS station identifier", examples="ALGO00CAN"
     ),
     session_id: str = Query(
         ...,
         description="The session identifier for this observation request",
-        exampes="S12345",
+        examples="S12345",
     ),
     start_datetime: datetime = Query(
         ...,
         description="Start time of the observation period in RFC3339 formar",
-        exampes="2024-01-01T00:00:00Z",
+        examples="2024-01-01T00:00:00Z",
     ),
     end_datetime: datetime = Query(
         ...,
         description="End time of the observation period in RFC3339 format",
-        exampes="2024-01-01T01:00:00Z",
+        examples="2024-01-01T01:00:00Z",
     ),
     sampling_rate: Optional[int] = Query(
-        None, description="Sample rate in seconds.", gt=0, exampes=30
+        None, description="Sample rate in seconds.", gt=0, examples=30
     ),
     properties: Optional[List[ObservationProperty]] = Query(
         None,
         description="List of observation properties to include. Defaults to all except doppler. "
         "Allowed values: phase, code, snr, doppler.",
-        exampes=["code", "phase", "snr"],
+        examples=["code", "phase", "snr"],
     ),
     constellations: Optional[List[Constellation]] = Query(
         None,
         description="List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, "
         "J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
-        exampes=["G"],
+        examples=["G"],
     ),
     satellites: Optional[List[int]] = Query(
         None,
         description="List of satellite IDs to include",
-        exampes=[12],
+        examples=[12],
     ),
     signals: Optional[List[Signal]] = Query(
         None,
         description="List of observation codes to include, e.g., '1C'.",
-        exampes=["1C"],
+        examples=["1C"],
     ),
 ):
     """Fetches a time-bounded stream of GNSS observations for a single station.
