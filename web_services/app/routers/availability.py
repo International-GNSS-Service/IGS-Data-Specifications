@@ -27,12 +27,41 @@ class AvailabilityProperty(str, Enum):
     qzss = "qzss"
     navic = "navic"
     sbas = "sbas"
-    # Specific fields
+    # Specific fields GPS
     gps_obs_count = "gps.obs_count"
     gps_slip_count = "gps.slip_count"
     gps_sat_mask = "gps.sat_mask"
     gps_signal_mask = "gps.signal_mask"
-    # ... (repeat for other constellations as needed)
+    # Specific fields GLONASS
+    glonass_obs_count = "glonass.obs_count"
+    glonass_slip_count = "glonass.slip_count"
+    glonass_sat_mask = "glonass.sat_mask"
+    glonass_signal_mask = "glonass.signal_mask"
+    # Specific fields GALILEO
+    galileo_obs_count = "galileo.obs_count"
+    galileo_slip_count = "galileo.slip_count"
+    galileo_sat_mask = "galileo.sat_mask"
+    galileo_signal_mask = "galileo.signal_mask"
+    # Specific fields BEIDOU
+    beidou_obs_count = "beidou.obs_count"
+    beidou_slip_count = "beidou.slip_count"
+    beidou_sat_mask = "beidou.sat_mask"
+    beidou_signal_mask = "beidou.signal_mask"
+    # Specific fields QZSS
+    qzss_obs_count = "qzss.obs_count"
+    qzss_slip_count = "qzss.slip_count"
+    qzss_sat_mask = "qzss.sat_mask"
+    qzss_signal_mask = "qzss.signal_mask"
+    # Specific fields SBAS
+    sbas_obs_count = "sbas.obs_count"
+    sbas_slip_count = "sbas.slip_count"
+    sbas_sat_mask = "sbas.sat_mask"
+    sbas_signal_mask = "sbas.signal_mask"
+    # Specific fields NAVIC
+    navic_obs_count = "navic.obs_count"
+    navic_slip_count = "navic.slip_count"
+    navic_sat_mask = "navic.sat_mask"
+    navic_signal_mask = "navic.signal_mask"
 
 
 router = APIRouter(prefix="/availability", tags=["availability"])
