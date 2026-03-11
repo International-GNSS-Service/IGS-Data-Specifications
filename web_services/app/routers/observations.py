@@ -58,25 +58,25 @@ router = APIRouter(prefix="/observations", tags=["observations"])
 )
 def get_observations(
     station_id: str = Path(
-        ..., description="9-character IGS station identifier", examples="ALGO00CAN"
+        ..., description="9-character IGS station identifier", example="ALGO00CAN"
     ),
     session_id: str = Query(
         ...,
         description="The session identifier for this observation request",
-        examples="S12345",
+        example="S12345",
     ),
     start_datetime: datetime = Query(
         ...,
         description="Start time of the observation period in RFC3339 formar",
-        examples="2024-01-01T00:00:00Z",
+        example="2024-01-01T00:00:00Z",
     ),
     end_datetime: datetime = Query(
         ...,
         description="End time of the observation period in RFC3339 format",
-        examples="2024-01-01T01:00:00Z",
+        example="2024-01-01T01:00:00Z",
     ),
     sampling_rate: Optional[int] = Query(
-        None, description="Sample rate in seconds.", gt=0, examples=30
+        None, description="Sample rate in seconds.", gt=0, example=30
     ),
     properties: Optional[List[ObservationProperty]] = Query(
         None,

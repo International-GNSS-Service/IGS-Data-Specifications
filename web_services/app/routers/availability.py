@@ -86,17 +86,26 @@ async def get_observation_availability(
     resolution: Resolution = Query(
         ...,
         description="The temporal resolution of the returned availability data.",
-        examples=["1d"],
+        examples={
+            "daily": {
+                "summary": "Daily resolution",
+                "value": "1d",
+            },
+            "hourly": {
+                "summary": "Hourly resolution",
+                "value": "1h",
+            },
+        },
     ),
     start_time: datetime = Query(
         ...,
         description="Inclusive start of the query time window (GPS Time).",
-        examples=["2026-02-24T00:00:00Z"],
+        example="2026-02-24T00:00:00Z",
     ),
     end_time: datetime = Query(
         ...,
         description="Exclusive end of the query time window (GPS Time).",
-        examples=["2026-02-24T12:00:00Z"],
+        example="2026-02-24T12:00:00Z",
     ),
     station_id: Optional[List[str]] = Query(
         None, description="Array of 9-character IGS station identifiers."
