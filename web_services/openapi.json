@@ -11,34 +11,138 @@
                 "tags": [
                     "stations"
                 ],
-                "summary": "Get Stations",
-                "description": "Get stations.",
+                "summary": "Get all GNSS stations",
+                "description": "Query all stations.",
                 "operationId": "get_stations_stations_get",
                 "parameters": [
                     {
-                        "name": "format",
+                        "name": "station_ids",
                         "in": "query",
                         "required": false,
                         "schema": {
-                            "type": "string",
-                            "enum": [
-                                "json",
-                                "ascii",
-                                "geodesyml"
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
                             ],
-                            "default": "json",
-                            "title": "Format"
-                        }
+                            "description": "List of station IDs to filter",
+                            "examples": [
+                                "POTS00DEU",
+                                "P04100USA"
+                            ],
+                            "title": "Station Ids"
+                        },
+                        "description": "List of station IDs to filter"
+                    },
+                    {
+                        "name": "networks",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "List of networks to filter",
+                            "examples": [
+                                "IGS",
+                                "EPN"
+                            ],
+                            "title": "Networks"
+                        },
+                        "description": "List of networks to filter"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful Response",
+                        "description": "Successful retrieval of station metadata.",
                         "content": {
                             "application/json": {
-                                "schema": {}
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Station"
+                                    },
+                                    "title": "Response Get Stations Stations Get"
+                                }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request."
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/stations/{station_id}": {
+            "get": {
+                "tags": [
+                    "stations"
+                ],
+                "summary": "Get details for a specific station",
+                "description": "Get a single station by ID.",
+                "operationId": "get_station_stations__station_id__get",
+                "parameters": [
+                    {
+                        "name": "station_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "9-character IGS station identifier",
+                            "examples": "ALGO00CAN",
+                            "title": "Station Id"
+                        },
+                        "description": "9-character IGS station identifier"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of station details.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Station"
+                                }
+                            },
+                            "application/json+ld": {},
+                            "application/ascii": {}
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request."
+                    },
+                    "404": {
+                        "description": "Station ID not found in the catalog."
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -187,10 +291,10 @@
                         "schema": {
                             "type": "string",
                             "description": "9-character IGS station identifier",
+                            "exampes": "ALGO00CAN",
                             "title": "Station Id"
                         },
-                        "description": "9-character IGS station identifier",
-                        "example": "ALGO00CAN"
+                        "description": "9-character IGS station identifier"
                     },
                     {
                         "name": "session_id",
@@ -199,10 +303,10 @@
                         "schema": {
                             "type": "string",
                             "description": "The session identifier for this observation request",
+                            "exampes": "S12345",
                             "title": "Session Id"
                         },
-                        "description": "The session identifier for this observation request",
-                        "example": "S12345"
+                        "description": "The session identifier for this observation request"
                     },
                     {
                         "name": "start_datetime",
@@ -212,10 +316,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "Start time of the observation period in RFC3339 formar",
+                            "exampes": "2024-01-01T00:00:00Z",
                             "title": "Start Datetime"
                         },
-                        "description": "Start time of the observation period in RFC3339 formar",
-                        "example": "2024-01-01T00:00:00Z"
+                        "description": "Start time of the observation period in RFC3339 formar"
                     },
                     {
                         "name": "end_datetime",
@@ -225,10 +329,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "End time of the observation period in RFC3339 format",
+                            "exampes": "2024-01-01T01:00:00Z",
                             "title": "End Datetime"
                         },
-                        "description": "End time of the observation period in RFC3339 format",
-                        "example": "2024-01-01T01:00:00Z"
+                        "description": "End time of the observation period in RFC3339 format"
                     },
                     {
                         "name": "sampling_rate",
@@ -245,10 +349,10 @@
                                 }
                             ],
                             "description": "Sample rate in seconds.",
+                            "exampes": 30,
                             "title": "Sampling Rate"
                         },
-                        "description": "Sample rate in seconds.",
-                        "example": 30
+                        "description": "Sample rate in seconds."
                     },
                     {
                         "name": "properties",
@@ -267,14 +371,14 @@
                                 }
                             ],
                             "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler.",
+                            "exampes": [
+                                "code",
+                                "phase",
+                                "snr"
+                            ],
                             "title": "Properties"
                         },
-                        "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler.",
-                        "example": [
-                            "code",
-                            "phase",
-                            "snr"
-                        ]
+                        "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler."
                     },
                     {
                         "name": "constellations",
@@ -293,12 +397,12 @@
                                 }
                             ],
                             "description": "List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
+                            "exampes": [
+                                "G"
+                            ],
                             "title": "Constellations"
                         },
-                        "description": "List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
-                        "example": [
-                            "G"
-                        ]
+                        "description": "List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, J=QZSS, C=BeiDou, I=NavIC, S=SBAS."
                     },
                     {
                         "name": "satellites",
@@ -317,12 +421,12 @@
                                 }
                             ],
                             "description": "List of satellite IDs to include",
+                            "exampes": [
+                                12
+                            ],
                             "title": "Satellites"
                         },
-                        "description": "List of satellite IDs to include",
-                        "example": [
-                            12
-                        ]
+                        "description": "List of satellite IDs to include"
                     },
                     {
                         "name": "signals",
@@ -343,12 +447,12 @@
                                 }
                             ],
                             "description": "List of observation codes to include, e.g., '1C'.",
+                            "exampes": [
+                                "1C"
+                            ],
                             "title": "Signals"
                         },
-                        "description": "List of observation codes to include, e.g., '1C'.",
-                        "example": [
-                            "1C"
-                        ]
+                        "description": "List of observation codes to include, e.g., '1C'."
                     }
                 ],
                 "responses": {
@@ -392,6 +496,127 @@
     },
     "components": {
         "schemas": {
+            "Antenna": {
+                "properties": {
+                    "model": {
+                        "type": "string",
+                        "title": "Model"
+                    },
+                    "radome": {
+                        "$ref": "#/components/schemas/Radome"
+                    },
+                    "serial_number": {
+                        "type": "string",
+                        "title": "Serial Number"
+                    },
+                    "valid_from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Valid From"
+                    },
+                    "valid_to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Valid To"
+                    },
+                    "alignment_from_true_north": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Alignment From True North"
+                    },
+                    "cable": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AntennaCable"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "eccentricity": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AntennaEccentricity"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "model",
+                    "radome",
+                    "serial_number",
+                    "valid_from",
+                    "cable",
+                    "eccentricity"
+                ],
+                "title": "Antenna"
+            },
+            "AntennaCable": {
+                "properties": {
+                    "model": {
+                        "type": "string",
+                        "title": "Model"
+                    },
+                    "length": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Length"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "model",
+                    "length"
+                ],
+                "title": "AntennaCable"
+            },
+            "AntennaEccentricity": {
+                "properties": {
+                    "up": {
+                        "type": "number",
+                        "title": "Up"
+                    },
+                    "north": {
+                        "type": "number",
+                        "title": "North"
+                    },
+                    "east": {
+                        "type": "number",
+                        "title": "East"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "up",
+                    "north",
+                    "east"
+                ],
+                "title": "AntennaEccentricity"
+            },
             "AvailabilityProperty": {
                 "type": "string",
                 "enum": [
@@ -428,6 +653,22 @@
                 ],
                 "title": "Constellation"
             },
+            "GeoLocation": {
+                "properties": {
+                    "wgs84": {
+                        "$ref": "#/components/schemas/WGS84Coordinates"
+                    },
+                    "itrf": {
+                        "$ref": "#/components/schemas/ITRFCoordinates"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "wgs84",
+                    "itrf"
+                ],
+                "title": "GeoLocation"
+            },
             "HTTPValidationError": {
                 "properties": {
                     "detail": {
@@ -440,6 +681,29 @@
                 },
                 "type": "object",
                 "title": "HTTPValidationError"
+            },
+            "ITRFCoordinates": {
+                "properties": {
+                    "x": {
+                        "type": "number",
+                        "title": "X"
+                    },
+                    "y": {
+                        "type": "number",
+                        "title": "Y"
+                    },
+                    "z": {
+                        "type": "number",
+                        "title": "Z"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "x",
+                    "y",
+                    "z"
+                ],
+                "title": "ITRFCoordinates"
             },
             "Observation": {
                 "properties": {
@@ -577,6 +841,94 @@
                 ],
                 "title": "ObservationsResponse"
             },
+            "Radome": {
+                "properties": {
+                    "model": {
+                        "type": "string",
+                        "title": "Model"
+                    },
+                    "serial_number": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Serial Number"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "model",
+                    "serial_number"
+                ],
+                "title": "Radome"
+            },
+            "Receiver": {
+                "properties": {
+                    "model": {
+                        "type": "string",
+                        "title": "Model"
+                    },
+                    "serial_number": {
+                        "type": "string",
+                        "title": "Serial Number"
+                    },
+                    "firmware_version": {
+                        "type": "string",
+                        "title": "Firmware Version"
+                    },
+                    "valid_from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Valid From"
+                    },
+                    "valid_to": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Valid To"
+                    },
+                    "elevation_cutoff_setting": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Elevation Cutoff Setting"
+                    },
+                    "temperature_stabilization": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Temperature Stabilization"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "model",
+                    "serial_number",
+                    "firmware_version",
+                    "valid_from"
+                ],
+                "title": "Receiver"
+            },
             "Resolution": {
                 "type": "string",
                 "enum": [
@@ -586,6 +938,55 @@
                     "1mo"
                 ],
                 "title": "Resolution"
+            },
+            "Station": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "nine_character_id": {
+                        "type": "string",
+                        "title": "Nine Character Id"
+                    },
+                    "domes_number": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Domes Number"
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/GeoLocation"
+                    },
+                    "receivers": {
+                        "items": {
+                            "$ref": "#/components/schemas/Receiver"
+                        },
+                        "type": "array",
+                        "title": "Receivers"
+                    },
+                    "antennas": {
+                        "items": {
+                            "$ref": "#/components/schemas/Antenna"
+                        },
+                        "type": "array",
+                        "title": "Antennas"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "nine_character_id",
+                    "location",
+                    "receivers",
+                    "antennas"
+                ],
+                "title": "Station"
             },
             "ValidationError": {
                 "properties": {
@@ -626,6 +1027,35 @@
                     "type"
                 ],
                 "title": "ValidationError"
+            },
+            "WGS84Coordinates": {
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "title": "Latitude"
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "title": "Longitude"
+                    },
+                    "elevation": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Elevation"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "WGS84Coordinates"
             }
         }
     }
