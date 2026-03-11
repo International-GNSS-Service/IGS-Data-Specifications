@@ -18,9 +18,9 @@ The lists are intended to help:
 
 | Repository | Description | Language | License |
 | ---------- | ----------- | -------- | ------- |
-| [gnsslib]() | Library with useful community-specific methods | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
+| [gnsslib](https://git.gfz-potsdam.de/gnss/gnsslib) | Library with useful community-specific methods | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
 | [gnsstools](https://gitlab.com/earthscope/gnsstools) | GNSS data serialization library | Go | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) |
-| [ray]() | RINEX to DataFrame conversion | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
+| [ray](https://git.gfz-potsdam.de/gnss/ray) | RINEX to DataFrame conversion | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
 
 **[⬆ Back to Index](#index)**
 
