@@ -169,16 +169,15 @@ import struct
 import xxhash
 
 def generate_availability_hash(epoch_ns: int, epoch_pico: int, sys: bytes, prn: int, sig: bytes, obs_mask: int) -> int:
-    """
-    Format string breakdown:
-      '<'  : Little-Endian AND disables automatic padding (CRITICAL)
-      'Q'  : uint64 (8 bytes) - Epoch (GPS Time, nanoseconds since Unix Epoch)
-      'H'  : uint16 (2 bytes) - Epoch Pico Remainder
-      'c'  : char   (1 byte)  - Constellation
-      'H'  : uint16 (2 bytes) - PRN
-      '2s' : bytes  (2 bytes) - Signal Code
-      'B'  : uint8  (1 byte)  - Observable Mask
-    """
+    """Generate the availability hash from observation values."""
+    # Format string breakdown:
+    #   '<'  : Little-Endian AND disables automatic padding (CRITICAL)
+    #   'Q'  : uint64 (8 bytes) - Epoch (GPS Time, nanoseconds since Unix Epoch)
+    #   'H'  : uint16 (2 bytes) - Epoch Pico Remainder
+    #   'c'  : char   (1 byte)  - Constellation
+    #   'H'  : uint16 (2 bytes) - PRN
+    #   '2s' : bytes  (2 bytes) - Signal Code
+    #   'B'  : uint8  (1 byte)  - Observable Mask
     # Pack exactly 16 bytes
     packed_payload = struct.pack('<QHcH2sB', epoch_ns, epoch_pico, sys, prn, sig, obs_mask)
 

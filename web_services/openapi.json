@@ -14,6 +14,11 @@
                 "summary": "Get all GNSS stations",
                 "description": "Query all stations.",
                 "operationId": "get_stations_stations_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "station_ids",
@@ -64,6 +69,33 @@
                             "title": "Networks"
                         },
                         "description": "List of networks to filter"
+                    },
+                    {
+                        "name": "skip",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Number of stations to skip",
+                            "default": 0,
+                            "title": "Skip"
+                        },
+                        "description": "Number of stations to skip"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 500,
+                            "minimum": 1,
+                            "description": "Maximum number of stations to return",
+                            "default": 100,
+                            "title": "Limit"
+                        },
+                        "description": "Maximum number of stations to return"
                     }
                 ],
                 "responses": {
@@ -108,6 +140,11 @@
                 "summary": "Get details for a specific station",
                 "description": "Get a single station by ID.",
                 "operationId": "get_station_stations__station_id__get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "station_id",
@@ -116,10 +153,10 @@
                         "schema": {
                             "type": "string",
                             "description": "9-character IGS station identifier",
-                            "examples": "ALGO00CAN",
                             "title": "Station Id"
                         },
-                        "description": "9-character IGS station identifier"
+                        "description": "9-character IGS station identifier",
+                        "example": "POTS00DEU"
                     }
                 ],
                 "responses": {
@@ -165,6 +202,11 @@
                 "summary": "Query GNSS observation availability",
                 "description": "Fetches a time-bounded availability index at a specified temporal resolution.\nUsed for network-wide data discovery and machine-to-machine data center synchronization.",
                 "operationId": "get_observation_availability_availability_observations_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "resolution",
@@ -172,10 +214,19 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/components/schemas/Resolution",
-                            "description": "The temporal resolution of the returned availability data."
+                            "description": "The temporal resolution of the returned availability data.",
+                            "examples": {
+                                "daily": {
+                                    "summary": "Daily resolution",
+                                    "value": "1d"
+                                },
+                                "hourly": {
+                                    "summary": "Hourly resolution",
+                                    "value": "1h"
+                                }
+                            }
                         },
-                        "description": "The temporal resolution of the returned availability data.",
-                        "example": "1d"
+                        "description": "The temporal resolution of the returned availability data."
                     },
                     {
                         "name": "start_time",
@@ -283,6 +334,11 @@
                 "summary": "Get GNSS observations for a specific station",
                 "description": "Fetches a time-bounded stream of GNSS observations for a single station.\nSupports Apache Arrow streaming, Apache Parquet as well as RINEX generation via HTTP Content Negotiation (`Accept` header).",
                 "operationId": "get_observations_observations__station_id__get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "station_id",
@@ -291,10 +347,10 @@
                         "schema": {
                             "type": "string",
                             "description": "9-character IGS station identifier",
-                            "exampes": "ALGO00CAN",
                             "title": "Station Id"
                         },
-                        "description": "9-character IGS station identifier"
+                        "description": "9-character IGS station identifier",
+                        "example": "ALGO00CAN"
                     },
                     {
                         "name": "session_id",
@@ -303,10 +359,10 @@
                         "schema": {
                             "type": "string",
                             "description": "The session identifier for this observation request",
-                            "exampes": "S12345",
                             "title": "Session Id"
                         },
-                        "description": "The session identifier for this observation request"
+                        "description": "The session identifier for this observation request",
+                        "example": "S12345"
                     },
                     {
                         "name": "start_datetime",
@@ -316,10 +372,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "Start time of the observation period in RFC3339 formar",
-                            "exampes": "2024-01-01T00:00:00Z",
                             "title": "Start Datetime"
                         },
-                        "description": "Start time of the observation period in RFC3339 formar"
+                        "description": "Start time of the observation period in RFC3339 formar",
+                        "example": "2024-01-01T00:00:00Z"
                     },
                     {
                         "name": "end_datetime",
@@ -329,10 +385,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "End time of the observation period in RFC3339 format",
-                            "exampes": "2024-01-01T01:00:00Z",
                             "title": "End Datetime"
                         },
-                        "description": "End time of the observation period in RFC3339 format"
+                        "description": "End time of the observation period in RFC3339 format",
+                        "example": "2024-01-01T01:00:00Z"
                     },
                     {
                         "name": "sampling_rate",
@@ -349,10 +405,10 @@
                                 }
                             ],
                             "description": "Sample rate in seconds.",
-                            "exampes": 30,
                             "title": "Sampling Rate"
                         },
-                        "description": "Sample rate in seconds."
+                        "description": "Sample rate in seconds.",
+                        "example": 30
                     },
                     {
                         "name": "properties",
@@ -371,7 +427,7 @@
                                 }
                             ],
                             "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler.",
-                            "exampes": [
+                            "examples": [
                                 "code",
                                 "phase",
                                 "snr"
@@ -397,7 +453,7 @@
                                 }
                             ],
                             "description": "List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
-                            "exampes": [
+                            "examples": [
                                 "G"
                             ],
                             "title": "Constellations"
@@ -421,7 +477,7 @@
                                 }
                             ],
                             "description": "List of satellite IDs to include",
-                            "exampes": [
+                            "examples": [
                                 12
                             ],
                             "title": "Satellites"
@@ -447,7 +503,7 @@
                                 }
                             ],
                             "description": "List of observation codes to include, e.g., '1C'.",
-                            "exampes": [
+                            "examples": [
                                 "1C"
                             ],
                             "title": "Signals"
@@ -636,7 +692,31 @@
                     "gps.obs_count",
                     "gps.slip_count",
                     "gps.sat_mask",
-                    "gps.signal_mask"
+                    "gps.signal_mask",
+                    "glonass.obs_count",
+                    "glonass.slip_count",
+                    "glonass.sat_mask",
+                    "glonass.signal_mask",
+                    "galileo.obs_count",
+                    "galileo.slip_count",
+                    "galileo.sat_mask",
+                    "galileo.signal_mask",
+                    "beidou.obs_count",
+                    "beidou.slip_count",
+                    "beidou.sat_mask",
+                    "beidou.signal_mask",
+                    "qzss.obs_count",
+                    "qzss.slip_count",
+                    "qzss.sat_mask",
+                    "qzss.signal_mask",
+                    "sbas.obs_count",
+                    "sbas.slip_count",
+                    "sbas.sat_mask",
+                    "sbas.signal_mask",
+                    "navic.obs_count",
+                    "navic.slip_count",
+                    "navic.sat_mask",
+                    "navic.signal_mask"
                 ],
                 "title": "AvailabilityProperty"
             },
@@ -1056,6 +1136,12 @@
                     "longitude"
                 ],
                 "title": "WGS84Coordinates"
+            }
+        },
+        "securitySchemes": {
+            "HTTPBearer": {
+                "type": "http",
+                "scheme": "bearer"
             }
         }
     }
