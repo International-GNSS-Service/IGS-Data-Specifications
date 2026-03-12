@@ -179,14 +179,14 @@ Organization
 
 ### 3.4 Manufacturer
 
-| Attribute      | Type                | Cardinality | Notes                                                   |
-| -------------- | ------------------- | ----------- | ------------------------------------------------------- |
-| manufacturerID | string (UUID / URI) | 1           | Unique identifier for the manufacturer                  |
-| name           | string              | 1           | Full manufacturer name                                  |
-| country        | string              | 0..1        | Country of origin / headquarters                        |
-| website        | URI                 | 0..1        | Official manufacturer website                           |
-| contactPoint   | Contact             | 0..*        | Email / phone / contact person                          |
-| produces       | DeviceType[]        | 0..*        | List of device types produced (Antenna, Receiver, etc.) |
+| Attribute      | Type                    | Cardinality | Notes                                                   |
+| -------------- | ----------------------- | ----------- | ------------------------------------------------------- |
+| manufacturerID | string (UUID / URI)     | 1           | Unique identifier for the manufacturer                  |
+| name           | string                  | 1           | Full manufacturer name                                  |
+| country        | URI (CodeList: Country) | 0..1        | Country of origin / headquarters                        |
+| website        | URI                     | 0..1        | Official manufacturer website                           |
+| contactPoint   | Contact                 | 0..*        | Email / phone / contact person                          |
+| produces       | DeviceType[]            | 0..*        | List of device types produced (Antenna, Receiver, etc.) |
 
 ### 3.5 Device
 
@@ -292,7 +292,7 @@ Organization
 | ------------ | ---------------------------------- | ----------- | --------------------------------------- |
 | name         | string                             | 1           | Organization name                       |
 | identifier   | URI (ROR / custom)                 | 1           | Persistent identifier                   |
-| country      | string                             | 1           | ISO country code                        |
+| country      | URI (CodeList: Country)            | 1           | ISO country code                        |
 | contactPoint | Contact                            | 0..*        | Email/phone/contact person              |
 | memberOf     | Organization                       | 0..1        | Parent organization if applicable       |
 | roles        | enum[] (operator, owner, surveyor) | 0..*        | Roles in site/station/device management |
