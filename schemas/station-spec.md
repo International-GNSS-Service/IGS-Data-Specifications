@@ -126,8 +126,8 @@ Organization
 | geometry       | Polygon (array of {lat: float, lon: float}) | 1           | Polygon outlining the site boundary                 |
 | city           | string                                      | 1           | Nearest city                                        |
 | state          | string                                      | 0..1        | Administrative region                               |
-| country        | string                                      | 1           | ISO country code                                    |
-| tectonicPlate  | string                                      | 0..1        | Geological plate (e.g., North American Plate)       |
+| country        | URI (CodeList: Country)                     | 1           | ISO country code                                    |
+| tectonicPlate  | URI (CodeList: TectonicPlate)               | 0..1        | Geological plate (e.g., North American Plate)       |
 | geologicalType | enum/string                                 | 0..1        | Bedrock, sediment, volcanic, artificial, etc.       |
 | soilType       | string                                      | 0..1        | Soil classification (optional)                      |
 | notes          | string                                      | 0..1        | Historical or descriptive notes about the site      |
@@ -196,7 +196,7 @@ Organization
 | pid            | string / URI                                  | 0..1        | Persistent identifier (DOI, Handle, ARK, etc.) for FAIR compliance |
 | deviceType     | enum (Antenna, Receiver, ExternalClock, etc.) | 1           | Generic device type                                                |
 | manufacturer   | Manufacturer                                  | 1           | Vendor name                                                        |
-| model          | string                                        | 1           | Device model                                                       |
+| model          | URI (CodeList: DeviceModel)                   | 1           | Device model                                                       |
 | serialNumber   | string                                        | 0..1        | Manufacturer serial number                                         |
 | deploymentTime | TimeInterval                                  | 1           | Operational time period                                            |
 | operatedBy     | Organization                                  | 1           | Agency responsible for device                                      |
@@ -227,13 +227,13 @@ Organization
 
 **Receiver**
 
-| Attribute                | Type                          | Cardinality | Notes                                                    |
-| ------------------------ | ----------------------------- | ----------- | -------------------------------------------------------- |
-| firmwareVersion          | string                        | 0..1        | FW version                                               |
-| supportedSignals         | enum[]                        | 1..*        | GNSS constellations supported                            |
-| connectedTo              | Device (Antenna)              | 1           | Antenna this receiver is using                           |
-| elevationCutoffSetting   | float                         | 0..1        | Minimum elevation angle (degrees) for satellite tracking |
-| temperatureStabilization | {target: float, range: float} | 0..1        | Target temperature (°C) and allowed variation (±°C)      |
+| Attribute                | Type                            | Cardinality | Notes                                                    |
+| ------------------------ | ------------------------------- | ----------- | -------------------------------------------------------- |
+| firmwareVersion          | string                          | 0..1        | FW version                                               |
+| supportedSignals         | URI[] (CodeList: Constellation) | 1..*        | GNSS constellations supported                            |
+| connectedTo              | Device (Antenna)                | 1           | Antenna this receiver is using                           |
+| elevationCutoffSetting   | float                           | 0..1        | Minimum elevation angle (degrees) for satellite tracking |
+| temperatureStabilization | {target: float, range: float}   | 0..1        | Target temperature (°C) and allowed variation (±°C)      |
 
 **ExternalClock**
 
@@ -305,41 +305,66 @@ Organization
   "@context": {
     "geo": "http://www.opengis.net/ont/geosparql#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
-    "dcat": "http://www.w3.org/ns/dcat#"
+    "dcat": "http://www.w3.org/ns/dcat#",
+
+    "country": "https://vocab.geodesy.org/country/",
+    "plate": "https://vocab.geodesy.org/tectonic-plate/",
+    "geoType": "https://vocab.geodesy.org/geology-type/",
+    "soil": "https://vocab.geodesy.org/soil-type/",
+
+    "monType": "https://vocab.geodesy.org/monument-type/",
+    "markerType": "https://vocab.geodesy.org/marker-type/",
+
+    "device": "https://vocab.geodesy.org/device-type/",
+    "antenna": "https://vocab.geodesy.org/antenna-model/",
+    "receiver": "https://vocab.geodesy.org/receiver-model/",
+    "radome": "https://vocab.geodesy.org/radome-model/",
+    "cableType": "https://vocab.geodesy.org/cable-type/",
+
+    "constellation": "https://vocab.geodesy.org/constellation/",
+    "referenceFrame": "https://vocab.geodesy.org/reference-frame/",
+    "role": "https://vocab.geodesy.org/organization-role/",
+    "manufacturer": "https://vocab.geodesy.org/manufacturer/"
   },
+
   "@type": "GeodeticSite",
   "siteID": "site-pots-uuid",
   "name": "Potsdam Campus Albert Einstein",
+
   "geometry": [
     {"lat": 50.0123, "lon": 8.7890},
     {"lat": 50.0128, "lon": 8.7890},
     {"lat": 50.0128, "lon": 8.7895},
     {"lat": 50.0123, "lon": 8.7895}
   ],
+
   "city": "Potsdam",
   "state": "Brandenburg",
-  "country": "DEU",
-  "tectonicPlate": "EU",
-  "geologicalType": "Bedrock",
-  "soilType": "Rocky",
+  "country": "country:DEU",
+  "tectonicPlate": "plate:EURASIAN",
+  "geologicalType": "geoType:bedrock",
+  "soilType": "soil:rocky",
   "notes": "",
+
   "managedBy": {
     "@type": "Organization",
     "name": "GFZ Helmholtz Centre for Geosciences",
     "identifier": "https://ror.org/04z8jg394",
-    "country": "DEU",
-    "roles": ["operator"]
+    "country": "country:DEU",
+    "roles": ["role:operator"]
   },
+
   "hostsMonument": [
     {
       "@type": "Monument",
       "monumentID": "monument-pots-uuid",
       "name": "Main GNSS Pillar",
       "geometry": {"x": 0, "y": 0, "z": 0},
-      "type": "Pillar",
+      "type": "monType:pillar",
       "locatedAt": "site-pots-uuid"
     }
   ],
+
   "hostsTechnique": [
     {
       "@type": "TechniqueStation",
@@ -347,90 +372,144 @@ Organization
       "domesNumber": "12345M001",
       "igsCode": "POTS00DEU",
       "locatedAt": "site-pots-uuid",
-      "geodeticCoordinates": {"lat": 50.0125, "lon": 8.78925, "height": 120.5},
+
+      "geodeticCoordinates": {
+        "lat": 50.0125,
+        "lon": 8.78925,
+        "height": 120.5
+      },
+
       "cartesianCoordinates": [
         {
           "x": 3875000.123,
           "y": 138500.456,
           "z": 5030000.789,
-          "referenceFrame": "ITRF2020",
+          "referenceFrame": "referenceFrame:ITRF2020",
           "validTime": {"start": "2020-01-01T00:00:00Z"}
         }
       ],
+
       "usesMarker": {
         "@type": "Marker",
         "markerID": "marker-pots-uuid",
         "name": "GNSS Pillar Marker",
         "geometry": {"x": 0, "y": 0, "z": 0},
         "locatedAt": "monument-pots-uuid",
-        "type": "GNSS Pillar"
+        "type": "markerType:gnss-antenna-mount"
       },
+
       "operatedBy": {
         "@type": "Organization",
         "name": "GFZ Helmholtz Centre for Geosciences",
         "identifier": "https://ror.org/04z8jg394",
-        "country": "DEU",
-        "roles": ["operator"]
+        "country": "country:DEU",
+        "roles": ["role:operator"]
       },
+
       "hasDeployment": [
         {
           "@type": "Deployment",
           "deploymentID": "deploy-pots-antenna-uuid",
+
           "deploys": [
+
             {
               "@type": "Device",
               "deviceID": "antenna-pots-uuid",
-              "deviceType": "Antenna",
-              "manufacturer": {"name": "Leica", "manufacturerID": "leica-uuid"},
-              "model": "AR25",
+              "deviceType": "device:antenna",
+              "manufacturer": "manufacturer:leica",
+              "model": "antenna:LEIAR25",
               "serialNumber": "123456",
+
               "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
+
               "markerVector": {"x": 0.0, "y": 0.0, "z": 2.0},
               "referencePoint": {"markerID": "marker-pots-uuid"},
+
               "connectedTo": [
                 {"deviceID": "radome-pots-uuid"},
                 {"deviceID": "cable-pots-uuid"}
               ]
             },
+
             {
               "@type": "Device",
               "deviceID": "radome-pots-uuid",
-              "deviceType": "Radome",
-              "manufacturer": {"name": "Leica", "manufacturerID": "leica-uuid"},
-              "model": "LEIT",
-              "material": "fiberglass",
+              "deviceType": "device:radome",
+              "manufacturer": "manufacturer:leica",
+              "model": "radome:LEIT",
               "connectedTo": {"deviceID": "antenna-pots-uuid"},
               "deploymentTime": {"start": "2020-01-01T00:00:00Z"}
             },
+
             {
               "@type": "Device",
               "deviceID": "cable-pots-uuid",
-              "deviceType": "Cable",
+              "deviceType": "device:cable",
               "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
-              "type": "RF",
+              "type": "cableType:rf",
               "length": 10.0
             },
+
             {
               "@type": "Device",
               "deviceID": "receiver-pots-uuid",
-              "deviceType": "Receiver",
-              "manufacturer": {"name": "Leica", "manufacturerID": "leica-uuid"},
-              "model": "GR50",
+              "deviceType": "device:receiver",
+              "manufacturer": "manufacturer:leica",
+              "model": "receiver:LEICA-GR50",
+
               "firmwareVersion": "v2.1.0",
-              "supportedSignals": ["GPS", "GLO", "GAL"],
+
+              "supportedSignals": [
+                "constellation:GPS",
+                "constellation:GLO",
+                "constellation:GAL"
+              ],
+
               "connectedTo": {"deviceID": "antenna-pots-uuid"},
               "elevationCutoffSetting": 0.0,
               "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
-              "temperatureStabilization": {"target": 20.0, "range": 2.0}
+
+              "temperatureStabilization": {
+                "target": 20.0,
+                "range": 2.0
+              }
             }
+
           ],
+
           "locatedAt": "pots-gnss-uuid",
           "validTime": {"start": "2020-01-01T00:00:00Z"}
         }
       ],
+
       "previousAgencies": [],
       "notes": ""
     }
   ]
 }
 ```
+
+
+## Apendix B: Controlled Vocabulary
+
+A controlled vocabulary needs to be created for the following entries:
+
+- country/
+- tectonic-plate/
+- geology-type/
+- soil-type/
+- monument-type/
+- marker-type/
+- device-type/
+- antenna-model/
+- receiver-model/
+- radome-model/
+- external-clock-model/
+- meteorological-sensor-model/
+- manufacturer/
+- constellation/
+- reference-frame/
+- organization-role/
+
+This allows us to resolve every controlled concept.
