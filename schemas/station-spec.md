@@ -79,7 +79,7 @@ Cable : Device
 
 Receiver : Device
    ├── firmwareVersion → string
-   ├── supportedSignals → enum[]
+   ├── supportedConstellations → enum[]
    ├── connectedTo → Device (Antenna)
    ├── elevationCutoffSetting → float
    └── temperatureStabilization → {target, range}
@@ -213,10 +213,11 @@ Organization
 
 **Cable**
 
-| Attribute | Type   | Cardinality | Notes                                          |
-| --------- | ------ | ----------- | ---------------------------------------------- |
-| type      | string | 1           | Cable type (e.g., RF, fiber, power)            |
-| length    | float  | 1           | Cable length in meters                         |
+| Attribute   | Type             | Cardinality | Notes                                          |
+| ----------- | ---------------- | ----------- | ---------------------------------------------- |
+| type        | string           | 1           | Cable type (e.g., RF, fiber, power)            |
+| length      | float            | 1           | Cable length in meters                         |
+| connectedTo | Device (Antenna) | 1           | Antenna the cable is connected to              |
 
 **Radome**
 
@@ -230,7 +231,7 @@ Organization
 | Attribute                | Type                            | Cardinality | Notes                                                    |
 | ------------------------ | ------------------------------- | ----------- | -------------------------------------------------------- |
 | firmwareVersion          | string                          | 0..1        | FW version                                               |
-| supportedSignals         | URI[] (CodeList: Constellation) | 1..*        | GNSS constellations supported                            |
+| supportedConstellations  | URI[] (CodeList: Constellation) | 1..*        | GNSS constellations supported                            |
 | connectedTo              | Device (Antenna)                | 1           | Antenna this receiver is using                           |
 | elevationCutoffSetting   | float                           | 0..1        | Minimum elevation angle (degrees) for satellite tracking |
 | temperatureStabilization | {target: float, range: float}   | 0..1        | Target temperature (°C) and allowed variation (±°C)      |
@@ -241,7 +242,7 @@ Organization
 | ----------------- | ---------------------------- | ----------- | -------------------------------------- |
 | frequencyStandard | string                       | 1           | e.g., rubidium, cesium, H-Maser        |
 | accuracy          | {value: float, unit: string} | 0..1        | Accuracy of the clock, e.g., 1e-12 s/s |
-| connectedTo       | Device (Receiver/Deployment) | 0..*        | Receivers synchronized to this clock   |
+| connectedTo       | Device (Receiver)            | 0..*        | Receivers synchronized to this clock   |
 
 **MeteorologicalSensor**
 
@@ -460,7 +461,7 @@ Organization
 
               "firmwareVersion": "v2.1.0",
 
-              "supportedSignals": [
+              "supportedConstellations": [
                 "constellation:GPS",
                 "constellation:GLO",
                 "constellation:GAL"
