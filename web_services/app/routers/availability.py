@@ -124,7 +124,7 @@ async def get_observation_availability(
                 * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.
                 * Use dot notation to request individual fields (e.g., `gps.obs_count`).
 
-            **Example:** `?fields=epoch_count,gps.obs_count,galileo.sat_mask`
+            **Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`
             """
         ),
     ),
