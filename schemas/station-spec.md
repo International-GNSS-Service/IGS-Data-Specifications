@@ -668,28 +668,28 @@ Example JSON-LD representation.
 Resolvable vocabulary namespaces must be defined for:
 
 ```
-country/
-tectonic-plate/
-geology-type/
-soil-type/
-monument-foundation/
-monument-type/
-marker-type/
-device-type/
 antenna-model/
 cable-model/
-receiver-model/
-radome-model/
+constellation/
+country/
+device-type/
 external-clock-model/
+geology-type/
+license/
+manufacturer/
+marker-type/
 meteorological-sensor-capability/
 meteorological-sensor-model/
-manufacturer/
-constellation/
-reference-frame/
+monument-foundation/
+monument-type/
 organization-role/
+radome-model/
+receiver-model/
+reference-frame/
+soil-type/
 station-status/
 technique-type/
-license/
+tectonic-plate/
 ```
 
 Each concept should resolve to a persistent URI.
