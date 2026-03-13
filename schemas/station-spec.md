@@ -1,183 +1,230 @@
-# GNSS Station Metadata Specification
+# GNSS / Geodetic Station Metadata Specification
 
 **Version:** 0.1.0
 
 **Domain:** Metadata Access
 
+**Standards Alignment:** OGC SensorML 2.0, O&M, JSON-LD, GeoSPARQL
+
 ## 1. Concept & Purpose
 
-This specification defines a GNSS/Geodetic metadata model compliant with OGC standards (SensorML 2.0 and O&M) using JSON-LD. It integrates historical GeodesyML complexities with a modern linked-data approach, supporting:
+This specification defines a **modern geodetic metadata model** for representing geodetic observatories and instrumentation in a machine-readable and FAIR-compliant manner.
 
-- Multi-technique geodetic sites (GNSS, VLBI, SLR, DORIS)
-- Device deployments and configurations
-- Stable station identifiers with agency ownership history
-- Local tie vectors between techniques
+The model integrates concepts from:
+
+- GeodesyML
+- OGC SensorML 2.0
+- OGC Observations & Measurements
+- GGOS site registry architecture
+
+while simplifying historical complexities.
+
+The specification supports:
+
+- multi-technique geodetic observatories
+- stable site and station identifiers
+- instrument deployments and configuration history
+- local tie networks between techniques
+- linked-data interoperability using JSON-LD
+
+Supported techniques include:
+
+- GNSS (IGS)
+- VLBI (IVS)
+- SLR (ILRS)
+- DORIS (IDS)
+- future geodetic techniques
 
 ## 2. Conceptual Model
 
-```
-GGOS Site Registry
-        │
-        │ references
-        ▼
-
-GNSS Registry (IGS)
-VLBI Registry (IVS)
-SLR Registry (ILRS)
-DORIS Registry (IDS)
-```
-
+Geodetic observatories are structured in **four spatial levels**.
 
 ```
-GeodeticSite
-   ├── hasGeometry → Polygon
-   ├── hostsMonument → Monument
-   ├── hostsTechnique → TechniqueStation
-   └── managedBy → Organization
+[GeodeticSite]
+   | hostsMonument
+   v
+[Monument] --- hasMarker ---> [Marker] <--- referenceMarker --- [TechniqueStation]
+   |                            |                                 |
+   |                            |                                 |
+   |                            |                                 v
+   |                            |                             [Deployment]
+   |                            |                                 |
+   |                            |                                 |
+   |                            |                                 v
+   |                            |                             [Device] <--- connectedTo ---> [Device]
+   |                            |                                 |
+   |                            |                                 v
+   |                            |                             [Calibration]
+   |                            |
+   |                            +--- localTie --> [Marker] (other)
+   |
+   +--- hasLocalTie --> [LocalTie] --> [Marker] (other)
+   
+[Marker] --- coLocation ---> [Marker] (other technique)
+[Marker] --- environmentalEffect ---> [EnvironmentalEffect]
 
-TechniqueStation
-   ├── locatedAt → GeodeticSite
-   ├── geodeticCoordinates → {lat, lon, height}
-   ├── cartesianCoordinates → {x, y, z, referenceFrame, validTime}[]
-   ├── usesMarker → Marker
-   ├── hasDeployment → Deployment[]
-   ├── operatedBy → Organization
-   └── previousAgencies → Organization[]
+[ObservationSession] ---> madeBy [Device], observes [TechniqueStation]
 
-Monument
-   ├── locatedAt → GeodeticSite
-   ├── hasGeometry → Geometry
-   └── hasMarker → Marker[]
-
-Marker
-   ├── locatedAt → Monument
-   ├── hasGeometry → Geometry
-   └── vectorToAntenna → Vector3D
-
-Deployment
-   ├── deploys → Device[]
-   ├── locatedAt → TechniqueStation
-   ├── connectedTo → Device[]
-   └── validTime → TimeInterval
-
-Device
-   ├── manufacturer → Manufacturer
-   ├── connectedTo → Device[]
-   ├── pid → string/URI
-   ├── deploymentTime → TimeInterval
-   └── deviceType → enum
-
-Antenna : Device
-   ├── markerVector → Vector3D
-   ├── alignmentTrueN → float
-   ├── referencePoint → Marker
-   └── connectedTo → Device[] (radome, cables)
-
-Cable : Device
-   ├── type → string
-   └── length → float
-
-Receiver : Device
-   ├── firmwareVersion → string
-   ├── supportedConstellations → enum[]
-   ├── connectedTo → Device (Antenna)
-   ├── elevationCutoffSetting → float
-   └── temperatureStabilization → {target, range}
-
-ExternalClock : Device
-   ├── frequencyStandard → string
-   ├── accuracy → {value, unit}
-   └── connectedTo → Device[] (Receiver)
-
-MeteorologicalSensor : Device
-   ├── capabilities → enum[]
-   ├── accuracy → map(capability → {value, unit})
-   └── referencePoint → Marker
-
-LocalTie
-   ├── fromMarker → Marker
-   ├── toMarker → Marker
-   ├── hasVector → Vector3D
-   └── measuredBy → Organization
-
-ObservationSession
-   ├── madeBySensor → Device[]
-   ├── observes → TechniqueStation
-   ├── resultTime → TimeInterval
-   ├── doi → string[]
-   └── license → string[]
-
-Organization
-   ├── name → string
-   ├── identifier → URI
-   ├── country → string
-   ├── contactPoint → Contact
-   └── roles → enum[]
+[Organization] ---> operates/owns ---> [GeodeticSite], [TechniqueStation], [LocalTie], [EnvironmentalEffect]
 ```
 
-## 3. Entity-Relationship Model
+**All geodetic measurements reference a Marker.**
 
-### 3.1 GeodeticSite
+Technique stations are anchored to markers rather than directly to sites.
 
-| Attribute      | Type                                        | Cardinality | Notes                                               |
-| -------------- | ------------------------------------------- | ----------- | --------------------------------------------------- |
-| siteID         | string                                      | 1           | Unique site identifier                              |
-| name           | string                                      | 1           | Human-readable name                                 |
-| geometry       | Polygon (array of {lat: float, lon: float}) | 1           | Polygon outlining the site boundary                 |
-| city           | string                                      | 1           | Nearest city                                        |
-| state          | string                                      | 0..1        | Administrative region                               |
-| country        | URI (CodeList: Country)                     | 1           | ISO country code                                    |
-| tectonicPlate  | URI (CodeList: TectonicPlate)               | 0..1        | Geological plate (e.g., North American Plate)       |
-| geologicalType | enum/string                                 | 0..1        | Bedrock, sediment, volcanic, artificial, etc.       |
-| soilType       | string                                      | 0..1        | Soil classification (optional)                      |
-| notes          | string                                      | 0..1        | Historical or descriptive notes about the site      |
-| managedBy      | Organization                                | 1           | Agency responsible for the site                     |
-| hostsMonument  | Monument[]                                  | 0..*        | Monuments at the site (pillars, domes, buildings)   |
-| hostsTechnique | TechniqueStation[]                          | 0..*        | GNSS, SLR, VLBI, DORIS stations hosted at this site |
+This enables:
 
+- multiple techniques at one site
+- multiple markers per monument
+- moving instrumentation
+- local tie surveys
 
-### 3.2 TechniqueStation
+## 3. Technique Model
 
-| Attribute            | Type                                                                              | Cardinality | Notes                                                              |
-| -------------------- | --------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ |
-| stationID            | string (UUID / persistent code)                                                   | 1           | Unique station identifier for internal use or data partitioning    |
-| domesNumber          | string                                                                            | 0..1        | Official DOMES number assigned to the station                      |
-| igsCode              | string (9-character)                                                              | 0..1        | Nine-character IGS station code                                    |
-| locatedAt            | GeodeticSite                                                                      | 1           | Parent site reference                                              |
-| geodeticCoordinates  | {lat: float, lon: float, height: float}                                           | 1           | Latitude, longitude, ellipsoidal height                            |
-| cartesianCoordinates | {x: float, y: float, z: float, referenceFrame: string, validTime: TimeInterval}[] | 0..*        | XYZ coordinates in one or more reference frames over time          |
-| usesMarker           | Marker                                                                            | 1           | Physical markers the station relies on                             |
-| operatedBy           | Organization                                                                      | 1           | Agency operating the station                                       |
-| hasDeployment        | Deployment[]                                                                      | 0..*        | Active or historical device deployments                            |
-| previousAgencies     | Organization[]                                                                    | 0..*        | Agencies that managed the station in the past                      |
-| notes                | string                                                                            | 0..1        | Additional remarks, e.g., special conditions or historical changes |
+Technique stations are **abstract entities** specialized by technique.
 
+```
+TechniqueStation (abstract)
+├── GNSSStation
+├── VLBIStation
+├── SLRStation
+└── DORISStation
+```
 
-### 3.3 Monument & Marker
+Each technique may define additional properties.
 
-| Attribute      | Type         | Cardinality | Notes                                    |
-| -------------- | ------------ | ----------- | ---------------------------------------- |
-| monumentID     | string       | 1           | Unique monument identifier               |
-| name           | string       | 0..1        | Optional human-readable name             |
-| geometry       | Geometry     | 1           | Approximate 3D coordinates               |
-| locatedAt      | GeodeticSite | 1           | Parent site reference                    |
-| type           | enum         | 1           | Pillar, dome, building, artificial, etc. |
-| foundationType | string       | 0..1        | Concrete, rock, steel, etc.              |
-| notes          | string       | 0..1        | Historical info, construction, changes   |
+## 4. Core Entities
 
+### 4.1 GeodeticSite
 
-| Attribute       | Type     | Cardinality | Notes                                                        |
-| --------------- | -------- | ----------- | ------------------------------------------------------------ |
-| markerID        | string   | 1           | Unique marker identifier                                     |
-| name            | string   | 0..1        | Human-readable name                                          |
-| geometry        | Geometry | 1           | Coordinates relative to monument or absolute                 |
-| locatedAt       | Monument | 1           | Reference to monument                                        |
-| type            | enum     | 1           | Antenna mount, GNSS pillar, tide gauge, etc.                 |
-| vectorToAntenna | Vector3D | 0..1        | Offset from monument reference point to antenna phase center |
-| notes           | string   | 0..1        | Additional remarks, offsets, historical changes              |
+Represents a **physical geodetic observatory location**.
 
+| Attribute      | Type               | Cardinality | Notes                  |
+| -------------- | ------------------ | ----------- | ---------------------- |
+| siteID         | URI                | 1           | persistent identifier  |
+| name           | string             | 1           | human readable         |
+| geometry       | Polygon            | 1           | site boundary          |
+| city           | string             | 1           | nearest city           |
+| state          | string             | 0..1        | administrative region  |
+| country        | URI                | 1           | ISO country code       |
+| tectonicPlate  | URI                | 0..1        | geological plate       |
+| geologicalType | URI                | 0..1        | bedrock / sediment etc |
+| soilType       | URI                | 0..1        | soil classification    |
+| managedBy      | Organization       | 1           | site owner             |
+| hostsMonument  | Monument[]         | 0..*        | monuments at site      |
+| hostsStation   | TechniqueStation[] | 0..*        | technique stations     |
+| hasLocalTie    | LocalTie[]         | 0..*        | local tie measurements |
 
-### 3.4 Manufacturer
+### 4.2 Monument
+
+A **stable physical structure** supporting geodetic markers.
+
+Examples:
+
+- GNSS pillar
+- VLBI antenna foundation
+- SLR telescope base
+- building rooftop mount
+
+| Attribute        | Type         | Cardinality | Notes                            |
+| ---------------- | ------------ | ----------- | -------------------------------- |
+| monumentID       | URI          | 1           | unique identifier                |
+| name             | string       | 0..1        | human readable                   |
+| locatedAt        | GeodeticSite | 1           | parent site                      |
+| type             | URI          | 1           | pillar / dome / building         |
+| geometry         | Geometry     | 1           | approximate location             |
+| foundationType   | URI          | 0..1        | rock / concrete etc              |
+| constructionYear | integer      | 0..1        | year monument was built          |
+| stabilityClass   | enum         | 0..1        | stable / semi-stable / temporary |
+| notes            | string       | 0..1        | additional description           |
+| hasMarker        | Marker[]     | 1..*        | markers on monument              |
+
+### 4.3 Marker
+
+A **precise geodetic reference point**.
+
+Markers define the **coordinate reference for all techniques**.
+
+| Attribute           | Type                  | Cardinality | Notes / Examples                                                   |
+| ------------------- | --------------------- | ----------- | ------------------------------------------------------------------ |
+| markerID            | URI                   | 1           | Persistent marker ID, e.g., `https://geodesy.org/marker/POTS-GNSS` |
+| name                | string                | 0..1        | Human-readable name, e.g., `"GNSS Pillar Marker"`                  |
+| locatedAt           | Monument              | 1           | Parent monument                                                    |
+| type                | URI                   | 1           | Mount type, e.g., GNSS / SLR / VLBI                                |
+| domesNumber         | string                | 0..1        | DOMES number for GNSS marker, e.g., `"12345M001"`                  |
+| coordinates         | CartesianCoordinate[] | 0..*        | XYZ coordinates over time                                          |
+| geometry            | Geometry              | 1           | Approximate position                                               |
+| notes               | string                | 0..1        | Remarks or historical info                                         |
+| environmentalEffect | EnvironmentalEffect[] | 0..*        | Effects like multipath, obstruction, snow; permanent or episodic   |
+
+### 4.4 Cartesian Coordinate
+
+Represents coordinates of a marker in a reference frame.
+
+| Attribute      | Type         | Cardinality |
+| -------------- | ------------ | ----------- |
+| x              | float        | 1           |
+| y              | float        | 1           |
+| z              | float        | 1           |
+| referenceFrame | URI          | 1           |
+| validTime      | TimeInterval | 1           |
+
+Example frames:
+
+- ITRF2020
+- ETRF2000
+
+### 4.5 TechniqueStation (Abstract)
+
+Represents a **technique-specific observing system**.
+
+| Attribute           | Type         | Cardinality | Notes / Examples                                                             |
+| ------------------- | ------------ | ----------- | ---------------------------------------------------------------------------- |
+| stationID           | URI          | 1           | Persistent station identifier, e.g., `https://geodesy.org/station/POTS-GNSS` |
+| techniqueType       | URI          | 1           | GNSS / VLBI / SLR / DORIS                                                    |
+| referenceMarker     | Marker       | 1           | Marker anchoring the station                                                 |
+| operatedBy          | Organization | 1           | Organization responsible for station operations                              |
+| identifiers         | Identifier[] | 0..*        | Registry IDs, e.g., IGS, IVS, ILRS                                           |
+| deployments         | Deployment[] | 0..*        | Historical or current deployments of devices                                 |
+| installedDevices    | Device[]     | 0..*        | Devices currently installed or used in deployments                           |
+| memberOfNetworks    | Network[]    | 0..*        | Networks the station belongs to, e.g., IGS, EUREF                            |
+| servedByDataCenters | DataCenter[] | 0..*        | Data centers handling data from this station                                 |
+| status              | URI          | 0..1        | `active` / `inactive`                                                        |
+| notes               | string       | 0..1        | Any additional remarks                                                       |
+
+### 4.6 Station Identifiers
+
+Stations may have **multiple registry identifiers**.
+
+| Attribute | Type   |
+| --------- | ------ |
+| scheme    | enum   |
+| value     | string |
+
+Examples:
+
+```
+IGS: POTS00DEU
+IVS: POTSDAM
+ILRS: 7841
+```
+
+### 4.7 Deployment
+
+Represents the **installation of devices at a station**.
+
+Devices exist independently of deployments.
+
+| Attribute    | Type               | Cardinality |
+| ------------ | ------------------ | ----------- |
+| deploymentID | URI                | 1           |
+| deploys      | Device[]           | 1..*        |
+| locatedAt    | TechniqueStation   | 1           |
+| role         | enum               | 0..1        |
+| connections  | DeviceConnection[] | 0..*        |
+| validTime    | TimeInterval       | 1           |
+
+### 4.8 Manufacturer
 
 | Attribute      | Type                    | Cardinality | Notes                                                   |
 | -------------- | ----------------------- | ----------- | ------------------------------------------------------- |
@@ -188,329 +235,467 @@ Organization
 | contactPoint   | Contact                 | 0..*        | Email / phone / contact person                          |
 | produces       | DeviceType[]            | 0..*        | List of device types produced (Antenna, Receiver, etc.) |
 
-### 3.5 Device
+### 4.9 Device
 
-| Attribute      | Type                                          | Cardinality | Notes                                                              |
-| -------------- | ----------------------------------------------| ----------- | ------------------------------------------------------------------ |
-| deviceID       | string (UUID / stable ID)                     | 1           | Unique internal device identifier                                  |
-| pid            | string / URI                                  | 0..1        | Persistent identifier (DOI, Handle, ARK, etc.) for FAIR compliance |
-| deviceType     | enum (Antenna, Receiver, ExternalClock, etc.) | 1           | Generic device type                                                |
-| manufacturer   | Manufacturer                                  | 1           | Vendor name                                                        |
-| model          | URI (CodeList: DeviceModel)                   | 1           | Device model                                                       |
-| serialNumber   | string                                        | 0..1        | Manufacturer serial number                                         |
-| deploymentTime | TimeInterval                                  | 1           | Operational time period                                            |
-| operatedBy     | Organization                                  | 1           | Agency responsible for device                                      |
-| connectedTo    | Device[]                                      | 0..*        | Links to other devices (radome, clock, etc.)                       |
+Represents any instrument used in geodetic observations.
 
-**Antenna**
+| Attribute           | Type         | Cardinality | Notes/Examples                          |
+| ------------------- | ------------ | ----------- | --------------------------------------- |
+| deviceID            | URI          | 1           | Persistent device identifier            |
+| deviceType          | URI          | 1           | Antenna, Receiver, Radome, Clock, etc.  |
+| manufacturer        | Manufacturer | 1           | Vendor information                      |
+| model               | URI          | 1           | Device model from controlled vocabulary |
+| serialNumber        | string       | 0..1        | Manufacturer serial number              |
+| pid                 | URI          | 0..1        | Persistent identifier (DOI, Handle)     |
+| calibration         | URI          | 0..*        | Link to calibration report              |
+| calibrationDate     | xsd:date     | 0..*        | Date(s) of calibration                  |
+| notes               | string       | 0..1        | Any additional remarks                  |
 
-| Attribute      | Type                    | Cardinality | Notes                                                                  |
-| -------------- | ----------------------- | ----------- | ---------------------------------------------------------------------- |
-| markerVector   | Vector3D                | 1           | XYZ vector from antenna phase center to marker                         |
-| alignmentTrueN | float                   | 1           | Alignment from True North                                              |
-| referencePoint | Marker                  | 1           | Marker at which antenna is installed                                   |
-| connectedTo    | Device (Cable, Radome)  | 1..*        | Attached radome and cables as a seperate device                        |
+Devices may be reused across deployments.
 
-**Cable**
+### 4.10 DeviceConnection
 
-| Attribute   | Type             | Cardinality | Notes                                          |
-| ----------- | ---------------- | ----------- | ---------------------------------------------- |
-| type        | string           | 1           | Cable type (e.g., RF, fiber, power)            |
-| length      | float            | 1           | Cable length in meters                         |
-| connectedTo | Device (Antenna) | 1           | Antenna the cable is connected to              |
+Represents **instrument wiring or signal connections**.
 
-**Radome**
+| Attribute      | Type   |
+| -------------- | ------ |
+| fromDevice     | Device |
+| toDevice       | Device |
+| connectionType | enum   |
 
-| Attribute        | Type             | Cardinality | Notes                              |
-| ---------------- | ---------------- | ----------- | ---------------------------------- |
-| material         | string           | 1           | Radome material (e.g., fiberglass) |
-| connectedTo      | Device (Antenna) | 1           | Antenna the radome protects        |
+Examples:
 
-**Receiver**
+- RF cable
+- clock signal
+- fiber link
 
-| Attribute                | Type                            | Cardinality | Notes                                                    |
-| ------------------------ | ------------------------------- | ----------- | -------------------------------------------------------- |
-| firmwareVersion          | string                          | 0..1        | FW version                                               |
-| supportedConstellations  | URI[] (CodeList: Constellation) | 1..*        | GNSS constellations supported                            |
-| connectedTo              | Device (Antenna)                | 1           | Antenna this receiver is using                           |
-| elevationCutoffSetting   | float                           | 0..1        | Minimum elevation angle (degrees) for satellite tracking |
-| temperatureStabilization | {target: float, range: float}   | 0..1        | Target temperature (°C) and allowed variation (±°C)      |
+## 5. Device Types
 
-**ExternalClock**
+### 5.1 Antenna
 
-| Attribute         | Type                         | Cardinality | Notes                                  |
-| ----------------- | ---------------------------- | ----------- | -------------------------------------- |
-| frequencyStandard | string                       | 1           | e.g., rubidium, cesium, H-Maser        |
-| accuracy          | {value: float, unit: string} | 0..1        | Accuracy of the clock, e.g., 1e-12 s/s |
-| connectedTo       | Device (Receiver)            | 0..*        | Receivers synchronized to this clock   |
+| Attribute       | Type     | Cardinality | Notes / Examples                                                                      |
+| --------------- | -------- | ----------- | ------------------------------------------------------------------------------------- |
+| markerVector    | Vector3D | 1           | XYZ offset from reference marker to antenna phase center, e.g., `{x:0.0,y:0.0,z:2.0}` |
+| alignmentTrueN  | float    | 1           | Alignment to True North in degrees, e.g., `0.0`                                       |
+| referenceMarker | Marker   | 1           | Marker where the antenna is installed                                                 |
 
-**MeteorologicalSensor**
+### 5.2 Receiver
 
-| Attribute      | Type                                           | Cardinality | Notes                                                                    |
-| -------------- | ---------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
-| capabilities   | enum[]                                         | 1..*        | temp, pressure, humidity, wind, etc.                                     |
-| accuracy       | map(capability → {value: float, unit: string}) | 1           | Accuracy for each measurement type, e.g., {temp: {value:0.1, unit:"°C"}} |
-| referencePoint | Marker                                         | 1           | Physical installation location                                           |
+| Attribute                | Type   | Cardinality | Notes / Examples                                     |
+| ------------------------ | ------ | ----------- | ---------------------------------------------------- |
+| firmwareVersion          | string | 0..1        | Receiver firmware, e.g., `"v2.1.0"`                  |
+| supportedConstellations  | URI[]  | 1..*        | GNSS constellations, e.g., `[GPS, GLONASS, GALILEO]` |
+| elevationCutoff          | float  | 0..1        | Minimum elevation angle in degrees, e.g., `0.0`      |
+| temperatureStabilization | object | 0..1        | `{target: 20.0, range: 2.0}`                         |
 
+### 5.3 Radome
 
-### 3.6 Deployment
+| Attribute | Type   | Cardinality | Notes / Examples                      |
+| --------- | ------ | ----------- | ------------------------------------- |
+| material  | string | 1           | Radome material, e.g., `"fiberglass"` |
 
-| Attribute    | Type             | Cardinality | Notes                            |
-| ------------ | ---------------- | ----------- | -------------------------------- |
-| deploymentID | string           | 1           | Unique deployment instance       |
-| deploys      | Device           | 1..*        | Devices being deployed           |
-| locatedAt    | TechniqueStation | 1           | Station hosting the devices      |
-| connectedTo  | Device[]         | 0..*        | Connections to other devices     |
-| validTime    | TimeInterval     | 1           | Period when deployment is active |
+### 5.4 Cable
 
+| Attribute | Type   | Cardinality | Notes / Examples                               |
+| --------- | ------ | ----------- | ---------------------------------------------- |
+| type      | string | 1           | Cable type, e.g., `"RF"`, `"fiber"`, `"power"` |
+| length    | float  | 1           | Cable length in meters, e.g., `10.0`           |
 
-### 3.7 LocalTie
+### 5.5 External Clock
 
-| Attribute  | Type         | Cardinality | Notes                         |
-| ---------- | ------------ | ----------- | ----------------------------- |
-| fromMarker | Marker       | 1           | Starting marker               |
-| toMarker   | Marker       | 1           | Target marker                 |
-| hasVector  | Vector3D     | 1           | XYZ vector between markers    |
-| measuredAt | TimeInstant  | 1           | Epoch of survey               |
-| surveyedBy | Organization | 1           | Agency performing measurement |
+| Attribute         | Type   | Cardinality | Notes / Examples                                                        |
+| ----------------- | ------ | ----------- | ----------------------------------------------------------------------- |
+| frequencyStandard | string | 1           | Type of frequency standard, e.g., `"rubidium"`, `"cesium"`, `"H-maser"` |
+| outputSignals     | enum[] | 1..*        | Signals provided, e.g., `["10MHz","1PPS"]`                              |
+| accuracy          | object | 0..1        | Accuracy specification, e.g., `{value: 1e-12, unit: "s/s"}`             |
 
+Examples:
 
-### 3.8 ObservationSession
+- Rubidium
+- Cesium
+- Hydrogen maser
 
-| Attribute    | Type             | Cardinality | Notes                                                                |
-| ------------ | ---------------- | ----------- | -------------------------------------------------------------------- |
-| sessionID    | string           | 1           | Unique observation session identifier                                |
-| madeBySensor | Device[]         | 1..*        | Devices recording observations                                       |
-| observes     | TechniqueStation | 1           | Station being observed                                               |
-| resultTime   | TimeInterval     | 1           | Time range covered by session                                        |
-| doi          | string[]         | 0..*        | Digital Object Identifier(s) for the session data                    |
-| license      | string[]         | 0..*        | License(s) under which session data is published (e.g., CC-BY-4.0)   |
+Outputs:
 
+- 10 MHz
+- 1 PPS
 
-### 3.9 Organization
+### 5.6 Meteorological Sensor
 
-| Attribute    | Type                               | Cardinality | Notes                                   |
-| ------------ | ---------------------------------- | ----------- | --------------------------------------- |
-| name         | string                             | 1           | Organization name                       |
-| identifier   | URI (ROR / custom)                 | 1           | Persistent identifier                   |
-| country      | URI (CodeList: Country)            | 1           | ISO country code                        |
-| contactPoint | Contact                            | 0..*        | Email/phone/contact person              |
-| memberOf     | Organization                       | 0..1        | Parent organization if applicable       |
-| roles        | enum[] (operator, owner, surveyor) | 0..*        | Roles in site/station/device management |
+| Attribute       | Type   | Cardinality | Notes / Examples                                                             |
+| --------------- | ------ | ----------- | ---------------------------------------------------------------------------- |
+| capabilities    | enum[] | 1..*        | Measurement types, e.g., `["temperature","pressure","humidity","wind"]`      |
+| accuracy        | map    | 0..1        | Accuracy per capability, e.g., `{"temperature": {"value": 0.1,"unit":"°C"}}` |
+| referenceMarker | Marker | 1           | Marker at which sensor is installed                                          |
 
+## 6. Local Tie Network
 
-## Appendix A: Example GNSS Station POTS00DEU
+Local ties define **high-precision vectors between markers**.
 
-``` json
+| Attribute        | Type         | Cardinality | Notes / Examples                                                              |
+| ---------------- | ------------ | ----------- | ----------------------------------------------------------------------------- |
+| fromMarker       | Marker       | 1           | Starting marker of the local tie vector                                       |
+| toMarker         | Marker       | 1           | Target marker of the vector                                                   |
+| vector           | Vector3D     | 1           | XYZ vector between markers in meters, e.g., `{x: -0.012, y: 0.003, z: 0.005}` |
+| covariance       | Matrix       | 0..1        | Covariance matrix of vector measurement (optional)                            |
+| measurementEpoch | TimeInstant  | 1           | Date/time of measurement, e.g., `"2022-06-01T12:00:00Z"`                      |
+| surveyedBy       | Organization | 1           | Organization performing the survey                                            |
+| surveyMethod     | string       | 0..1        | Method used, e.g., `"total-station"` or `"GNSS baseline"`                     |
+
+Accuracy often reaches **millimeter level**.
+
+## 7. Observation Session
+
+Represents an **observing campaign or data session**.
+
+| Attribute  | Type             | Cardinality | Notes / Examples                                                                                  |
+| ---------- | ---------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| sessionID  | URI              | 1           | Persistent identifier for the session, e.g., `https://geodesy.org/session/POTS-2023-01`           |
+| madeBy     | Device[]         | 1..*        | Devices recording observations, e.g., receiver, antenna, meteorological sensor                    |
+| observes   | TechniqueStation | 1           | Station being observed, e.g., `https://geodesy.org/station/POTS-GNSS`                             |
+| resultTime | TimeInterval     | 1           | Time range covered by session, e.g., `{start:"2023-01-01T00:00:00Z", end:"2023-01-01T23:59:59Z"}` |
+| doi        | URI[]            | 0..*        | Digital Object Identifiers for data products, e.g., `["https://doi.org/10.xxxx"]`                 |
+| license    | string[]         | 0..*        | License(s) under which session data is published, e.g., `["CC-BY-4.0"]`                           |
+
+## 8. Organization
+
+| Attribute    | Type         | Cardinality | Notes / Examples                                                                                   |
+| ------------ | ------------ | ----------- | -------------------------------------------------------------------------------------------------- |
+| identifier   | URI          | 1           | Persistent ID, e.g., ROR or GRID URI                                                               |
+| name         | string       | 1           | Full human-readable name                                                                           |
+| country      | URI          | 1           | ISO country code, e.g., `https://vocab.geodesy.org/country/DEU`                                    |
+| addresses    | Address[]    | 0..*        | Physical mailing addresses                                                                         |
+| contactPoint | Contact[]    | 0..*        | Email, phone, role-specific contacts                                                               |
+| memberOf     | Organization | 0..1        | Parent organization if any                                                                         |
+| roles        | URI[]        | 0..*        | Roles in site/station/device management, e.g., `https://vocab.geodesy.org/organization-role/owner` |
+
+Recommended identifiers:
+
+- ROR
+- GRID
+
+### 8.1 Address
+
+| Attribute  | Type   | Cardinality | Notes / Examples       |
+| ---------- | ------ | ----------- | ---------------------- |
+| street     | string | 1           | Street name and number |
+| city       | string | 1           | City or locality       |
+| state      | string | 0..1        | State / province       |
+| postalCode | string | 0..1        | ZIP / postal code      |
+| country    | URI    | 1           | ISO country code URI   |
+
+### 8.2 Contact
+
+| Attribute | Type   | Cardinality | Notes / Examples                              |
+| --------- | ------ | ----------- | --------------------------------------------- |
+| name      | string | 0..1        | Name of the contact person                    |
+| email     | string | 0..1        | Email address                                 |
+| phone     | string | 0..1        | Phone number, with country code               |
+| role      | enum   | 0..1        | Contact role, e.g., technical, administrative |
+
+## 9. Environmental Effect
+
+| Attribute      | Type             | Cardinality | Notes / Examples                                                         |
+| -------------- | ---------------- | ----------- | ------------------------------------------------------------------------ |
+| effectID       | URI              | 1           | Unique effect ID, e.g., `https://geodesy.org/effect/POTS-RF-01`          |
+| type           | URI              | 1           | Controlled vocabulary, e.g., `local-effect-type:multipath`               |
+| effectDuration | URI              | 1           | Controlled vocabulary, e.g., `local-effect-duration:permanent`           |
+| description    | string           | 1           | Human-readable description, e.g., `"Nearby building reflecting signals"` |
+| startTime      | TimeInstant      | 0..1        | Only for episodic effects                                                |
+| endTime        | TimeInstant      | 0..1        | Only for episodic effects                                                |
+| severity       | string / enum    | 0..1        | Optional: qualitative or quantitative, e.g., `"high"`, `"5cm snow"`      |
+| notes          | string           | 0..1        | Additional remarks                                                       |
+
+# 10. Data Center
+
+A Data Center represents an organization responsible for **collecting, archiving, and distributing geodetic data** from stations.
+
+| Attribute    | Type         | Cardinality | Notes / Examples                                               |
+| ------------ | ------------ | ----------- | -------------------------------------------------------------- |
+| identifier   | URI          | 1           | Persistent ID, e.g., ROR or GRID URI                           |
+| name         | string       | 1           | Full name of the data center                                   |
+| country      | URI          | 1           | ISO country code URI                                           |
+| contactPoint | Contact[]    | 0..*        | Emails, phones, technical contacts                             |
+| memberOf     | Organization | 0..1        | Parent organization, if any                                    |
+| roles        | URI[]        | 0..*        | Controlled vocabulary: `archive`, `processing`, `distribution` |
+| networks     | Network[]    | 0..*        | Networks hosted by this data center                            |
+
+# 11. Network
+
+A Network groups stations by operational, organizational, or scientific purposes.
+
+| Attribute          | Type               | Cardinality | Notes / Examples                             |
+| ------------------ | ------------------ | ----------- | -------------------------------------------- |
+| identifier         | URI                | 1           | Persistent ID, e.g., IGS network URI         |
+| name               | string             | 1           | Human-readable network name                  |
+| techniqueType      | URI                | 1           | GNSS / VLBI / SLR / DORIS                    |
+| managingDataCenter | DataCenter[]       | 1..*        | Link(s) to the responsible data center(s)    |
+
+# 12. Example GNSS Station (POTS00DEU)
+
+Example JSON-LD representation.
+
+```json
 {
   "@context": {
     "geo": "http://www.opengis.net/ont/geosparql#",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
-    "dcat": "http://www.w3.org/ns/dcat#",
-
-    "country": "https://vocab.geodesy.org/country/",
-    "plate": "https://vocab.geodesy.org/tectonic-plate/",
-    "geoType": "https://vocab.geodesy.org/geology-type/",
-    "soil": "https://vocab.geodesy.org/soil-type/",
-
-    "monType": "https://vocab.geodesy.org/monument-type/",
-    "markerType": "https://vocab.geodesy.org/marker-type/",
-
-    "device": "https://vocab.geodesy.org/device-type/",
-    "antenna": "https://vocab.geodesy.org/antenna-model/",
-    "receiver": "https://vocab.geodesy.org/receiver-model/",
-    "radome": "https://vocab.geodesy.org/radome-model/",
-    "cableType": "https://vocab.geodesy.org/cable-type/",
-
-    "constellation": "https://vocab.geodesy.org/constellation/",
-    "referenceFrame": "https://vocab.geodesy.org/reference-frame/",
-    "role": "https://vocab.geodesy.org/organization-role/",
-    "manufacturer": "https://vocab.geodesy.org/manufacturer/"
+    "sosa": "http://www.w3.org/ns/sosa/",
+    "schema": "https://schema.org/",
+    "geod": "https://schema.geodesy.org/",
+    "site": "https://geodesy.org/site/",
+    "monument": "https://geodesy.org/monument/",
+    "marker": "https://geodesy.org/marker/",
+    "station": "https://geodesy.org/station/",
+    "deployment": "https://geodesy.org/deployment/",
+    "device": "https://geodesy.org/device/",
+    "connection": "https://geodesy.org/connection/",
+    "localtie": "https://geodesy.org/localtie/",
+    "effect": "https://geodesy.org/effect/"
   },
-
-  "@type": "GeodeticSite",
-  "siteID": "site-pots-uuid",
-  "name": "Potsdam Campus Albert Einstein",
-
-  "geometry": [
-    {"lat": 50.0123, "lon": 8.7890},
-    {"lat": 50.0128, "lon": 8.7890},
-    {"lat": 50.0128, "lon": 8.7895},
-    {"lat": 50.0123, "lon": 8.7895}
-  ],
-
-  "city": "Potsdam",
-  "state": "Brandenburg",
-  "country": "country:DEU",
-  "tectonicPlate": "plate:EURASIAN",
-  "geologicalType": "geoType:bedrock",
-  "soilType": "soil:rocky",
-  "notes": "",
-
-  "managedBy": {
-    "@type": "Organization",
-    "name": "GFZ Helmholtz Centre for Geosciences",
-    "identifier": "https://ror.org/04z8jg394",
-    "country": "country:DEU",
-    "roles": ["role:operator"]
-  },
-
-  "hostsMonument": [
+  "@graph": [
     {
-      "@type": "Monument",
-      "monumentID": "monument-pots-uuid",
-      "name": "Main GNSS Pillar",
-      "geometry": {"x": 0, "y": 0, "z": 0},
-      "type": "monType:pillar",
-      "locatedAt": "site-pots-uuid"
-    }
-  ],
-
-  "hostsTechnique": [
+      "@id": "site:POTS",
+      "@type": "geod:GeodeticSite",
+      "name": "Potsdam Geodetic Observatory",
+      "city": "Potsdam",
+      "state": "Brandenburg",
+      "country": "https://vocab.geodesy.org/country/DEU",
+      "tectonicPlate": "https://vocab.geodesy.org/tectonic-plate/EURASIAN",
+      "hostsMonument": ["monument:POTS-PILLAR"],
+      "hostsStation": ["station:POTS-GNSS"],
+      "hasLocalTie": ["localtie:POTS-GNSS-SLR-2022"]
+    },
     {
-      "@type": "TechniqueStation",
-      "stationID": "pots-gnss-uuid",
-      "domesNumber": "12345M001",
-      "igsCode": "POTS00DEU",
-      "locatedAt": "site-pots-uuid",
-
-      "geodeticCoordinates": {
-        "lat": 50.0125,
-        "lon": 8.78925,
-        "height": 120.5
+      "@id": "monument:POTS-PILLAR",
+      "@type": "geod:Monument",
+      "name": "GNSS Main Pillar",
+      "type": "https://vocab.geodesy.org/monument-type/pillar",
+      "locatedAt": "site:POTS",
+      "constructionYear": 1995,
+      "geometry": {
+        "@type": "geo:Point",
+        "geo:asWKT": "POINT(13.064 52.380 120.5)"
       },
-
-      "cartesianCoordinates": [
+      "hasMarker": ["marker:POTS-GNSS-MRK"]
+    },
+    {
+      "@id": "marker:POTS-GNSS-MRK",
+      "@type": "geod:Marker",
+      "name": "Potsdam GNSS Marker",
+      "type": "https://vocab.geodesy.org/marker-type/gnss-antenna-mount",
+      "locatedAt": "monument:POTS-PILLAR",
+      "coordinates": [
         {
+          "@type": "geod:CartesianCoordinate",
           "x": 3875000.123,
           "y": 138500.456,
           "z": 5030000.789,
-          "referenceFrame": "referenceFrame:ITRF2020",
-          "validTime": {"start": "2020-01-01T00:00:00Z"}
+          "referenceFrame": "https://vocab.geodesy.org/reference-frame/ITRF2020",
+          "validTime": { "start": "2020-01-01" }
         }
+      ]
+    },
+    {
+      "@id": "station:POTS-GNSS",
+      "@type": "geod:GNSSStation",
+      "stationID": "https://pid.geodesy.org/...",
+      "techniqueType": "GNSS",
+      "referenceMarker": "marker:POTS-GNSS-MRK",
+      "identifiers": [
+        { "scheme": "IGS", "value": "POTS00DEU" }
       ],
-
-      "usesMarker": {
-        "@type": "Marker",
-        "markerID": "marker-pots-uuid",
-        "name": "GNSS Pillar Marker",
-        "geometry": {"x": 0, "y": 0, "z": 0},
-        "locatedAt": "monument-pots-uuid",
-        "type": "markerType:gnss-antenna-mount"
-      },
-
-      "operatedBy": {
-        "@type": "Organization",
-        "name": "GFZ Helmholtz Centre for Geosciences",
-        "identifier": "https://ror.org/04z8jg394",
-        "country": "country:DEU",
-        "roles": ["role:operator"]
-      },
-
-      "hasDeployment": [
+      "operatedBy": "https://ror.org/04z8jg394",
+      "deployments": ["deployment:POTS-GNSS-2020"],
+      "status": "active",
+      "coLocationEffects": [
         {
-          "@type": "Deployment",
-          "deploymentID": "deploy-pots-antenna-uuid",
-
-          "deploys": [
-
-            {
-              "@type": "Device",
-              "deviceID": "antenna-pots-uuid",
-              "deviceType": "device:antenna",
-              "manufacturer": "manufacturer:leica",
-              "model": "antenna:LEIAR25",
-              "serialNumber": "123456",
-
-              "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
-
-              "markerVector": {"x": 0.0, "y": 0.0, "z": 2.0},
-              "referencePoint": {"markerID": "marker-pots-uuid"},
-
-              "connectedTo": [
-                {"deviceID": "radome-pots-uuid"},
-                {"deviceID": "cable-pots-uuid"}
-              ]
-            },
-
-            {
-              "@type": "Device",
-              "deviceID": "radome-pots-uuid",
-              "deviceType": "device:radome",
-              "manufacturer": "manufacturer:leica",
-              "model": "radome:LEIT",
-              "connectedTo": {"deviceID": "antenna-pots-uuid"},
-              "deploymentTime": {"start": "2020-01-01T00:00:00Z"}
-            },
-
-            {
-              "@type": "Device",
-              "deviceID": "cable-pots-uuid",
-              "deviceType": "device:cable",
-              "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
-              "type": "cableType:rf",
-              "length": 10.0
-            },
-
-            {
-              "@type": "Device",
-              "deviceID": "receiver-pots-uuid",
-              "deviceType": "device:receiver",
-              "manufacturer": "manufacturer:leica",
-              "model": "receiver:LEICA-GR50",
-
-              "firmwareVersion": "v2.1.0",
-
-              "supportedConstellations": [
-                "constellation:GPS",
-                "constellation:GLO",
-                "constellation:GAL"
-              ],
-
-              "connectedTo": {"deviceID": "antenna-pots-uuid"},
-              "elevationCutoffSetting": 0.0,
-              "deploymentTime": {"start": "2020-01-01T00:00:00Z"},
-
-              "temperatureStabilization": {
-                "target": 20.0,
-                "range": 2.0
-              }
-            }
-
-          ],
-
-          "locatedAt": "pots-gnss-uuid",
-          "validTime": {"start": "2020-01-01T00:00:00Z"}
+          "@type": "geod:Effect",
+          "effectType": "environment",
+          "description": "Nearby RF sources",
+          "temporalType": "permanent"
+        },
+        {
+          "@type": "geod:Effect",
+          "effectType": "multipath",
+          "description": "Local multipath from surrounding buildings",
+          "temporalType": "permanent"
+        },
+        {
+          "@type": "geod:Effect",
+          "effectType": "obstruction",
+          "description": "Snow accumulation on antenna",
+          "temporalType": "episodic"
+        }
+      ]
+    },
+    {
+      "@id": "deployment:POTS-GNSS-2020",
+      "@type": "geod:Deployment",
+      "locatedAt": "station:POTS-GNSS",
+      "validTime": { "start": "2020-01-01" },
+      "deploys": ["device:POTS-ANT-01", "device:POTS-RX-01", "device:POTS-CLOCK-01", "device:POTS-MET-01"],
+      "connections": ["connection:POTS-RF", "connection:POTS-CLOCK", "connection:POTS-MET"]
+    },
+    {
+      "@id": "device:POTS-ANT-01",
+      "@type": "geod:Antenna",
+      "deviceType": "https://vocab.geodesy.org/device-type/gnss-antenna",
+      "manufacturer": "https://vocab.geodesy.org/manufacturer/leica",
+      "model": "https://vocab.geodesy.org/antenna-model/LEIAR25",
+      "serialNumber": "123456",
+      "referenceMarker": "marker:POTS-GNSS-MRK",
+      "markerVector": { "x": 0.0, "y": 0.0, "z": 2.0 },
+      "alignmentTrueN": 0.0
+    },
+    {
+      "@id": "device:POTS-RX-01",
+      "@type": "geod:Receiver",
+      "deviceType": "https://vocab.geodesy.org/device-type/gnss-receiver",
+      "manufacturer": "https://vocab.geodesy.org/manufacturer/leica",
+      "model": "https://vocab.geodesy.org/receiver-model/GR50",
+      "serialNumber": "987654",
+      "firmwareVersion": "2.1.0",
+      "supportedConstellations": [
+        "https://vocab.geodesy.org/constellation/GPS",
+        "https://vocab.geodesy.org/constellation/GLONASS",
+        "https://vocab.geodesy.org/constellation/GALILEO",
+        "https://vocab.geodesy.org/constellation/BEIDOU"
+      ],
+      "elevationCutoff": 0.0
+    },
+    {
+      "@id": "device:POTS-CLOCK-01",
+      "@type": "geod:ExternalClock",
+      "deviceType": "https://vocab.geodesy.org/device-type/external-clock",
+      "manufacturer": "https://vocab.geodesy.org/manufacturer/microchip",
+      "model": "https://vocab.geodesy.org/external-clock-model/5071A",
+      "frequencyStandard": "cesium",
+      "outputSignals": ["10MHz", "1PPS"]
+    },
+    {
+      "@id": "device:POTS-MET-01",
+      "@type": "geod:MeteorologicalSensor",
+      "deviceType": "https://vocab.geodesy.org/device-type/met-sensor",
+      "manufacturer": "https://vocab.geodesy.org/manufacturer/vaisala",
+      "model": "https://vocab.geodesy.org/meteorological-sensor-model/PTU300",
+      "capabilities": ["temperature", "pressure", "humidity"]
+    },
+    {
+      "@id": "connection:POTS-RF",
+      "@type": "geod:DeviceConnection",
+      "fromDevice": "device:POTS-ANT-01",
+      "toDevice": "device:POTS-RX-01",
+      "connectionType": "rf-cable"
+    },
+    {
+      "@id": "connection:POTS-CLOCK",
+      "@type": "geod:DeviceConnection",
+      "fromDevice": "device:POTS-CLOCK-01",
+      "toDevice": "device:POTS-RX-01",
+      "connectionType": "clock-signal"
+    },
+    {
+      "@id": "connection:POTS-MET",
+      "@type": "geod:DeviceConnection",
+      "fromDevice": "device:POTS-MET-01",
+      "toDevice": "device:POTS-RX-01",
+      "connectionType": "serial-link"
+    },
+    {
+      "@id": "localtie:POTS-GNSS-SLR-2022",
+      "@type": "geod:LocalTie",
+      "fromMarker": "marker:POTS-GNSS-MRK",
+      "toMarker": "marker:POTS-SLR-MRK",
+      "vector": { "x": -12.345, "y": 3.210, "z": 5.678 },
+      "measurementEpoch": "2022-06-01",
+      "surveyMethod": "total-station"
+    },
+    {
+      "@id": "https://ror.org/04z8jg394",
+      "@type": "geod:Organization",
+      "name": "GFZ Helmholtz Centre for Geosciences",
+      "country": "https://vocab.geodesy.org/country/DEU",
+      "addresses": [
+        {
+          "street": "Telegrafenberg",
+          "city": "Potsdam",
+          "state": "Brandenburg",
+          "postalCode": "14473",
+          "country": "https://vocab.geodesy.org/country/DEU"
         }
       ],
-
-      "previousAgencies": [],
-      "notes": ""
+      "contactPoint": [
+        {
+          "name": "Dr. Max Mustermann",
+          "email": "max.mustermann@gfz.de",
+          "role": "https://vocab.geodesy.org/organization-role/technical"
+        }
+      ],
+      "roles": ["https://vocab.geodesy.org/organization-role/operator"]
+    },
+    {
+      "@id": "network:IGS",
+      "@type": "geod:Network",
+      "name": "IGS Global GNSS Network",
+      "techniqueType": "GNSS",
+      "managingDataCenter": "datacenter:GFZ-DC",
+      "operationalStatus": "active"
+    },
+    {
+      "@id": "datacenter:GFZ",
+      "@type": "geod:DataCenter",
+      "name": "GFZ Data Center",
+      "country": "vocab:country/DEU",
+      "roles": [
+        "vocab:data-center-role/archive",
+        "vocab:data-center-role/processing",
+        "vocab:data-center-role/distribution"
+      ],
+      "networks": ["network:IGS"],
+      "contactPoint": [
+        {
+          "schema:email": "gnss@gfz.de",
+          "schema:telephone": "+49-331-6264-xxx"
+        }
+      ]
     }
   ]
 }
 ```
 
+# 13. Controlled Vocabularies
 
-## Apendix B: Controlled Vocabulary
+Resolvable vocabulary namespaces must be defined for:
 
-A controlled vocabulary needs to be created for the following entries:
+```
+country/
+tectonic-plate/
+geology-type/
+soil-type/
+monument-foundation/
+monument-type/
+marker-type/
+device-type/
+antenna-model/
+cable-model/
+receiver-model/
+radome-model/
+external-clock-model/
+meteorological-sensor-capability/
+meteorological-sensor-model/
+manufacturer/
+constellation/
+reference-frame/
+organization-role/
+station-status/
+technique-type/
+license/
+```
 
-- country/
-- tectonic-plate/
-- geology-type/
-- soil-type/
-- monument-type/
-- marker-type/
-- device-type/
-- antenna-model/
-- receiver-model/
-- radome-model/
-- external-clock-model/
-- meteorological-sensor-model/
-- manufacturer/
-- constellation/
-- reference-frame/
-- organization-role/
+Each concept should resolve to a persistent URI.
 
-This allows us to resolve every controlled concept.
+Example:
+
+```
+https://vocab.geodesy.org/country/DEU
+```
