@@ -147,29 +147,30 @@ A **precise geodetic reference point**.
 
 Markers define the **coordinate reference for all techniques**.
 
-| Attribute           | Type                  | Cardinality | Notes / Examples                                                   |
-| ------------------- | --------------------- | ----------- | ------------------------------------------------------------------ |
-| markerID            | URI                   | 1           | Persistent marker ID, e.g., `https://geodesy.org/marker/POTS-GNSS` |
-| name                | string                | 0..1        | Human-readable name, e.g., `"GNSS Pillar Marker"`                  |
-| locatedAt           | Monument              | 1           | Parent monument                                                    |
-| type                | URI                   | 1           | Mount type, e.g., GNSS / SLR / VLBI                                |
-| domesNumber         | string                | 0..1        | DOMES number for GNSS marker, e.g., `"12345M001"`                  |
-| coordinates         | CartesianCoordinate[] | 0..*        | XYZ coordinates over time                                          |
-| geometry            | Geometry              | 1           | Approximate position                                               |
-| notes               | string                | 0..1        | Remarks or historical info                                         |
-| environmentalEffect | EnvironmentalEffect[] | 0..*        | Effects like multipath, obstruction, snow; permanent or episodic   |
+| Attribute           | Type                  | Cardinality | Notes / Examples                                                                             |
+| ------------------- | --------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| markerID            | URI                   | 1           | Persistent marker ID, e.g., `https://geodesy.org/marker/POTS-GNSS`                           |
+| name                | string                | 0..1        | Human-readable name, e.g., `"GNSS Pillar Marker"`                                            |
+| locatedAt           | Monument              | 1           | Parent monument                                                                              |
+| type                | URI                   | 1           | Mount type, e.g., `https://vocab.geodesy.org/marker-type/gnss-antenna-mount`                 |
+| domesNumber         | string                | 0..1        | DOMES number for GNSS marker, e.g., `"12345M001"`                                            |
+| coordinates         | CartesianCoordinate[] | 0..*        | XYZ coordinates over time                                                                    |
+| geometry            | Geometry              | 1           | Approximate position                                                                         |
+| notes               | string                | 0..1        | Remarks or historical info                                                                   |
+| environmentalEffect | EnvironmentalEffect[] | 0..*        | Effects like multipath, obstruction, snow; permanent or episodic                             |
+| coLocation          | Marker[]              | 0..*        | Other markers at the same monument for different techniques, e.g., `["marker:POTS-SLR-MRK"]` |
 
 ### 4.4 Cartesian Coordinate
 
 Represents coordinates of a marker in a reference frame.
 
-| Attribute      | Type         | Cardinality |
-| -------------- | ------------ | ----------- |
-| x              | float        | 1           |
-| y              | float        | 1           |
-| z              | float        | 1           |
-| referenceFrame | URI          | 1           |
-| validTime      | TimeInterval | 1           |
+| Attribute      | Type         | Cardinality | Notes / Examples                                                                                  |
+| -------------- | ------------ | ----------- | ------------------------------------------------------------------------------------------------- |
+| x              | float        | 1           | X coordinate in meters, e.g., `3875000.123`                                                       |
+| y              | float        | 1           | Y coordinate in meters, e.g., `138500.456`                                                        |
+| z              | float        | 1           | Z coordinate in meters, e.g., `5030000.789`                                                       |
+| referenceFrame | URI          | 1           | Reference frame of the coordinates, e.g., `https://vocab.geodesy.org/reference-frame/ITRF2020`    |
+| validTime      | TimeInterval | 1           | Time period during which these coordinates are valid, e.g., `{ "start": "2020-01-01T00:00:00Z" }` |
 
 Example frames:
 
@@ -180,28 +181,28 @@ Example frames:
 
 Represents a **technique-specific observing system**.
 
-| Attribute           | Type         | Cardinality | Notes / Examples                                                             |
-| ------------------- | ------------ | ----------- | ---------------------------------------------------------------------------- |
-| stationID           | URI          | 1           | Persistent station identifier, e.g., `https://geodesy.org/station/POTS-GNSS` |
-| techniqueType       | URI          | 1           | GNSS / VLBI / SLR / DORIS                                                    |
-| referenceMarker     | Marker       | 1           | Marker anchoring the station                                                 |
-| operatedBy          | Organization | 1           | Organization responsible for station operations                              |
-| identifiers         | Identifier[] | 0..*        | Registry IDs, e.g., IGS, IVS, ILRS                                           |
-| deployments         | Deployment[] | 0..*        | Historical or current deployments of devices                                 |
-| installedDevices    | Device[]     | 0..*        | Devices currently installed or used in deployments                           |
-| memberOfNetworks    | Network[]    | 0..*        | Networks the station belongs to, e.g., IGS, EUREF                            |
-| servedByDataCenters | DataCenter[] | 0..*        | Data centers handling data from this station                                 |
-| status              | URI          | 0..1        | `active` / `inactive`                                                        |
-| notes               | string       | 0..1        | Any additional remarks                                                       |
+| Attribute           | Type         | Cardinality | Notes / Examples                                                                    |
+| ------------------- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
+| stationID           | URI          | 1           | Persistent station identifier, e.g., `https://schema.geodesy.org/station/POTS-GNSS` |
+| techniqueType       | URI          | 1           | GNSS / VLBI / SLR / DORIS                                                           |
+| referenceMarker     | Marker       | 1           | Marker anchoring the station                                                        |
+| operatedBy          | Organization | 1           | Organization responsible for station operations                                     |
+| identifiers         | Identifier[] | 0..*        | Registry IDs, e.g., IGS, IVS, ILRS                                                  |
+| deployments         | Deployment[] | 0..*        | Historical or current deployments of devices                                        |
+| installedDevices    | Device[]     | 0..*        | Devices currently installed or used in deployments                                  |
+| memberOfNetworks    | Network[]    | 0..*        | Networks the station belongs to, e.g., IGS, EUREF                                   |
+| servedByDataCenters | DataCenter[] | 0..*        | Data centers handling data from this station                                        |
+| status              | URI          | 0..1        | `active` / `inactive`                                                               |
+| notes               | string       | 0..1        | Any additional remarks                                                              |
 
 ### 4.6 Station Identifiers
 
 Stations may have **multiple registry identifiers**.
 
-| Attribute | Type   |
-| --------- | ------ |
-| scheme    | enum   |
-| value     | string |
+| Attribute | Type   | Notes / Examples                                                                                 |
+| --------- | ------ | ------------------------------------------------------------------------------------------------ |
+| scheme    | enum   | Identification scheme used, e.g., `"IGS"`, `"IVS"`, `"networkID"`                                |
+| value     | string | Identifier value within that scheme, e.g., `"14106M001"` (DOMES number), `"POTS"` (station code) |
 
 Examples:
 
@@ -217,14 +218,13 @@ Represents the **installation of devices at a station**.
 
 Devices exist independently of deployments.
 
-| Attribute    | Type               | Cardinality |
-| ------------ | ------------------ | ----------- |
-| deploymentID | URI                | 1           |
-| deploys      | Device[]           | 1..*        |
-| locatedAt    | TechniqueStation   | 1           |
-| role         | enum               | 0..1        |
-| connections  | DeviceConnection[] | 0..*        |
-| validTime    | TimeInterval       | 1           |
+| Attribute    | Type               | Cardinality | Notes / Examples                                                                                                                     |
+| ------------ | ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| deploymentID | URI                | 1           | Unique identifier for the deployment event, e.g., `https://geodesy.org/deployment/POTS-GNSS-2020`                                    |
+| deploys      | Device[]           | 1..*        | Devices installed as part of the deployment, e.g., `["device:POTS-ANT-01", "device:POTS-RX-01", "device:POTS-CLOCK-01"]`             |
+| locatedAt    | TechniqueStation   | 1           | Station where the deployment occurs, e.g., `station:POTS-GNSS`                                                                       |
+| connections  | DeviceConnection[] | 0..*        | Device connections established in this deployment, e.g., `["connection:POTS-RF", "connection:POTS-CLOCK"]`                           |
+| validTime    | TimeInterval       | 1           | Time period during which the deployment configuration is valid, e.g., `{start: "2020-01-01T00:00:00Z", end: "2024-03-01T00:00:00Z"}` |
 
 ### 4.8 Manufacturer
 
@@ -259,11 +259,11 @@ Devices may be reused across deployments.
 
 Represents **instrument wiring or signal connections**.
 
-| Attribute      | Type   |
-| -------------- | ------ |
-| fromDevice     | Device |
-| toDevice       | Device |
-| connectionType | enum   |
+| Attribute      | Type   | Notes / Examples                                                                                 |
+| -------------- | ------ | ------------------------------------------------------------------------------------------------ |
+| fromDevice     | Device | Source device of the connection, e.g., `device:POTS-ANT-01` (GNSS antenna)                       |
+| toDevice       | Device | Target device receiving the signal or data, e.g., `device:POTS-RX-01` (GNSS receiver)            |
+| connectionType | enum   | Type of connection between devices, e.g., `"rf"`, `"ethernet"`, `"serial"`, `"clock"`, `"power"` |
 
 Examples:
 
@@ -352,9 +352,9 @@ Represents an **observing campaign or data session**.
 
 | Attribute  | Type             | Cardinality | Notes / Examples                                                                                  |
 | ---------- | ---------------- | ----------- | ------------------------------------------------------------------------------------------------- |
-| sessionID  | URI              | 1           | Persistent identifier for the session, e.g., `https://geodesy.org/session/POTS-2023-01`           |
+| sessionID  | URI              | 1           | Persistent identifier for the session, e.g., `https://schema.geodesy.org/session/POTS-2023-01`    |
 | madeBy     | Device[]         | 1..*        | Devices recording observations, e.g., receiver, antenna, meteorological sensor                    |
-| observes   | TechniqueStation | 1           | Station being observed, e.g., `https://geodesy.org/station/POTS-GNSS`                             |
+| observes   | TechniqueStation | 1           | Station being observed, e.g., `https://schema.geodesy.org/station/POTS-GNSS`                      |
 | resultTime | TimeInterval     | 1           | Time range covered by session, e.g., `{start:"2023-01-01T00:00:00Z", end:"2023-01-01T23:59:59Z"}` |
 | doi        | URI[]            | 0..*        | Digital Object Identifiers for data products, e.g., `["https://doi.org/10.xxxx"]`                 |
 | license    | string[]         | 0..*        | License(s) under which session data is published, e.g., `["CC-BY-4.0"]`                           |
@@ -399,7 +399,7 @@ Recommended identifiers:
 
 | Attribute      | Type             | Cardinality | Notes / Examples                                                         |
 | -------------- | ---------------- | ----------- | ------------------------------------------------------------------------ |
-| effectID       | URI              | 1           | Unique effect ID, e.g., `https://geodesy.org/effect/POTS-RF-01`          |
+| effectID       | URI              | 1           | Unique effect ID, e.g., `https://schema.geodesy.org/effect/POTS-RF-01`   |
 | type           | URI              | 1           | Controlled vocabulary, e.g., `local-effect-type:multipath`               |
 | effectDuration | URI              | 1           | Controlled vocabulary, e.g., `local-effect-duration:permanent`           |
 | description    | string           | 1           | Human-readable description, e.g., `"Nearby building reflecting signals"` |
@@ -441,18 +441,17 @@ Example JSON-LD representation.
 {
   "@context": {
     "geo": "http://www.opengis.net/ont/geosparql#",
-    "sosa": "http://www.w3.org/ns/sosa/",
     "schema": "https://schema.org/",
     "geod": "https://schema.geodesy.org/",
-    "site": "https://geodesy.org/site/",
-    "monument": "https://geodesy.org/monument/",
-    "marker": "https://geodesy.org/marker/",
-    "station": "https://geodesy.org/station/",
-    "deployment": "https://geodesy.org/deployment/",
-    "device": "https://geodesy.org/device/",
-    "connection": "https://geodesy.org/connection/",
-    "localtie": "https://geodesy.org/localtie/",
-    "effect": "https://geodesy.org/effect/"
+    "site": "https://schema.geodesy.org/site/",
+    "monument": "https://schema.geodesy.org/monument/",
+    "marker": "https://schema.geodesy.org/marker/",
+    "station": "https://schema.geodesy.org/station/",
+    "deployment": "https://schema.geodesy.org/deployment/",
+    "device": "https://schema.geodesy.org/device/",
+    "connection": "https://schema.geodesy.org/connection/",
+    "localtie": "https://schema.geodesy.org/localtie/",
+    "effect": "https://schema.geodesy.org/effect/"
   },
   "@graph": [
     {
