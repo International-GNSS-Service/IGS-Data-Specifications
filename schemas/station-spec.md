@@ -1,8 +1,10 @@
 # GNSS / Geodetic Station Metadata Specification
 
+**Name:** GeodesyLD - A Linked Data model for geodetic observatories based on OGC SensorML and JSON-LD.
+
 **Version:** 0.1.0
 
-**Domain:** Metadata Access
+**Domain:** Metadata
 
 **Standards Alignment:** OGC SensorML 2.0, O&M, JSON-LD, GeoSPARQL
 
