@@ -58,11 +58,12 @@ Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during t
 
 These fields define the specific target and signal of the measurement.
 
-| Field           | Type     | Required | Description                                                                                              |
-| --------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                      |
-| `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                             |
-| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See below. |
+| Field           | Type     | Required | Description                                                                                                                                   |
+| --------------- | -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                                                           |
+| `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                                                                  |
+| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See below.                                      |
+| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +13). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals. |
 
 #### The `signal` Code
 
