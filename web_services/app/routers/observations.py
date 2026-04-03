@@ -1,9 +1,10 @@
+from datetime import datetime
 from enum import Enum
+from typing import Annotated, List, Optional
+
+from app.schemas.observation import ObservationsResponse
 from fastapi import APIRouter, Path, Query
 from pydantic import StringConstraints
-from typing import Annotated, List, Optional
-from datetime import datetime
-from app.schemas.observation import ObservationsResponse
 
 
 class Constellation(str, Enum):
@@ -17,10 +18,12 @@ class Constellation(str, Enum):
 
 
 class ObservationProperty(str, Enum):
+    fcn = "fcn"
     code = "code"
     phase = "phase"
     snr = "snr"
     doppler = "doppler"
+    ssi = "ssi"
     epoch_flag = "epoch_flag"
     epoch_pico = "epoch_pico"
     clock_offset = "clock_offset"
@@ -80,8 +83,7 @@ def get_observations(
     ),
     properties: Optional[List[ObservationProperty]] = Query(
         None,
-        description="List of observation properties to include. Defaults to all except doppler. "
-        "Allowed values: phase, code, snr, doppler.",
+        description="List of observation properties to include. Defaults to all except doppler.",
         examples=["code", "phase", "snr"],
     ),
     constellations: Optional[List[Constellation]] = Query(
