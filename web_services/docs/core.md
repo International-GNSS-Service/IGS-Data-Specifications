@@ -124,7 +124,7 @@ Unlike integer-versioned nodes (e.g., `v1`, `v2`), the `vnext` endpoint provides
 
 ## 5. Federated Implementation & Conformance
 
-The IGS community consists of heterogeneous data centers with varying capabilities, responsibilites, and funding. The API is designed to support staggered rollout and partial implementation.
+The IGS community consists of heterogeneous data centers with varying capabilities, responsibilities, and funding. The API is designed to support staggered rollout and partial implementation.
 
 ### 5.1 The Root Conformance Endpoint
 
@@ -148,6 +148,8 @@ To prevent blind querying across the network, every compliant IGS Web Service no
 
 - **Client Logic:** Client applications SHOULD poll this endpoint to map the capabilities of a specific data center before initiating bulk data requests.
 
+- **Request limits (optional):** The payload MAY include a `limits` object advertising per-contract constraints so clients can plan fan-out (see [§7.1](#71-advertising-limits)).
+
 ### 5.2 Partial Aspect Implementation (HTTP 501)
 
 A data center MAY implement a Product (e.g., `/observations/raw/v1`) without supporting all predefined aspects.
@@ -161,3 +163,89 @@ If a client requests an aspect that is not supported by the hosting center (e.g.
 A data center MAY implement a Product without supporting all possible output formats (or output format versions).
 
 If a client requests a format (e.g., RINEX, SP3) via the `Accept` header that the server does not support, the server MUST return an `HTTP 406 Not Acceptable` status code.
+
+Section 5 defines **when** federated deployments use particular status codes (`404`, `406`, `501`). **How** error information is carried in response bodies (when a body is sent) is specified in [§6](#6-error-responses-rfc-9457).
+
+## 6. Error responses (RFC 9457)
+
+When a server returns a **response body** for a **4xx** or **5xx** error, it SHOULD use **Problem Details for HTTP APIs** ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)).
+
+### 6.1 Problem Details envelope
+
+- **Content-Type:** `application/problem+json` (unless content negotiation yields another registered Problem Details media type).
+- **Members** (RFC 9457): `type` (URI), `title` (string), `status` (integer, same as HTTP status). `detail` and `instance` SHOULD be set when they improve client or operator diagnostics.
+
+The `type` URI SHOULD identify a stable problem category (e.g. under a future `https://igs.org/problems/` namespace). Clients MAY treat unknown `type` values as generic errors.
+
+### 6.2 Validation failures (`422`)
+
+For **`422 Unprocessable Content`** (e.g. invalid or conflicting query parameters), the Problem Details object SHOULD include an extension member **`errors`**: an array of objects, each with:
+
+| Member     | Required | Description                                                                                           |
+| :--------- | :------- | :---------------------------------------------------------------------------------------------------- |
+| `message`  | Yes      | Human-readable explanation.                                                                           |
+| `location` | Yes      | Where the error applies (e.g. `query.station_id`, or a JSON Pointer if a request body is used later). |
+| `value`    | No       | Submitted value, if safe and useful to echo; omit for secrets or huge input.                          |
+
+The `location` field is an IGS extension; RFC 9457 permits additional members.
+
+**Example (illustrative):**
+
+```json
+{
+  "type": "https://igs.org/problems/validation-error",
+  "title": "Validation Error",
+  "status": 422,
+  "detail": "One or more parameters failed validation.",
+  "errors": [
+    {
+      "message": "upper bound must be exclusively greater than lower bound",
+      "location": "query.upper_bound",
+      "value": 42
+    }
+  ]
+}
+```
+
+## 7. Request limits and client request fan-out
+
+Large temporal windows or many stations can exceed what a single response can carry. The API does **not** rely on server-driven cursor pagination for the primary `/data` payload; clients **decompose** requests using advertised limits and **merge** results (e.g. Apache Arrow tables) locally.
+
+### 7.1 Advertising limits
+
+Servers SHOULD advertise applicable limits in the root **`GET /`** response alongside `conformsTo`, so clients can compute fan-out without probing.
+
+- **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conformsTo` (product or aspect contract URIs, per how the data center advertises them), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
+
+**Example (illustrative):**
+
+```json
+{
+  "title": "Example Data Center IGS Web Services",
+  "conformsTo": ["https://igs.org/spec/api/observations/raw/v1"],
+  "limits": {
+    "https://igs.org/spec/api/observations/raw/v1": {
+      "max_epochs": 115200,
+      "max_stations": 1
+    }
+  }
+}
+```
+
+Only contracts listed in `conformsTo` need corresponding `limits` entries; omitted keys mean limits are unspecified or left to implementation documentation.
+
+### 7.2 Request too large (`413`)
+
+If a request exceeds an **advertised** limit or an implementation’s **hard** cap, the server SHOULD return **`413 Payload Too Large`**.
+
+The response body SHOULD be Problem Details ([§6](#6-error-responses-rfc-9457)) and SHOULD include enough `detail` (and optional extension members) for the client to adjust the request (e.g. which limit was exceeded and its maximum).
+
+### 7.3 Client responsibilities
+
+Clients that request **large** time ranges or **many** stations SHOULD:
+
+1. Read **`limits`** from `GET /` for the relevant `conformsTo` URI.
+2. Split work into **parallel** `GET` requests to `/{domain}/{product}/{version}/data` (and other aspects if needed) that respect those limits.
+3. **Merge** responses deterministically (e.g. concatenate Arrow streams, sort or deduplicate per product rules).
+
+This pattern is **client-side fan-out**; servers are not required to implement internal pagination or “next page” links for the primary payload.
