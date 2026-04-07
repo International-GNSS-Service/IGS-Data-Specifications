@@ -6,163 +6,186 @@
 
 This specification defines the canonical routing, versioning, and discovery protocols for the International GNSS Service (IGS) Web Services. The objective is to provide a deterministic, extensible, RESTful contract that abstracts the underlying storage formats (e.g., Apache Iceberg, RINEX files) from their exchange.
 
-To ensure interoperability across a federated network of independent data centers, this specification enforces a strict resource hierarchy, segregates metadata from measurement payloads, and mandates a standardized conformance mechanism for distributed discovery.
+To ensure interoperability across a federated network of independent data centers, this specification enforces a strict resource hierarchy, separates supplementary aspects from the primary product payload, and mandates a standardized conformance mechanism for distributed discovery.
 
 ## 2. Universal Routing Protocol
 
-All compliant IGS web services MUST structure request URIs according to a strict four-tier hierarchy. Dynamic path variables (e.g., `/{station_id}`) are explicitly forbidden in the URI path to prevent routing collisions and schema polymorphism. All spatial, temporal, provenance, etc. filtering MUST be executed via URL query parameters.
+All compliant IGS web services MUST structure request URIs according to the rules below. Dynamic path variables (e.g., `/{station_id}`) are explicitly forbidden in the URI path to prevent routing collisions and schema polymorphism. All spatial, temporal, provenance, and subsetting filters MUST be expressed via URL query parameters.
 
-**Canonical Path Structure:** `/{domain}/{product}/{version}/{aspect}`
+### 2.1 Canonical Path Structure
 
-### 2.1 Node Definitions
+| URI pattern                         | Role                                                                                                                                                                                        |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /{product}/{version}`          | **Primary payload** for that product and major version. This is the normative interchange for the product (e.g., Apache Arrow, JSON, GeodesyML, or legacy formats negotiated via `Accept`). |
+| `GET /{product}/{version}/{aspect}` | **Supplementary aspect** (optional per product): metadata, availability, QA, or other registered aspects. Aspects are defined per product in the [Product Registry](./products.md).         |
 
-| Node | Name        | Description                                                                                                                             | Examples                                                    |
-| :--- | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------- |
-| 1    | **Domain**  | The high-level scientific category representing the physical phenomena or geodetic component.                                           | `observations`, `orbits`, `biases`                          |
-| 2    | **Product** | The specific physical realization, estimation strategy, or data source. This node dictates the exact returned data schema (Arrow/JSON). | `raw` observations, `high_rate` positions, `precise` orbits |
-| 3    | **Version** | The major version of the specific Product contract. Minor versions are not permitted in the path.                                       | `v1`                                                        |
-| 4    | **Aspect**  | The functional facet of the data being requested.                                                                                       | `data`, `metadata`, `availability`, `qa`                    |
+**Examples:**
 
-### 2.2 The Product Registry
+- `GET /raw-observations/v1` — observation stream (default Arrow; RINEX, etc. per content negotiation).
+- `GET /raw-observations/v1/metadata` — runtime context for interpreting that payload (e.g., RINEX-header-equivalent fields).
+- `GET /raw-observations/v1/availability` — returns the spatio-temporal constellation/satellite/signal coverage of the raw observations.
+- `GET /raw-observations/v1/qa` — provides quality assessment metrics or reports for the delivered product (e.g., MP1/2, SNR statistics).
+- `GET /station-metadata/v1` — station sitelog / GeodesyML (or negotiated representation).
 
-The explicit list of approved Domains and Products is maintained outside this document to allow for scientific expansion. For the canonical list of supported endpoints, refer to the [IGS Web Services Product Registry](./products.md) or query a data center's root [conformance endpoint](#51-the-root-conformance-endpoint) for supported products.
+### 2.2 Product identifiers
 
-## 3. Standardized Aspects
+- **Product** (`{product}`) is a **globally unique** slug in **kebab-case** (e.g., `raw-observations`, `precise-orbits`, `station-metadata`). It names _what_ is being exchanged.
 
-To ensure a predictable developer experience and prevent schema bloat, functionalities are separated into distinct terminal nodes called **Aspects**. A product MUST NOT mix these functionalities within a single endpoint response.
+#### 2.2.1 The Product Registry
 
-### 3.1 `/availability`
+The canonical list of products, versions, and supported supplementary aspects is maintained in the [IGS Web Services Product Registry](./products.md).
 
-Returns the spatio-temporal inventory for the requested product.
+For runtime discovery, clients SHOULD use a data center's root [conformance endpoint](#51-the-root-conformance-endpoint).
 
-- **Scope:** Used for discovery and data presence verification
-  - "When did ALGO00CAN begin supporting multi-constellation observations?"
-  - "What stations are producing realtime GIPSYx high-rate positions"
-- **Format:** Defaults to columnar/binary representations (Apache Arrow) but MAY support JSON via content negotiation.
+### 2.3 Version node
 
-### 3.2 `/data`
+The `{version}` segment is the **major version** of the product contract (e.g., `v1`, `v2`, `vnext`). Minor versions MUST NOT appear in the path. The same version segment is the parent of optional supplementary aspects: `/{product}/{version}/metadata`, etc.
 
-Returns the primary scientific measurement payload.
+## 3. Primary product payload and supplementary aspects
 
-- **Scope:** Used to retrieve the scientific measurement(s).
-- **Format:** Defaults to columnar/binary representations (Apache Arrow) but MAY support JSON and/or legacy formats via content negotiation. For example:
-  - `GET /observations/raw/v1/data` MAY support RINEX output via `Accept: application/vnd.igs.rinex; version=4`.
-  - `GET /orbits/precise/v1/data` MAY support SP3 output via `Accept: application/vnd.igs.sp3`.
-  - See [§5.3 Partial Content Negotiation Implementation](#53-partial-content-negotiation-implementation-http-406)
+`GET /{product}/{version}` returns the **primary scientific or interchange payload** for that product. Additional aspects are **supplementary** at `GET /{product}/{version}/{aspect}`. A response MUST NOT mix aspect concerns (e.g., QA metrics inside the primary payload) unless a product-specific specification explicitly allows it.
 
-### 3.3 `/metadata`
+The specification defines **standard** supplementary aspects where they apply. The set is **open**: products MAY register additional aspects (e.g., `/provenance`, `/schema`) in the Product Registry and advertise them via the conformance endpoint. Custom aspects MUST be terminal nodes under `/{product}/{version}/` and MUST NOT overload the primary payload at `/{product}/{version}`.
 
-Returns the "Runtime Context" required to physically interpret or process the data payload.
+### 3.1 Primary product payload (`GET /{product}/{version}`)
 
-- **Scope:** This is the modern equivalent of metadata in a file header. It is **not** a replacement for the long-term Sitelog/GeodesyML history. It provides a minimal, contextual snapshot of the hardware, constants, or strategies valid for the complementary `/data` aspect for the requested filters.
+- **Scope:** The main content clients expect from the product (observations, orbits, positions, sitelogs, etc., per product definition).
+- **Format:** Defaults to columnar/binary representations (Apache Arrow) where applicable; MAY support JSON and/or legacy formats via content negotiation. For example:
+  - `GET /raw-observations/v1` MAY support RINEX via `Accept: application/vnd.igs.rinex; version=4`.
+  - `GET /precise-orbits/v1` MAY support SP3 via `Accept: application/vnd.igs.sp3`.
+  - See [§5.3 Partial Content Negotiation Implementation](#53-partial-content-negotiation-implementation-http-406).
+
+### 3.2 `/metadata` aspect
+
+Returns the "Runtime Context" required to physically interpret or process the **primary payload** for the same `{product}`, `{version}`, and query filters.
+
+- **Scope:** Equivalent in role to metadata in a file header for that product. It is **not** necessarily a replacement for long-term Sitelog/GeodesyML history products, which may be their own `{product}`.
 - **Format:** Defaults to JSON.
 
-- **Examples:**
-  - `/observations/raw/v1/metadata`: Returns the antenna type, receiver firmware, etc. Functionally equivalent to the RINEX header.
-  - `/orbits/precise/v1/metadata`: Returns the Analysis Center (AC) identifier, the terrestrial reference frame (e.g., IGS20), the time system (e.g., GPST), and the applied satellite phase center offset (PCO) model (e.g., igs20.atx).
-  - `/biases/satellite/v1/metadata`: Returns the Analysis Center (AC), the bias representation type (e.g., OSB or DCB), the reference signals used for the clock datum alignment (e.g., the C1W/C2W ionosphere-free combination), and the applied unit of measure (e.g., ns or cycles).
-  - `/positions/ac/v1/metadata`: Returns the Analysis Center processing strategy, ocean tide loading model, and reference frame (e.g., `IGS20`).
+**Examples:**
+
+- `GET /raw-observations/v1/metadata` — antenna type, receiver firmware, etc. (RINEX-header-equivalent for the requested scope).
+- `GET /precise-orbits/v1/metadata` — Analysis Center (AC), terrestrial reference frame (e.g., IGS20), time system (e.g., GPST), PCO model (e.g., igs20.atx).
+- `GET /satellite-biases/v1/metadata` — AC, bias representation (e.g., OSB or DCB), clock datum reference signals, units (e.g., ns or cycles).
+- `GET /ac-positions/v1/metadata` — AC processing strategy, ocean tide loading model, reference frame (e.g., `IGS20`).
+
+### 3.3 `/availability` aspect
+
+Returns the spatio-temporal inventory for the requested product (when applicable).
+
+- **Scope:** Discovery and presence verification (e.g., "when did station X begin supporting multi-constellation for this product?").
+- **Format:** Defaults to columnar/binary representations (Apache Arrow) but MAY support JSON via content negotiation.
 
 ### 3.4 `/qa`
 
-Returns algorithmic quality control metrics and performance indicators (e.g., RMS values, algorithmic cycle slip detection, multipath combinations).
+Returns algorithmic quality control metrics and performance indicators (e.g., RMS values, algorithmic cycle-slip detection, multipath combinations).
 
-- **Scope:** Standardized quality metrics for a given product.
+- **Scope:** Standardized quality metrics aligned to the product.
 - **Format:** Defaults to columnar/binary representations (Apache Arrow) but MAY support JSON via content negotiation.
 
 ## 4. Versioning Strategy
 
-IGS Web Services employ **Product Level Versioning**.
+IGS Web Services employ **product-level versioning**.
 
-The version identifier (e.g., `v1`) MUST be placed immediately preceding the aspect (`/observations/raw/v1/data`).
+The version identifier (e.g., `v1`) MUST appear as the second path segment: `/{product}/{version}`.
 
 ### 4.1 Rationale & Constraints
 
-This architecture explicitly rejects Domain-Level versioning (e.g., `/positions/v1/...`). Domain-level versioning creates "Compliance Limbo" in a federated network, forcing independent data types (e.g., slow-moving AC position schemas and rapidly evolving 1Hz PPP schemas) to update in lock-step.
+This architecture explicitly rejects coarse URL versioning (e.g., a single API-wide `/v1/...` prefix) that would force unrelated product contracts to move in lock-step across a federated network.
 
-By versioning at the Product level:
+By versioning at the product level:
 
-1.  **Independent Evolution:** products can iterate through major versions without forcing deprecation of stable legacy schemas.
-2.  **Granular Contracts:** The URL path itself acts as the unit of technical commitment for the data center.
+1. **Independent evolution:** Products can advance major versions without deprecating stable contracts elsewhere.
+2. **Granular contracts:** The path `/{product}/{version}` is the unit of technical commitment for the data center.
 
 ### 4.2 Version Stability and Evolution
 
-To provide a reliable foundation for automated research and operational monitoring, each Product version (e.g., `v1`) carries a specific stability guarantee.
+Each product version (e.g., `v1`) carries an explicit stability guarantee.
 
 #### 4.2.1 Non-Breaking Changes (In-Place Updates)
 
-New features that do not disrupt existing client parsing logic MAY be introduced within the lifetime of a single major version. These are considered additive and do not trigger a version increment.
+Changes that do not break existing client parsing logic MAY be introduced without a new major version:
 
-- **Optional Fields:** Adding new, optional columns to an Apache Arrow schema or new keys to a JSON metadata object.
-- **New Metadata:** Populating previously `null` fields in a `/metadata` response as higher-fidelity information becomes available.
-- **Performance Optimizations:** Backend changes that improve response latency or throughput without altering the logical structure of the payload.
+- **Optional fields:** New optional Arrow columns or new JSON keys.
+- **New metadata:** Populating previously null/omitted fields in a `/metadata` response.
+- **Performance optimizations:** Latency/throughput improvements without changing logical structure.
 
 #### 4.2.2 Breaking Changes (Version Increments)
 
-Any change that fundamentally alters the contract between the server and the client MUST trigger a major version increment (e.g., from `v1` to `v2`). Breaking changes include:
+Changes that alter the contract between server and client MUST trigger a new major version (e.g., `v1` → `v2`). Examples:
 
-- **Field Removal:** Deleting a column from an established `/data` schema.
-- **Type Mutation:** Changing a field's data type (e.g., converting a `float64` to a `timestamp(ns)`).
-- **Structural Reorganization:** Changing units (e.g., meters to millimeters) or altering the coordinate reference system.
-- **Aspect Requirement Changes:** Promoting an optional aspect to a required status.
+- **Field removal** from the primary payload schema.
+- **Type mutation** (e.g., `float64` → `timestamp(ns)`).
+- **Structural reorganization:** Units, CRS, or semantics that invalidate existing clients.
+- **Aspect requirement changes:** Promoting an optional supplementary aspect to required for that product.
 
 ### 4.3 The `vnext` Staging & Experimental Pattern
 
-The IGS reserves the special version identifier **`vnext`** to serve as a sandbox for both entirely new products and proposed breaking changes to existing products.
+The IGS reserves the version identifier **`vnext`** as a sandbox for new products and for staging breaking changes.
 
 #### 4.3.1 New Product Incubation
 
-When a new product is introduced (e.g., `orbits/leo`), it MUST debut as `vnext`. This allows the community to iterate on the schema before it is "frozen" into a stable `v1` path.
+A new product (e.g., `leo-orbits`) SHOULD debut as `…/vnext` until frozen as `v1` (or the next integer).
 
 #### 4.3.2 Schema Evolution (Staging Breaking Changes)
 
-In accordance with **Section 4.2.2**, when a breaking change is proposed for an existing integer-versioned product, the proposed schema SHOULD be hosted at the `vnext` node for a designated trial period. This enables users to update client libraries before the official promotion to a new stable version (e.g., `v2`).
+When a breaking change is proposed for a stable integer version, the new schema SHOULD be offered at `vnext` for a trial period before promotion to `v2` (etc.).
 
 #### 4.3.3 Stability Guarantee
 
-Unlike integer-versioned nodes (e.g., `v1`, `v2`), the `vnext` endpoint provides **no guarantee of backward compatibility**. The schema may change frequently based on community feedback. Once a `vnext` schema is deemed stable by the relevant IGS Working Group, it is promoted to the next available integer version, and the `vnext` node is cleared for the next cycle of innovation.
+Unlike `v1`, `v2`, …, **`vnext` has no backward-compatibility guarantee.** When stable, it is promoted to the next integer version and `vnext` is cleared for the next cycle.
 
 ## 5. Federated Implementation & Conformance
 
-The IGS community consists of heterogeneous data centers with varying capabilities, responsibilities, and funding. The API is designed to support staggered rollout and partial implementation.
+The IGS community consists of heterogeneous data centers with varying capabilities, responsibilities, and funding. The API supports staggered rollout and partial implementation.
 
 ### 5.1 The Root Conformance Endpoint
 
-To prevent blind querying across the network, every compliant IGS Web Service node MUST implement a root-level discovery endpoint (`GET /`).
+Every compliant IGS Web Service node MUST implement a root-level discovery endpoint (`GET /`).
 
-- **Format:** The response MUST be a JSON object conforming to OGC API capabilities standards.
-- **Payload:** It MUST contain a `conformsTo` array listing the specific URI identifiers for the Product contracts the server currently implements.
+- **Format:** JSON, aligned with OGC API-style capabilities where practical.
+- **Payload:** MUST include a `conformsTo` array whose entries identify **product version contracts** the server implements. The URI for the **primary payload** contract for `{product}` `{version}` is:
 
-**Example Payload:**
+  `https://igs.org/spec/api/{product}/{version}`
+
+  Supplementary aspects, when advertised, MAY use:
+
+  `https://igs.org/spec/api/{product}/{version}/{aspect}`
+
+  (Exact URI prefix is illustrative; the IGS SHALL publish stable canonical URIs.)
+
+**Example payload:**
 
 ```json
 {
-  "title": "Foo Data Center IGS Web Services",
+  "title": "Example Data Center IGS Web Services",
   "conformsTo": [
-    "https://igs.org/spec/api/observations/raw/v1",
-    "https://igs.org/spec/api/positions/ac/v1",
-    "https://igs.org/spec/api/positions/high_rate/vnext"
+    "https://igs.org/spec/api/raw-observations/v1",
+    "https://igs.org/spec/api/ac-positions/v1",
+    "https://igs.org/spec/api/high-rate-positions/vnext"
   ]
 }
 ```
 
-- **Client Logic:** Client applications SHOULD poll this endpoint to map the capabilities of a specific data center before initiating bulk data requests.
+- **Client Logic:** Client SHOULD poll this endpoint to map the capabilities of a specific data center before initiating bulk data requests.
 
 - **Request limits (optional):** The payload MAY include a `limits` object advertising per-contract constraints so clients can plan fan-out (see [§7.1](#71-advertising-limits)).
 
 ### 5.2 Partial Aspect Implementation (HTTP 501)
 
-A data center MAY implement a Product (e.g., `/observations/raw/v1`) without supporting all predefined aspects.
+A data center MAY implement `GET /{product}/{version}` without implementing every supplementary aspect for that product.
 
-If a client requests an aspect that is not supported by the hosting center (e.g., `/qa`), the server MUST return an `HTTP 501 Not Implemented` status code.
+If a client requests a **registered** supplementary aspect that the center does not implement (e.g., `/qa`), the server MUST return **`501 Not Implemented`**.
 
-- **Behavioral Note:** A `501` signals that the URI path is structurally valid under the IGS specification, but the requested functionality is absent at this node. Servers MUST NOT return an `HTTP 404 Not Found` in this scenario, as `404` implies the Product itself does not exist.
+- **Note:** `501` means the path is valid under IGS rules but not implemented here. **`404 Not Found`** means the product version (or entire product) is not offered—see below.
+
+If the client requests an **unknown** path (e.g., typo in `{product}` or `{version}`), the server SHOULD return **`404 Not Found`**.
 
 ### 5.3 Partial Content Negotiation Implementation (HTTP 406)
 
-A data center MAY implement a Product without supporting all possible output formats (or output format versions).
+A data center MAY implement a product or aspect without supporting all possible output representations (or output representation versions).
 
-If a client requests a format (e.g., RINEX, SP3) via the `Accept` header that the server does not support, the server MUST return an `HTTP 406 Not Acceptable` status code.
+If the client requests an **unsupported** representation via `Accept` for a resource, the server MUST return **`406 Not Acceptable`**.
 
 Section 5 defines **when** federated deployments use particular status codes (`404`, `406`, `501`). **How** error information is carried in response bodies (when a body is sent) is specified in [§6](#6-error-responses-rfc-9457).
 
@@ -209,22 +232,22 @@ The `location` field is an IGS extension; RFC 9457 permits additional members.
 
 ## 7. Request limits and client request fan-out
 
-Large temporal windows or many stations can exceed what a single response can carry. The API does **not** rely on server-driven cursor pagination for the primary `/data` payload; clients **decompose** requests using advertised limits and **merge** results (e.g. Apache Arrow tables) locally.
+Large temporal windows or many stations can exceed what a single response can carry. The API does **not** rely on server-driven cursor pagination for the primary payload; clients **decompose** requests using advertised limits and **merge** results (e.g. Apache Arrow tables) locally.
 
 ### 7.1 Advertising limits
 
 Servers SHOULD advertise applicable limits in the root **`GET /`** response alongside `conformsTo`, so clients can compute fan-out without probing.
 
-- **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conformsTo` (product or aspect contract URIs, per how the data center advertises them), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
+- **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conformsTo` (primary or aspect URIs), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
 
 **Example (illustrative):**
 
 ```json
 {
   "title": "Example Data Center IGS Web Services",
-  "conformsTo": ["https://igs.org/spec/api/observations/raw/v1"],
+  "conformsTo": ["https://igs.org/spec/api/raw-observations/v1"],
   "limits": {
-    "https://igs.org/spec/api/observations/raw/v1": {
+    "https://igs.org/spec/api/raw-observations/v1": {
       "max_epochs": 115200,
       "max_stations": 1
     }
@@ -245,7 +268,7 @@ The response body SHOULD be Problem Details ([§6](#6-error-responses-rfc-9457))
 Clients that request **large** time ranges or **many** stations SHOULD:
 
 1. Read **`limits`** from `GET /` for the relevant `conformsTo` URI.
-2. Split work into **parallel** `GET` requests to `/{domain}/{product}/{version}/data` (and other aspects if needed) that respect those limits.
+2. Split work into **parallel** `GET` requests to `/{product}/{version}` (and aspects if needed) that respect those limits.
 3. **Merge** responses deterministically (e.g. concatenate Arrow streams, sort or deduplicate per product rules).
 
 This pattern is **client-side fan-out**; servers are not required to implement internal pagination or “next page” links for the primary payload.
