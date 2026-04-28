@@ -122,6 +122,7 @@ Changes that alter the contract between server and client MUST trigger a new maj
 ### 4.3 The `vnext` Staging & Experimental Pattern
 
 The IGS reserves the version identifier **`vnext`** as a sandbox for new products and for staging breaking changes.
+The support for `vnext` is fully optional.
 
 #### 4.3.1 New Product Incubation
 
@@ -144,7 +145,7 @@ The IGS community consists of heterogeneous data centers with varying capabiliti
 Every compliant IGS Web Service node MUST implement a root-level discovery endpoint (`GET /`).
 
 - **Format:** JSON, aligned with OGC API-style capabilities where practical.
-- **Payload:** MUST include a `conformsTo` array whose entries identify **product version contracts** the server implements. The URI for the **primary payload** contract for `{product}` `{version}` is:
+- **Payload:** MUST include a `conforms_to` array whose entries identify **product version contracts** the server implements. The URI for the **primary payload** contract for `{product}` `{version}` is:
 
   `https://igs.org/spec/api/{product}/{version}`
 
@@ -159,7 +160,7 @@ Every compliant IGS Web Service node MUST implement a root-level discovery endpo
 ```json
 {
   "title": "Example Data Center IGS Web Services",
-  "conformsTo": [
+  "conforms_to": [
     "https://igs.org/spec/api/raw-observations/v1",
     "https://igs.org/spec/api/ac-positions/v1",
     "https://igs.org/spec/api/high-rate-positions/vnext"
@@ -236,16 +237,16 @@ Large temporal windows or many stations can exceed what a single response can ca
 
 ### 7.1 Advertising limits
 
-Servers SHOULD advertise applicable limits in the root **`GET /`** response alongside `conformsTo`, so clients can compute fan-out without probing.
+Servers SHOULD advertise applicable limits in the root **`GET /`** response alongside `conforms_to`, so clients can compute fan-out without probing.
 
-- **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conformsTo` (primary or aspect URIs), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
+- **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conforms_to` (primary or aspect URIs), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
 
 **Example (illustrative):**
 
 ```json
 {
   "title": "Example Data Center IGS Web Services",
-  "conformsTo": ["https://igs.org/spec/api/raw-observations/v1"],
+  "conforms_to": ["https://igs.org/spec/api/raw-observations/v1"],
   "limits": {
     "https://igs.org/spec/api/raw-observations/v1": {
       "max_epochs": 115200,
@@ -255,7 +256,7 @@ Servers SHOULD advertise applicable limits in the root **`GET /`** response alon
 }
 ```
 
-Only contracts listed in `conformsTo` need corresponding `limits` entries; omitted keys mean limits are unspecified or left to implementation documentation.
+Only contracts listed in `conforms_to` need corresponding `limits` entries; omitted keys mean limits are unspecified or left to implementation documentation.
 
 ### 7.2 Request too large (`413`)
 
@@ -267,7 +268,7 @@ The response body SHOULD be Problem Details ([§6](#6-error-responses-rfc-9457))
 
 Clients that request **large** time ranges or **many** stations SHOULD:
 
-1. Read **`limits`** from `GET /` for the relevant `conformsTo` URI.
+1. Read **`limits`** from `GET /` for the relevant `conforms_to` URI.
 2. Split work into **parallel** `GET` requests to `/{product}/{version}` (and aspects if needed) that respect those limits.
 3. **Merge** responses deterministically (e.g. concatenate Arrow streams, sort or deduplicate per product rules).
 
