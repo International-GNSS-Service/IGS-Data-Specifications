@@ -33,11 +33,11 @@ class ObservationProperty(str, Enum):
 Signal = Annotated[str, StringConstraints(min_length=2, max_length=2)]
 
 
-router = APIRouter(prefix="/observations", tags=["observations"])
+router = APIRouter(tags=["observations"])
 
 
 @router.get(
-    "/{station_id}",
+    "/v1",
     summary="Get GNSS observations for a specific station",
     response_model=ObservationsResponse,
     responses={
@@ -57,7 +57,7 @@ router = APIRouter(prefix="/observations", tags=["observations"])
     },
 )
 def get_observations(
-    station_id: str = Path(
+    station_id: str = Query(
         ..., description="9-character IGS station identifier", example="ALGO00CAN"
     ),
     session_id: str = Query(
