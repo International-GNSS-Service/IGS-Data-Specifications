@@ -16,11 +16,12 @@ The lists are intended to help:
 
 ### Libraries
 
-| Repository | Description | Language | License |
-| ---------- | ----------- | -------- | ------- |
-| [gnsslib](https://git.gfz-potsdam.de/gnss/gnsslib) | Library with useful community-specific methods | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
-| [gnsstools](https://gitlab.com/earthscope/gnsstools) | GNSS data serialization library | Go | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) |
-| [ray](https://git.gfz-potsdam.de/gnss/ray) | RINEX to DataFrame conversion | Python | [EUPL-1.2](https://eupl.eu/1.2/en) |
+| Repository                                           | Description                                    | Language | License                                                               | Visibility |
+| ---------------------------------------------------- | ---------------------------------------------- | -------- | --------------------------------------------------------------------- | ---------- |
+| [gnsslib](https://git.gfz-potsdam.de/gnss/gnsslib)   | Library with useful community-specific methods | Python   | [EUPL-1.2](https://eupl.eu/1.2/en)                                    | Private    |
+| [gnsstools](https://gitlab.com/earthscope/gnsstools) | GNSS data serialization library                | Go       | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | Public     |
+| [ray](https://git.gfz-potsdam.de/gnss/ray)           | RINEX to DataFrame conversion                  | Python   | [EUPL-1.2](https://eupl.eu/1.2/en)                                    | Private    |
+
 
 **[⬆ Back to Index](#index)**
 
