@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query
 
-router = APIRouter(tags=["stations"])
+router = APIRouter(tags=["station_metadata"])
 
 
 @router.get("/v1")
