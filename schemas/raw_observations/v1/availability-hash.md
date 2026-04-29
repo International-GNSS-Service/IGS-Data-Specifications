@@ -1,6 +1,6 @@
 # GNSS Observation Availability Hash
 
-**Version:** 0.1.0
+**Version:** 1.0.0
 
 **Domain:** Storage & Data Synchronization
 
@@ -26,26 +26,26 @@ The required hashing algorithm is **`xxHash64`**.
 
 - **Disclaimer:** This is a state-fingerprinting algorithm, not a cryptographic security algorithm.
 
-## 3. The Canonical Byte Payload (16 Bytes)
+## 3. The Canonical Byte Payload (18 Bytes)
 
-To maximize ingestion throughput (zero-allocation hashing) and ensure cross-platform consistency (avoiding string delimiters and C-struct padding), the inputs must be packed into a strict **16-byte binary payload** before being passed to the hasher.
+To maximize ingestion throughput (zero-allocation hashing) and ensure cross-platform consistency (avoiding string delimiters and C-struct padding), the inputs must be packed into a strict **18-byte binary payload** before being passed to the hasher.
 
 ### 3.1 Strict Encoding Rules
 
 1. **Byte Order:** All multi-byte integers MUST be encoded in **Little-Endian** byte order.
-2. **Padding:** No alignment padding bytes may be inserted between fields. The payload must be exactly 16 bytes.
+2. **Padding:** No alignment padding bytes may be inserted between fields. The payload must be exactly 18 bytes.
 3. **Strings:** ASCII characters are encoded as raw bytes.
 
 ### 3.2 Payload Layout
 
 | Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                                                                |
 | ----------- | ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Nanoseconds since the Unix Epoch (Midnight, Jan 1, 1970) expressed in **GPS Time** (i.e., without UTC leap-second corrections).                                                                                                            |
-| `8-9`       | **Epoch Pico**      | `uint16`  | 2 bytes | Picosecond remainder beyond nanosecond precision (valid range: `0–999`). Derived from the `epoch_pico` field in the [Observation Schema](./observation-spec.md). Set to `0` for data sources that do not provide sub-nanosecond precision. |
-| `10`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
-| `11-12`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
-| `13-14`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                      |
-| `15`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which observables are present and non-null for this epoch (see [bit definition](#observable-mask-bit-definitions)).                                                                                               |
+| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Microseconds since the Unix Epoch (Midnight, Jan 1, 1970) expressed in **GPS Time** (i.e., without UTC leap-second corrections).                                                                                                            |
+| `8-11`      | **Epoch Fraction**  | `uint32`  | 4 bytes | Sub-microsecond remainder expressed in picoseconds (valid range: `0–999,999`). Derived from the `epoch_ns_ps` field in the [Observation Schema](./observation-spec.md). Set to `0` for data sources that do not provide sub-nanosecond precision. |
+| `12`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
+| `13-14`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
+| `15-16`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                      |
+| `17`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which observables are present and non-null for this epoch (see [bit definition](#observable-mask-bit-definitions)).                                                                                               |
 
 #### 3.2.1 Observable Mask Bit Definitions
 
@@ -117,7 +117,7 @@ By storing both the `obs_count` and the `av_hash` inside the canonical `availabi
 
 ## 5. Reference Implementations
 
-The following examples demonstrate how to correctly pack the 16-byte sequence and generate the 64-bit integer in common data engineering languages.
+The following examples demonstrate how to correctly pack the 18-byte sequence and generate the 64-bit integer in common data engineering languages.
 
 ### 5.1 Golang Implementation
 
@@ -132,56 +132,78 @@ import (
 )
 
 // GenerateAvailabilityHash returns the 64-bit xxHash for a GNSS observation.
-func GenerateAvailabilityHash(epochNs uint64, epochPico uint16, sys byte, prn uint16, sig [2]byte, obsMask uint8) uint64 {
-	var buf [16]byte
+func GenerateAvailabilityHash(
+	epochUs uint64,        // microsecond epoch
+	epochFracPs uint32,    // 0–999,999 picoseconds within microsecond
+	sys byte,
+	prn uint16,
+	sig [2]byte,
+	obsMask uint8,
+) uint64 {
 
-	// 1. Epoch in GPS Time as nanoseconds since Unix Epoch (8 bytes, Little-Endian)
-	binary.LittleEndian.PutUint64(buf[0:8], epochNs)
+	var buf [18]byte
 
-	// 2. Epoch Pico Remainder (2 bytes, Little-Endian)
-	binary.LittleEndian.PutUint16(buf[8:10], epochPico)
+	// 1. Epoch in microseconds (8 bytes, Little-Endian)
+	binary.LittleEndian.PutUint64(buf[0:8], epochUs)
+
+	// 2. Fractional microsecond in picoseconds (4 bytes, Little-Endian)
+	binary.LittleEndian.PutUint32(buf[8:12], epochFracPs)
 
 	// 3. Constellation (1 byte)
-	buf[10] = sys
+	buf[12] = sys
 
-	// 4. PRN (2 bytes, Little-Endian)
-	binary.LittleEndian.PutUint16(buf[11:13], prn)
+	// 4. PRN (2 bytes)
+	binary.LittleEndian.PutUint16(buf[13:15], prn)
 
 	// 5. Signal Code (2 bytes)
-	buf[13] = sig[0]
-	buf[14] = sig[1]
+	buf[15] = sig[0]
+	buf[16] = sig[1]
 
 	// 6. Observable Mask (1 byte)
-	buf[15] = obsMask
+	buf[17] = obsMask
 
-	// Hash the strictly packed 16 bytes
 	return xxhash.Sum64(buf[:])
 }
-
 ```
 
 ### 5.2 Python Implementation
 
-In Python, you must use the `struct` module. The format string `<QHcH2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 16 bytes.
+In Python, you must use the `struct` module. The format string `<QHcH2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 18 bytes.
 
 ```python
 import struct
 import xxhash
 
-def generate_availability_hash(epoch_ns: int, epoch_pico: int, sys: bytes, prn: int, sig: bytes, obs_mask: int) -> int:
+def generate_availability_hash(
+    epoch_us: int,        # microsecond epoch (NOT nanoseconds)
+    epoch_frac_ps: int,   # 0–999,999 picoseconds within microsecond
+    sys: bytes,
+    prn: int,
+    sig: bytes,
+    obs_mask: int
+) -> int:
     """Generate the availability hash from observation values."""
+
     # Format string breakdown:
-    #   '<'  : Little-Endian AND disables automatic padding (CRITICAL)
-    #   'Q'  : uint64 (8 bytes) - Epoch (GPS Time, nanoseconds since Unix Epoch)
-    #   'H'  : uint16 (2 bytes) - Epoch Pico Remainder
-    #   'c'  : char   (1 byte)  - Constellation
-    #   'H'  : uint16 (2 bytes) - PRN
-    #   '2s' : bytes  (2 bytes) - Signal Code
-    #   'B'  : uint8  (1 byte)  - Observable Mask
-    # Pack exactly 16 bytes
-    packed_payload = struct.pack('<QHcH2sB', epoch_ns, epoch_pico, sys, prn, sig, obs_mask)
+    #   '<'   : Little-Endian, no padding
+    #   'Q'   : uint64 (8 bytes) - epoch in microseconds
+    #   'I'   : uint32 (4 bytes) - fractional picoseconds within microsecond
+    #   'c'   : char (1 byte) - constellation
+    #   'H'   : uint16 (2 bytes) - PRN
+    #   '2s'  : 2 bytes - signal code
+    #   'B'   : uint8 (1 byte) - observable mask
+    #
+    # Total: 18 bytes
 
-    # Generate the 64-bit integer digest
+    packed_payload = struct.pack(
+        '<QIcH2sB',
+        epoch_us,
+        epoch_frac_ps,
+        sys,
+        prn,
+        sig,
+        obs_mask
+    )
+
     return xxhash.xxh64(packed_payload).intdigest()
-
 ```

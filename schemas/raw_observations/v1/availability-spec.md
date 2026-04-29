@@ -1,6 +1,6 @@
 # GNSS Availability Schema Specification
 
-**Version:** 0.1.0
+**Version:** 1.0.0
 
 **Domain:** Storage & Data Access
 
