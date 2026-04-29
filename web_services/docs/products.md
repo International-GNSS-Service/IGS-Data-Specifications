@@ -21,7 +21,7 @@ Station sitelogs, GeodesyML, and related reference information for ground statio
 | :----------------- | :------ | :-------------------- | :-------------------------------------------------------------------------- |
 | `station-metadata` | planned | —                     | Sitelog / GeodesyML (or negotiated interchange) for station reference data. |
 
-### Observations products
+### Observation products
 
 The raw physics of GNSS signals as recorded by the receiver hardware.
 
