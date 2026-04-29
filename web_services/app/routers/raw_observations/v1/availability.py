@@ -86,7 +86,7 @@ async def get_observation_availability(
     resolution: Resolution = Query(
         ...,
         description="The temporal resolution of the returned availability data.",
-        examples={
+        openapi_examples={
             "daily": {
                 "summary": "Daily resolution",
                 "value": "1d",
@@ -100,13 +100,11 @@ async def get_observation_availability(
     start_datetime: datetime = Query(
         ...,
         description="Inclusive start of the query time window (GPS Time).",
-        examples=["2026-02-24T00:00:00Z"],
         openapi_examples={"2026-02-24T00:00:00Z": {"value": "2026-02-24T00:00:00Z"}},
     ),
     end_datetime: datetime = Query(
         ...,
         description="Exclusive end of the query time window (GPS Time).",
-        examples=["2026-02-24T12:00:00Z"],
         openapi_examples={"2026-02-24T12:00:00Z": {"value": "2026-02-24T12:00:00Z"}},
     ),
     station_id: Optional[List[str]] = Query(

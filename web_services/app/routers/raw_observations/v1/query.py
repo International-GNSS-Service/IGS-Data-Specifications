@@ -60,9 +60,6 @@ def get_observations(
     station_id: str = Query(
         ...,
         description="9-character IGS station identifier",
-        # For Redoc
-        examples=["ALGO00CAN"],
-        # For Swagger
         openapi_examples={
             "ALGO00CAN": {"value": "ALGO00CAN"},
         },
@@ -70,33 +67,28 @@ def get_observations(
     session_id: str = Query(
         ...,
         description="The session identifier for this observation request",
-        examples=["S12345"],
         openapi_examples={"S12345": {"value": "S12345"}},
     ),
     start_datetime: datetime = Query(
         ...,
         description="Start time of the observation period in RFC3339 formar",
-        examples=["2024-01-01T00:00:00Z"],
         openapi_examples={"2024-01-01T00:00:00Z": {"value": "2024-01-01T00:00:00Z"}},
     ),
     end_datetime: datetime = Query(
         ...,
         description="End time of the observation period in RFC3339 format",
-        examples=["2024-01-01T01:00:00Z"],
         openapi_examples={"2024-01-01T01:00:00Z": {"value": "2024-01-01T01:00:00Z"}},
     ),
     sampling_rate: Optional[int] = Query(
         None,
         description="Sample rate in seconds.",
         gt=0,
-        examples=[30],
         openapi_examples={30: {"value": 30}},
     ),
     properties: Optional[List[ObservationProperty]] = Query(
         None,
         description="List of observation properties to include. Defaults to all except doppler. "
         "Allowed values: phase, code, snr, doppler.",
-        examples=["code", "phase", "snr"],
         openapi_examples={
             "code": {"value": "code"},
             "phase": {"value": "phase"},
@@ -107,19 +99,16 @@ def get_observations(
         None,
         description="List of satellite systems to include. G=GPS, R=GLONASS, E=Galileo, "
         "J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
-        examples=["G"],
         openapi_examples={"G": {"value": "G"}},
     ),
     satellites: Optional[List[int]] = Query(
         None,
         description="List of satellite IDs to include",
-        examples=[12],
         openapi_examples={12: {"value": 12}},
     ),
     signals: Optional[List[Signal]] = Query(
         None,
         description="List of observation codes to include",
-        examples=["1C"],
         openapi_examples={"1C": {"value": "1C"}},
     ),
 ):
