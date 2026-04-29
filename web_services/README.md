@@ -34,8 +34,6 @@ The API exposes three main resource groups:
 | `/raw-observations/v1`              | GNSS observation records                                |
 | `/raw-observations/v1/availability` | Raw observation availability per station and time range |
 
-Interactive documentation is available at:
-
 ## Installation
 
 The easiest way to get started is using Docker.
