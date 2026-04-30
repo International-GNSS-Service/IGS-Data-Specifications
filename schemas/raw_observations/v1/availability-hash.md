@@ -168,7 +168,7 @@ func GenerateAvailabilityHash(
 
 ### 5.2 Python Implementation
 
-In Python, you must use the `struct` module. The format string `<QHcH2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 18 bytes.
+In Python, you must use the `struct` module. The format string `<QIcH2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 18 bytes.
 
 ```python
 import struct
