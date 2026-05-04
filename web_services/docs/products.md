@@ -23,50 +23,8 @@ Station sitelogs, GeodesyML, and related reference information for ground statio
 
 ### Observation products
 
-The raw physics of GNSS signals as recorded by the receiver hardware.
+The raw measurements of GNSS signals as recorded by the receiver hardware.
 
-| Product            | Status  | Supplementary aspects            | Description                                                       |
-| :----------------- | :------ | :------------------------------- | :---------------------------------------------------------------- |
-| `raw-observations` | `vnext` | `metadata`, `availability`, `qa` | High-fidelity RF measurements and receiver-reported health flags. |
-
-### Orbit products
-
-The spatial state, timing, and relative geometry of the satellite constellation.
-
-| Product                | Version | Supplementary aspects | Description                                                              |
-| :--------------------- | :------ | :-------------------- | :----------------------------------------------------------------------- |
-| `precise-orbits`       | planned | `metadata`            | Post-processed state vectors and clock corrections (typ. 15 min / 30 s). |
-| `broadcast-ephemeris`  | planned | —                     | Broadcast ephemeris and clocks from nav messages.                        |
-| `satellite-geometry`   | planned | `metadata`            | Geocentric X,Y,Z and satellite clocks at requested epochs.               |
-| `topocentric-geometry` | planned | —                     | Azimuth, elevation, slant range from a defined origin to satellite(s).   |
-
-### Bias products
-
-Hardware-specific signal delays for high-precision carrier-phase processing.
-
-| Product            | Version | Supplementary aspects | Description                     |
-| :----------------- | :------ | :-------------------- | :------------------------------ |
-| `satellite-biases` | planned | `metadata`            | Satellite OSB/DCB-style delays. |
-| `receiver-biases`  | planned | `metadata`            | Station/receiver chain delays.  |
-
-### Position products
-
-Terrestrial coordinates of ground-based tracking stations.
-
-| Product               | Version | Supplementary aspects            | Description                             |
-| :-------------------- | :------ | :------------------------------- | :-------------------------------------- |
-| `ac-positions`        | planned | `metadata`                       | Daily AC network solutions.             |
-| `high-rate-positions` | planned | `availability`, `metadata`, `qa` | ~1 Hz kinematic coordinates (e.g. PPP). |
-
-### Velocity products
-
-Rates of change of station coordinates.
-
-| Product                 | Version | Supplementary aspects            | Description                                      |
-| :---------------------- | :------ | :------------------------------- | :----------------------------------------------- |
-| `tdcp-velocities`       | planned | `availability`, `metadata`, `qa` | TDCP-derived velocities.                         |
-| `trajectory-velocities` | planned | `metadata`                       | Long-term rate models from position time-series. |
-
-## Changelog
-
-- 2026-04-04 initial product registry draft
+| Product            | Status  | Supplementary aspects | Description                                                       |
+| :----------------- | :------ | :-------------------- | :---------------------------------------------------------------- |
+| `raw-observations` | `vnext` | `availability`        | High-fidelity RF measurements and receiver-reported health flags. |
