@@ -12,7 +12,18 @@ To ensure interoperability across a federated network of independent data center
 
 All compliant IGS web services MUST structure request URIs according to the rules below. Dynamic path variables (e.g., `/{station_id}`) are explicitly forbidden in the URI path to prevent routing collisions and schema polymorphism. All spatial, temporal, provenance, and subsetting filters MUST be expressed via URL query parameters.
 
-### 2.1 Canonical Path Structure
+### 2.1 Service Root
+
+All paths in this specification are **relative to a service root URL**. A compliant implementation MAY be deployed at a bare (sub)domain or mounted under an arbitrary sub-path prefix. Both of the following are valid deployments:
+
+- `https://igsws.example.com` — service root is the bare domain; `raw-observations/v1` is reached at `https://igsws.example.com/raw-observations/v1`.
+- `https://example.com/igs-ws` — service root is a sub-path; `raw-observations/v1` is reached at `https://example.com/igs-ws/raw-observations/v1`.
+
+Wherever this specification writes a path such as `/{product}/{version}` or `GET /`, that path is resolved **relative to the service root**. Clients MUST resolve these paths against the service root URL rather than assuming they are absolute paths on the host.
+
+Deployments SHOULD publish their service root URL through out-of-band channels (e.g., registry entries, documentation). The root conformance endpoint (`GET /`, see [§5.1](#51-the-root-conformance-endpoint)) is the in-band means for clients to verify and discover a service's capabilities once the root URL is known.
+
+### 2.2 Canonical Path Structure
 
 | URI pattern                         | Role                                                                                                                                                                                        |
 | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -27,17 +38,17 @@ All compliant IGS web services MUST structure request URIs according to the rule
 - `GET /raw-observations/v1/qa` — provides quality assessment metrics or reports for the delivered product (e.g., MP1/2, SNR statistics).
 - `GET /station-metadata/v1` — station sitelog / GeodesyML (or negotiated representation).
 
-### 2.2 Product identifiers
+### 2.3 Product identifiers
 
 - **Product** (`{product}`) is a **globally unique** slug in **kebab-case** (e.g., `raw-observations`, `precise-orbits`, `station-metadata`). It names _what_ is being exchanged.
 
-#### 2.2.1 The Product Registry
+#### 2.3.1 The Product Registry
 
 The canonical list of products, versions, and supported supplementary aspects is maintained in the [IGS Web Services Product Registry](./products.md).
 
 For runtime discovery, clients SHOULD use a data center's root [conformance endpoint](#51-the-root-conformance-endpoint).
 
-### 2.3 Version node
+### 2.4 Version node
 
 The `{version}` segment is the **major version** of the product contract (e.g., `v1`, `v2`, `vnext`). Minor versions MUST NOT appear in the path. The same version segment is the parent of optional supplementary aspects: `/{product}/{version}/metadata`, etc.
 
@@ -142,7 +153,7 @@ The IGS community consists of heterogeneous data centers with varying capabiliti
 
 ### 5.1 The Root Conformance Endpoint
 
-Every compliant IGS Web Service node MUST implement a root-level discovery endpoint (`GET /`).
+Every compliant IGS Web Service node MUST implement a discovery endpoint at the service root (`GET /`, resolved relative to the service root as defined in [§2.1](#21-service-root)).
 
 - **Format:** JSON, aligned with OGC API-style capabilities where practical.
 - **Payload:** MUST include a `conforms_to` array whose entries identify **product version contracts** the server implements. The URI for the **primary payload** contract for `{product}` `{version}` is:
