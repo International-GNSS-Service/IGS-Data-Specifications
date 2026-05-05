@@ -18,13 +18,15 @@ The specifications in this section should be treated as the **canonical definiti
 
 This repository currently includes the following schema specifications:
 
-- [Observation Specification](./observation-spec.md)  
+### Raw Observations (v1)
+
+- [Observation Specification](./raw_observations/v1/observation-spec.md)  
   Defines the schema for **GNSS observation data**, including timestamps, satellite identifiers, and measurement types.
 
-- [Availability Specification](./availability-spec.md)  
+- [Availability Specification](./raw_observations/v1/availability-spec.md)  
   Describes the structure used to represent **data availability for stations across time ranges**, allowing clients to determine whether observation data exists for a given station and period.
 
-- [Availability Hash](./availability-hash.md)  
+- [Availability Hash](./raw_observations/v1/availability-hash.md)  
   Defines the **hashing strategy used to represent availability states**, enabling efficient caching, synchronization, and change detection of availability information.
 
 ---
@@ -69,9 +71,8 @@ The schema specifications follow several guiding principles:
 
 These schemas define the **data model used by the API endpoints**, including:
 
-- `/observations`
-- `/availability`
-- `/stations`
+- `/raw_observations/v1`
+- `/raw_observations/v1/availability`
 
 API responses should conform to the relevant schema definitions described in this directory.
 

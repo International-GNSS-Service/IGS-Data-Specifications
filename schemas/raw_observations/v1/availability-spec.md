@@ -1,6 +1,6 @@
 # GNSS Availability Schema Specification
 
-**Version:** 0.1.0
+**Version:** 1.0.0
 
 **Domain:** Storage & Data Access
 
@@ -34,9 +34,9 @@ Because the schema contains only intrinsic counts and bitmasks, it supports math
 - **Time Roll-up:** `SUM(obs_count)` across all 5-minute bins in a day yields the exact daily observation count.
 - **Presence Roll-up:** `BIT_OR(constellation_mask)` across all bins in a day perfectly maps every GNSS system tracked by the receiver that day.
 
-### 3.1 Time Bin Boundaries & Inclusivity
+### Time Bin Boundaries & Inclusivity
 
-To prevent double-counting and ensure mathematically perfect roll-ups, all time bins in this schema operate on a **strictly half-open interval: `[start_time, end_time)**`.
+To prevent double-counting and ensure mathematically perfect roll-ups, all time bins in this schema operate on a **strictly half-open interval: `[start_time, end_time)`**.
 
 - **Inclusive Start:** Observations occurring exactly on the `time_bin` timestamp are **included** in that bin.
 - **Exclusive End:** Observations occurring exactly on the closing boundary are **excluded** from that bin and pushed to the subsequent bin.
@@ -51,6 +51,7 @@ For a `time_bin` labeled `2024-01-01 12:00:00`:
 
 This strict `[start, end)` rule guarantees that when rolling up 5-minute bins into hourly or daily aggregates, no single observation is ever dropped or counted twice, regardless of the sampling frequency (e.g., 1Hz, 10Hz, or 30s).
 
+
 ## 4. Schema Definition
 
 To maximize performance in columnar storage formats (Apache Iceberg / Parquet) and streamable IPC formats (Apache Arrow), the schema organizes availability metrics into root-level summary fields and nested structs partitioned by GNSS constellation.
@@ -63,6 +64,7 @@ These columns serve as the primary routing indices and provide high-level summar
 | ---------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `station_id`           | `string`        | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                                                                                |
 | `time_bin`             | `timestamp(us)` | The start time of the aggregation window in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                                                                  |
+| `bin_duration`         | `int32`         | The duration of the aggregation window in seconds (e.g., `300` for 5-minute bins).                                                                                                                                   |
 | `epoch_count`          | `int32`         | The actual number of distinct observation epochs recorded within the time bin.                                                                                                                                       |
 | `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                                                                     |
 | `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.                                                |

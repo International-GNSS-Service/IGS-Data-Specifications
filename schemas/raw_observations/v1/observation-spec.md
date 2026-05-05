@@ -1,6 +1,6 @@
 # GNSS Observations Schema Specification
 
-**Version:** 0.1.0
+**Version:** 1.0.0
 
 **Domain:** Storage & Data Access
 
@@ -48,11 +48,11 @@ Currently, this specification uses a single, global identifier for spatial origi
 
 Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis.
 
-| Field          | Type            | Required | Description                                                                                                                       |
-| -------------- | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `epoch`        | `timestamp(ns)` | **Yes**  | The base timestamp in GPS Time (nanosecond precision natively supported by Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000000`). |
-| `epoch_pico`   | `uint16`        | **Yes**  | Picosecond remainder (range: `0–999`). Ensures lossless compatibility with the sub-nanosecond precision introduced in RINEX 4.02. |
-| `clock_offset` | `float64`       | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                         |
+| Field          | Type            | Required | Description                                                                                                                                        |
+| -------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epoch`        | `timestamp(us)` | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                             |
+| `epoch_ns_ps`  | `uint32`        | **Yes**  | Fractional microsecond in picoseconds (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
+| `clock_offset` | `float64`       | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                                          |
 
 ### 4.3 Observation Dimensions
 
@@ -63,7 +63,7 @@ These fields define the specific target and signal of the measurement.
 | `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                                                           |
 | `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                                                                  |
 | `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See below.                                      |
-| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +13). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals. |
+| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals. |
 
 #### The `signal` Code
 
