@@ -64,11 +64,11 @@ class AvailabilityProperty(str, Enum):
     navic_signal_mask = "navic.signal_mask"
 
 
-router = APIRouter(prefix="/availability", tags=["availability"])
+router = APIRouter(tags=["raw_observations"])
 
 
 @router.get(
-    "/observations",
+    "/v1/availability",
     summary="Query GNSS observation availability",
     responses={
         200: {
@@ -97,12 +97,12 @@ async def get_observation_availability(
             },
         },
     ),
-    start_time: datetime = Query(
+    start_datetime: datetime = Query(
         ...,
         description="Inclusive start of the query time window (GPS Time).",
         example="2026-02-24T00:00:00Z",
     ),
-    end_time: datetime = Query(
+    end_datetime: datetime = Query(
         ...,
         description="Exclusive end of the query time window (GPS Time).",
         example="2026-02-24T12:00:00Z",

@@ -6,14 +6,14 @@
         "version": "0.1.0"
     },
     "paths": {
-        "/stations": {
+        "/station-metadata/v1": {
             "get": {
                 "tags": [
-                    "stations"
+                    "station_metadata"
                 ],
                 "summary": "Get Stations",
                 "description": "Get stations.",
-                "operationId": "get_stations_stations_get",
+                "operationId": "get_stations_station_metadata_v1_get",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -58,137 +58,14 @@
                 }
             }
         },
-        "/availability/observations": {
+        "/raw-observations/v1": {
             "get": {
                 "tags": [
-                    "availability"
-                ],
-                "summary": "Query GNSS observation availability",
-                "description": "Fetches a time-bounded availability index at a specified temporal resolution.\nUsed for network-wide data discovery and machine-to-machine data center synchronization.",
-                "operationId": "get_observation_availability_availability_observations_get",
-                "security": [
-                    {
-                        "HTTPBearer": []
-                    }
-                ],
-                "parameters": [
-                    {
-                        "name": "resolution",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/components/schemas/Resolution",
-                            "description": "The temporal resolution of the returned availability data."
-                        },
-                        "description": "The temporal resolution of the returned availability data.",
-                        "example": "1d"
-                    },
-                    {
-                        "name": "start_time",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "Inclusive start of the query time window (GPS Time).",
-                            "title": "Start Time"
-                        },
-                        "description": "Inclusive start of the query time window (GPS Time).",
-                        "example": "2026-02-24T00:00:00Z"
-                    },
-                    {
-                        "name": "end_time",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "Exclusive end of the query time window (GPS Time).",
-                            "title": "End Time"
-                        },
-                        "description": "Exclusive end of the query time window (GPS Time).",
-                        "example": "2026-02-24T12:00:00Z"
-                    },
-                    {
-                        "name": "station_id",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "anyOf": [
-                                {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    }
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ],
-                            "description": "Array of 9-character IGS station identifiers.",
-                            "title": "Station Id"
-                        },
-                        "description": "Array of 9-character IGS station identifiers."
-                    },
-                    {
-                        "name": "properties",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "anyOf": [
-                                {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/AvailabilityProperty"
-                                    }
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ],
-                            "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `av_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`\n",
-                            "title": "Properties"
-                        },
-                        "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `av_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?fields=epoch_count,gps.obs_count,galileo.sat_mask`\n"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful retrieval of availability data.",
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            },
-                            "application/vnd.apache.arrow.stream": {}
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request."
-                    },
-                    "413": {
-                        "description": "Payload Too Large."
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/observations/{station_id}": {
-            "get": {
-                "tags": [
-                    "observations"
+                    "raw_observations"
                 ],
                 "summary": "Get GNSS observations for a specific station",
                 "description": "Fetches a time-bounded stream of GNSS observations for a single station.\nSupports Apache Arrow streaming, Apache Parquet as well as RINEX generation via HTTP Content Negotiation (`Accept` header).",
-                "operationId": "get_observations_observations__station_id__get",
+                "operationId": "get_observations_raw_observations_v1_get",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -197,15 +74,15 @@
                 "parameters": [
                     {
                         "name": "station_id",
-                        "in": "path",
+                        "in": "query",
                         "required": true,
                         "schema": {
                             "type": "string",
                             "description": "9-character IGS station identifier",
-                            "examples": "ALGO00CAN",
                             "title": "Station Id"
                         },
-                        "description": "9-character IGS station identifier"
+                        "description": "9-character IGS station identifier",
+                        "example": "ALGO00CAN"
                     },
                     {
                         "name": "session_id",
@@ -214,10 +91,10 @@
                         "schema": {
                             "type": "string",
                             "description": "The session identifier for this observation request",
-                            "examples": "S12345",
                             "title": "Session Id"
                         },
-                        "description": "The session identifier for this observation request"
+                        "description": "The session identifier for this observation request",
+                        "example": "S12345"
                     },
                     {
                         "name": "start_datetime",
@@ -227,10 +104,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "Start time of the observation period in RFC3339 formar",
-                            "examples": "2024-01-01T00:00:00Z",
                             "title": "Start Datetime"
                         },
-                        "description": "Start time of the observation period in RFC3339 formar"
+                        "description": "Start time of the observation period in RFC3339 formar",
+                        "example": "2024-01-01T00:00:00Z"
                     },
                     {
                         "name": "end_datetime",
@@ -240,10 +117,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "End time of the observation period in RFC3339 format",
-                            "examples": "2024-01-01T01:00:00Z",
                             "title": "End Datetime"
                         },
-                        "description": "End time of the observation period in RFC3339 format"
+                        "description": "End time of the observation period in RFC3339 format",
+                        "example": "2024-01-01T01:00:00Z"
                     },
                     {
                         "name": "sampling_rate",
@@ -260,10 +137,10 @@
                                 }
                             ],
                             "description": "Sample rate in seconds.",
-                            "examples": 30,
                             "title": "Sampling Rate"
                         },
-                        "description": "Sample rate in seconds."
+                        "description": "Sample rate in seconds.",
+                        "example": 30
                     },
                     {
                         "name": "properties",
@@ -377,9 +254,9 @@
                             },
                             "application/vnd.apache.arrow.stream": {},
                             "application/vnd.apache.parquet": {},
-                            "text/plain; version=4": {},
-                            "text/plain; version=3": {},
-                            "text/plain; version=2": {}
+                            "application/vnd.igs.rinex; version=4": {},
+                            "application/vnd.igs.rinex; version=3": {},
+                            "application/vnd.igs.rinex; version=2": {}
                         }
                     },
                     "400": {
@@ -397,6 +274,156 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/raw-observations/v1/availability": {
+            "get": {
+                "tags": [
+                    "raw_observations"
+                ],
+                "summary": "Query GNSS observation availability",
+                "description": "Fetches a time-bounded availability index at a specified temporal resolution.\nUsed for network-wide data discovery and machine-to-machine data center synchronization.",
+                "operationId": "get_observation_availability_raw_observations_v1_availability_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/Resolution",
+                            "description": "The temporal resolution of the returned availability data.",
+                            "examples": {
+                                "daily": {
+                                    "summary": "Daily resolution",
+                                    "value": "1d"
+                                },
+                                "hourly": {
+                                    "summary": "Hourly resolution",
+                                    "value": "1h"
+                                }
+                            }
+                        },
+                        "description": "The temporal resolution of the returned availability data."
+                    },
+                    {
+                        "name": "start_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Inclusive start of the query time window (GPS Time).",
+                            "title": "Start Datetime"
+                        },
+                        "description": "Inclusive start of the query time window (GPS Time).",
+                        "example": "2026-02-24T00:00:00Z"
+                    },
+                    {
+                        "name": "end_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Exclusive end of the query time window (GPS Time).",
+                            "title": "End Datetime"
+                        },
+                        "description": "Exclusive end of the query time window (GPS Time).",
+                        "example": "2026-02-24T12:00:00Z"
+                    },
+                    {
+                        "name": "station_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Array of 9-character IGS station identifiers.",
+                            "title": "Station Id"
+                        },
+                        "description": "Array of 9-character IGS station identifiers."
+                    },
+                    {
+                        "name": "properties",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AvailabilityProperty"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `av_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`\n",
+                            "title": "Properties"
+                        },
+                        "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `av_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`\n"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of availability data.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.apache.arrow.stream": {}
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request."
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/": {
+            "get": {
+                "summary": "Get Index",
+                "operationId": "get_index__get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndexSchema"
                                 }
                             }
                         }
@@ -479,6 +506,45 @@
                 },
                 "type": "object",
                 "title": "HTTPValidationError"
+            },
+            "IndexSchema": {
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "title": "Title"
+                    },
+                    "conforms_to": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Conforms To"
+                    },
+                    "limits": {
+                        "anyOf": [
+                            {
+                                "additionalProperties": {
+                                    "additionalProperties": {
+                                        "type": "integer"
+                                    },
+                                    "type": "object"
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Limits"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "title",
+                    "conforms_to",
+                    "limits"
+                ],
+                "title": "IndexSchema"
             },
             "Observation": {
                 "properties": {

@@ -36,11 +36,11 @@ class ObservationProperty(str, Enum):
 Signal = Annotated[str, StringConstraints(min_length=2, max_length=2)]
 
 
-router = APIRouter(prefix="/observations", tags=["observations"])
+router = APIRouter(tags=["raw_observations"])
 
 
 @router.get(
-    "/{station_id}",
+    "/v1",
     summary="Get GNSS observations for a specific station",
     response_model=ObservationsResponse,
     responses={
@@ -48,9 +48,9 @@ router = APIRouter(prefix="/observations", tags=["observations"])
             "content": {
                 "application/vnd.apache.arrow.stream": {},
                 "application/vnd.apache.parquet": {},
-                "text/plain; version=4": {},
-                "text/plain; version=3": {},
-                "text/plain; version=2": {},
+                "application/vnd.igs.rinex; version=4": {},
+                "application/vnd.igs.rinex; version=3": {},
+                "application/vnd.igs.rinex; version=2": {},
             },
             "description": "Successful retrieval of observation data.",
         },
@@ -60,7 +60,7 @@ router = APIRouter(prefix="/observations", tags=["observations"])
     },
 )
 def get_observations(
-    station_id: str = Path(
+    station_id: str = Query(
         ..., description="9-character IGS station identifier", example="ALGO00CAN"
     ),
     session_id: str = Query(
