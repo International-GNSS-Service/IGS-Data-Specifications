@@ -19,9 +19,9 @@ All paths in this specification are **relative to a service root URL**. A compli
 - `https://igsws.example.com` — service root is the bare domain; `raw-observations/v1` is reached at `https://igsws.example.com/raw-observations/v1`.
 - `https://example.com/igs-ws` — service root is a sub-path; `raw-observations/v1` is reached at `https://example.com/igs-ws/raw-observations/v1`.
 
-Wherever this specification writes a path such as `/{product}/{version}` or `GET /`, that path is resolved **relative to the service root**. Clients MUST resolve these paths against the service root URL rather than assuming they are absolute paths on the host.
+Wherever this specification writes a path such as `/{product}/{version}`, that path is resolved **relative to the service root**. Clients MUST resolve these paths against the service root URL rather than assuming they are absolute paths on the host.
 
-Deployments SHOULD publish their service root URL through out-of-band channels (e.g., registry entries, documentation). The root conformance endpoint (`GET /`, see [§5.1](#51-the-root-conformance-endpoint)) is the in-band means for clients to verify and discover a service's capabilities once the root URL is known.
+Deployments SHOULD publish their service root URL through out-of-band channels (e.g., registry entries, documentation). The conformance endpoint (`GET /conformance`, see [§5.1](#51-the-conformance-endpoint)) is the in-band means for clients to verify and discover a service's capabilities once the root URL is known.
 
 ### 2.2 Canonical Path Structure
 
@@ -46,7 +46,7 @@ Deployments SHOULD publish their service root URL through out-of-band channels (
 
 The canonical list of products, versions, and supported supplementary aspects is maintained in the [IGS Web Services Product Registry](./products.md).
 
-For runtime discovery, clients SHOULD use a data center's root [conformance endpoint](#51-the-root-conformance-endpoint).
+For runtime discovery, clients SHOULD use a data center's [conformance endpoint](#51-the-conformance-endpoint).
 
 ### 2.4 Version node
 
@@ -151,11 +151,11 @@ Unlike `v1`, `v2`, …, **`vnext` has no backward-compatibility guarantee.** Whe
 
 The IGS community consists of heterogeneous data centers with varying capabilities, responsibilities, and funding. The API supports staggered rollout and partial implementation.
 
-### 5.1 The Root Conformance Endpoint
+### 5.1 The Conformance Endpoint
 
-Every compliant IGS Web Service node MUST implement a discovery endpoint at the service root (`GET /`, resolved relative to the service root as defined in [§2.1](#21-service-root)).
+Every compliant IGS Web Service node MUST implement `GET /conformance` (relative to the service root, per [§2.1](#21-service-root)).
 
-- **Format:** JSON, aligned with OGC API-style capabilities where practical.
+- **Format:** `application/json`.
 - **Payload:** MUST include a `conforms_to` array whose entries identify **product version contracts** the server implements. The URI for the **primary payload** contract for `{product}` `{version}` is:
 
   `https://igs.org/spec/api/{product}/{version}`
@@ -179,7 +179,7 @@ Every compliant IGS Web Service node MUST implement a discovery endpoint at the 
 }
 ```
 
-- **Client Logic:** Client SHOULD poll this endpoint to map the capabilities of a specific data center before initiating bulk data requests.
+- **Client usage:** Clients SHOULD query this endpoint to determine the capabilities of a data center before issuing bulk data requests.
 
 - **Request limits (optional):** The payload MAY include a `limits` object advertising per-contract constraints so clients can plan fan-out (see [§7.1](#71-advertising-limits)).
 
@@ -248,7 +248,7 @@ Large temporal windows or many stations can exceed what a single response can ca
 
 ### 7.1 Advertising limits
 
-Servers SHOULD advertise applicable limits in the root **`GET /`** response alongside `conforms_to`, so clients can compute fan-out without probing.
+Servers SHOULD advertise applicable limits in the **`GET /conformance`** response alongside `conforms_to`, so clients can compute fan-out without probing.
 
 - **Shape:** An optional top-level member **`limits`**: an object whose keys are **the same URIs** as entries in `conforms_to` (primary or aspect URIs), and whose values are objects with **product-defined** limit fields (e.g. `max_epochs`, `max_stations`).
 
@@ -279,7 +279,7 @@ The response body SHOULD be Problem Details ([§6](#6-error-responses-rfc-9457))
 
 Clients that request **large** time ranges or **many** stations SHOULD:
 
-1. Read **`limits`** from `GET /` for the relevant `conforms_to` URI.
+1. Read **`limits`** from `GET /conformance` for the relevant `conforms_to` URI.
 2. Split work into **parallel** `GET` requests to `/{product}/{version}` (and aspects if needed) that respect those limits.
 3. **Merge** responses deterministically (e.g. concatenate Arrow streams, sort or deduplicate per product rules).
 
