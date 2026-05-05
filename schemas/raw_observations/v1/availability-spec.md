@@ -34,9 +34,9 @@ Because the schema contains only intrinsic counts and bitmasks, it supports math
 - **Time Roll-up:** `SUM(obs_count)` across all 5-minute bins in a day yields the exact daily observation count.
 - **Presence Roll-up:** `BIT_OR(constellation_mask)` across all bins in a day perfectly maps every GNSS system tracked by the receiver that day.
 
-### 3.1 Time Bin Boundaries & Inclusivity
+### Time Bin Boundaries & Inclusivity
 
-To prevent double-counting and ensure mathematically perfect roll-ups, all time bins in this schema operate on a **strictly half-open interval: `[start_time, end_time)**`.
+To prevent double-counting and ensure mathematically perfect roll-ups, all time bins in this schema operate on a **strictly half-open interval: `[start_time, end_time)`**.
 
 - **Inclusive Start:** Observations occurring exactly on the `time_bin` timestamp are **included** in that bin.
 - **Exclusive End:** Observations occurring exactly on the closing boundary are **excluded** from that bin and pushed to the subsequent bin.
@@ -51,16 +51,6 @@ For a `time_bin` labeled `2024-01-01 12:00:00`:
 
 This strict `[start, end)` rule guarantees that when rolling up 5-minute bins into hourly or daily aggregates, no single observation is ever dropped or counted twice, regardless of the sampling frequency (e.g., 1Hz, 10Hz, or 30s).
 
-### 3.2 Explicit Bin Duration
-
-While the schema defines time bins using a half-open interval `[start_time, end_time)`, the **end of the interval is currently implicit**, derived from the implementation-specific bin size (e.g., 5 minutes).
-
-To improve clarity, interoperability, and eliminate ambiguity across independent implementations, the schema should explicitly define the bin duration.
-
-* **Removes ambiguity:** Consumers can deterministically compute `end_time = time_bin + bin_duration`
-* **Ensures interoperability:** Different systems (Spark, Trino, Arrow, custom pipelines) interpret bins identically
-* **Decouples logic from convention:** Avoids hardcoding assumptions like “5-minute bins”
-* **Supports future flexibility:** Enables mixed-resolution datasets (e.g., 1-min, 5-min, hourly) without schema changes
 
 ## 4. Schema Definition
 
