@@ -73,7 +73,6 @@ These schemas define the **data model used by the API endpoints**, including:
 
 - `/raw_observations/v1`
 - `/raw_observations/v1/availability`
-- `/station-metadata/v1`
 
 API responses should conform to the relevant schema definitions described in this directory.
 
