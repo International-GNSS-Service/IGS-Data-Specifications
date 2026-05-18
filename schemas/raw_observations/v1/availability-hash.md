@@ -38,14 +38,13 @@ To maximize ingestion throughput (zero-allocation hashing) and ensure cross-plat
 
 ### 3.2 Payload Layout
 
-| Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                                                                |
-| ----------- | ------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Microseconds since the Unix Epoch (Midnight, Jan 1, 1970) expressed in **GPS Time** (i.e., without UTC leap-second corrections).                                                                                                            |
+| Byte Offset | Field               | Type      | Size    | Description                                                                                                                                                                                                                                        |
+| ----------- | ------------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0-7`       | **Epoch**           | `uint64`  | 8 bytes | Microseconds since the Unix Epoch (Midnight, Jan 1, 1970) expressed in **GPS Time** (i.e., without UTC leap-second corrections).                                                                                                                   |
 | `8-11`      | **Epoch Fraction**  | `uint32`  | 4 bytes | Sub-microsecond remainder expressed in picoseconds (valid range: `0–999,999`). Derived from the `epoch_ns_ps` field in the [Observation Schema](./observation-spec.md). Set to `0` for data sources that do not provide sub-microsecond precision. |
-| `12`        | **Constellation**   | `byte`    | 1 byte  | Single ASCII character representing the GNSS constellation (e.g., `'G'`, `'E'`, `'R'` as defined in RINEX).                                                                                                                                |
-| `13-14`     | **PRN**             | `uint16`  | 2 bytes | Satellite PRN number.                                                                                                                                                                                                                      |
-| `15-16`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                      |
-| `17`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which observables are present and non-null for this epoch (see [bit definition](#observable-mask-bit-definitions)).                                                                                               |
+| `12-14`     | **Satellite**       | `[3]byte` | 3 bytes | 3-character RINEX SVID (e.g., `'G01'`).                                                                                                                                                                                                            |
+| `15-16`     | **Signal**          | `[2]byte` | 2 bytes | Standard 2-character RINEX 3 observation code (e.g., `'1C'`, `'2W'`).                                                                                                                                                                              |
+| `17`        | **Observable Mask** | `uint8`   | 1 byte  | An 8-bit mask indicating which observables are present and non-null for this epoch (see [bit definition](#observable-mask-bit-definitions)).                                                                                                       |
 
 #### 3.2.1 Observable Mask Bit Definitions
 
@@ -110,7 +109,7 @@ This dual-verification elegantly catches all edge cases and failure modes:
 
 - **The Phantom Duplicate:** If Center B accidentally ingests an observation twice, $h(A) \oplus h(A) = 0$, so the duplicate cancels out and the hashes will still match. However, the `obs_count` will be off by 1, triggering a repair.
 - **The Double Drop:** If Center B loses two observations that happen to be an internal collision ($h(X) = h(Y)$), removing both from the aggregate won't change the final XOR sum. The hashes will match, but the `obs_count` will be off by 2, triggering a repair.
-- **Structural Corruption (1-for-1 Swap):** If both centers have exactly 1,000 observations, but Center B has a structurally corrupted row ($Z$) instead of the correct row ($X$) — for example, a wrong epoch, PRN, or observable mask — the counts will match. However, the hashes will mismatch ($h(X) \neq h(Z)$), triggering a repair. Note: corruption that only affects measurement _values_ (pseudorange, carrier phase, etc.) will not be detected, as those are outside the scope of this hash — see [§1.1 Scope & Limitations](#11-scope--limitations).
+- **Structural Corruption (1-for-1 Swap):** If both centers have exactly 1,000 observations, but Center B has a structurally corrupted row ($Z$) instead of the correct row ($X$) — for example, a wrong epoch, SVID, or observable mask — the counts will match. However, the hashes will mismatch ($h(X) \neq h(Z)$), triggering a repair. Note: corruption that only affects measurement _values_ (pseudorange, carrier phase, etc.) will not be detected, as those are outside the scope of this hash — see [§1.1 Scope & Limitations](#11-scope--limitations).
 - **Symmetric Substitution (Different Data, Same Count):** This is the most realistic operational failure mode. Center A has valid observations $\{X, Y\}$ that Center B dropped, but Center B ingested ghost observations $\{W, Z\}$ that Center A rejected. Both centers report the exact same `obs_count`. For the sync to fail silently, the XOR of Center A's unique data must perfectly equal the XOR of Center B's unique data ($h(X) \oplus h(Y) = h(Z) \oplus h(W)$). As established in Section 4.3, the probability of this symmetric difference perfectly colliding is $1 / 2^{64}$. The sync agent will catch the mismatch.
 
 By storing both the `obs_count` and the `av_hash` inside the canonical `availability` metadata, data centers gain a robust, native synchronization primitive for verifying observation availability parity.
@@ -135,8 +134,7 @@ import (
 func GenerateAvailabilityHash(
 	epochUs uint64,        // microsecond epoch
 	epochFracPs uint32,    // 0–999,999 picoseconds within microsecond
-	sys byte,
-	prn uint16,
+	svid string,
 	sig [2]byte,
 	obsMask uint8,
 ) uint64 {
@@ -149,17 +147,14 @@ func GenerateAvailabilityHash(
 	// 2. Fractional microsecond in picoseconds (4 bytes, Little-Endian)
 	binary.LittleEndian.PutUint32(buf[8:12], epochFracPs)
 
-	// 3. Constellation (1 byte)
-	buf[12] = sys
+	// 3. SVID (3 bytes)
+	copy(buf[12:15], svid)
 
-	// 4. PRN (2 bytes)
-	binary.LittleEndian.PutUint16(buf[13:15], prn)
-
-	// 5. Signal Code (2 bytes)
+	// 4. Signal Code (2 bytes)
 	buf[15] = sig[0]
 	buf[16] = sig[1]
 
-	// 6. Observable Mask (1 byte)
+	// 5. Observable Mask (1 byte)
 	buf[17] = obsMask
 
 	return xxhash.Sum64(buf[:])
@@ -168,7 +163,7 @@ func GenerateAvailabilityHash(
 
 ### 5.2 Python Implementation
 
-In Python, you must use the `struct` module. The format string `<QIcH2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 18 bytes.
+In Python, you must use the `struct` module. The format string `<QI3s2sB` is strictly required. The `<` character forces Little-Endian encoding and disables standard C-compiler padding bytes, guaranteeing the output is exactly 18 bytes.
 
 ```python
 import struct
@@ -177,8 +172,7 @@ import xxhash
 def generate_availability_hash(
     epoch_us: int,        # microsecond epoch (NOT nanoseconds)
     epoch_frac_ps: int,   # 0–999,999 picoseconds within microsecond
-    sys: bytes,
-    prn: int,
+    svid: bytes,          # 3-character RINEX SVID (e.g., b'G01')
     sig: bytes,
     obs_mask: int
 ) -> int:
@@ -188,19 +182,17 @@ def generate_availability_hash(
     #   '<'   : Little-Endian, no padding
     #   'Q'   : uint64 (8 bytes) - epoch in microseconds
     #   'I'   : uint32 (4 bytes) - fractional picoseconds within microsecond
-    #   'c'   : char (1 byte) - constellation
-    #   'H'   : uint16 (2 bytes) - PRN
+    #   '3s'  : 3 bytes - RINEX SVID (e.g., b'G01')
     #   '2s'  : 2 bytes - signal code
     #   'B'   : uint8 (1 byte) - observable mask
     #
     # Total: 18 bytes
 
     packed_payload = struct.pack(
-        '<QIcH2sB',
+        '<QI3s2sB',
         epoch_us,
         epoch_frac_ps,
-        sys,
-        prn,
+        svid,
         sig,
         obs_mask
     )
