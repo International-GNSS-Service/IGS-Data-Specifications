@@ -58,12 +58,31 @@ Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during t
 
 These fields define the specific target and signal of the measurement.
 
-| Field           | Type     | Required | Description                                                                                                                                   |
-| --------------- | -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Single-character GNSS constellation identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                                                           |
-| `satellite`     | `uint16` | **Yes**  | PRN or Slot Number. _(G, E, C, I, J = PRN; R = Slot Number; S = PRN - 100)_.                                                                  |
-| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See below.                                      |
-| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals. |
+| Field           | Type     | Required | Description                                                                                                                                                                                                                                                 |
+| --------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constellation` | `string` | **Yes**  | Single-character RINEX system identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`). Retained as an explicit column for efficient top-level filtering, partitioning, and forward compatibility with future systems whose SVIDs may not embed the system character. |
+| `satellite`     | `string` | **Yes**  | RINEX Space Vehicle Identifier (e.g., `G01`, `R09`, `S20`). See [The `satellite` SVID](#the-satellite-svid) below.                                                                                                                                          |
+| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                                                                                              |
+| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals.                                                                                                               |
+
+#### The `satellite` SVID
+
+The `satellite` column carries the RINEX **Space Vehicle Identifier (SVID)** — the same string identifier used by IGS exchange products (SP3 orbits, clock files, ANTEX, bias products). The schema treats the SVID as an opaque label and defers its shape to the RINEX specification.
+
+Under RINEX 4.02, the SVID is a 3-character string composed of a system character followed by a zero-padded two-digit identifier within that system (e.g., `G01`, `R09`, `S20`). The numeric portion follows the RINEX convention per constellation:
+
+| Constellation | System char | Numeric portion         | Example                     |
+| ------------- | ----------- | ----------------------- | --------------------------- |
+| GPS           | `G`         | PRN                     | `G01` ⇒ PRN 1               |
+| GLONASS       | `R`         | Slot Number             | `R09` ⇒ Slot 9              |
+| Galileo       | `E`         | PRN                     | `E02` ⇒ PRN 2               |
+| BeiDou        | `C`         | PRN                     | `C21` ⇒ PRN 21              |
+| QZSS          | `J`         | PRN within block (1–10) | `J03` ⇒ PRN 195 (broadcast) |
+| NavIC / IRNSS | `I`         | PRN                     | `I04` ⇒ PRN 4               |
+| SBAS          | `S`         | Broadcast PRN − 100     | `S20` ⇒ PRN 120             |
+
+> [!NOTE]
+> Future GNSS systems and future revisions of RINEX may define SVIDs that do not match the current `[A-Z][0-9]{2}` shape or do not embed the system character. This schema adopts whatever form RINEX specifies; the explicit `constellation` column ensures top-level system identification & filtering without parsing the SVID.
 
 #### The `signal` Code
 
