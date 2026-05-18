@@ -8,7 +8,7 @@ class Observation(BaseModel):
     doppler: Optional[float]
     snr: Optional[float]
     constellation: Optional[str]
-    satellite: Optional[int]
+    satellite: Optional[str]
 
 
 class ObservationsResponse(BaseModel):

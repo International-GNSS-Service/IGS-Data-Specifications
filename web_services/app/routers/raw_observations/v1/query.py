@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Annotated, List, Optional
 
 from app.schemas.observation import ObservationsResponse
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Query
 from pydantic import StringConstraints
 
 
@@ -32,6 +32,8 @@ class ObservationProperty(str, Enum):
     boc_tracking = "boc_tracking"
     lock_time = "lock_time"
 
+
+Satellite = Annotated[str, StringConstraints(min_length=3, max_length=3)]
 
 Signal = Annotated[str, StringConstraints(min_length=2, max_length=2)]
 
@@ -92,10 +94,10 @@ def get_observations(
         "J=QZSS, C=BeiDou, I=NavIC, S=SBAS.",
         examples=["G"],
     ),
-    satellites: Optional[List[int]] = Query(
+    satellites: Optional[List[Satellite]] = Query(
         None,
         description="List of satellite IDs to include",
-        examples=[12],
+        examples=["G01"],
     ),
     signals: Optional[List[Signal]] = Query(
         None,
