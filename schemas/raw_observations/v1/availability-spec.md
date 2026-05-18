@@ -51,7 +51,6 @@ For a `time_bin` labeled `2024-01-01 12:00:00`:
 
 This strict `[start, end)` rule guarantees that when rolling up 5-minute bins into hourly or daily aggregates, no single observation is ever dropped or counted twice, regardless of the sampling frequency (e.g., 1Hz, 10Hz, or 30s).
 
-
 ## 4. Schema Definition
 
 To maximize performance in columnar storage formats (Apache Iceberg / Parquet) and streamable IPC formats (Apache Arrow), the schema organizes availability metrics into root-level summary fields and nested structs partitioned by GNSS constellation.
@@ -60,55 +59,58 @@ To maximize performance in columnar storage formats (Apache Iceberg / Parquet) a
 
 These columns serve as the primary routing indices and provide high-level summaries, allowing query engines to evaluate data completeness without opening the nested structs.
 
-| Field                  | Type            | Description                                                                                                                                                                                                          |
-| ---------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `station_id`           | `string`        | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                                                                                |
-| `time_bin`             | `timestamp(us)` | The start time of the aggregation window in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                                                                  |
-| `bin_duration`         | `int32`         | The duration of the aggregation window in seconds (e.g., `300` for 5-minute bins).                                                                                                                                   |
-| `epoch_count`          | `int32`         | The actual number of distinct observation epochs recorded within the time bin.                                                                                                                                       |
-| `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                                                                     |
-| `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.                                                |
-| `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs.                                         |
-| `constellation_mask`   | `uint32`        | A bitmask representing which GNSS systems are present in this bin (e.g., Bit 0=GPS, Bit 1=GLONASS, Bit 3=Galileo), enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-uint32). |
-| `av_hash`              | `uint64`        | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Availability Hash Algorithm Specification](./availability-hash.md))._                                               |
+| Field                  | Type            | Description                                                                                                                                                                  |
+| ---------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `station_id`           | `string`        | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                                        |
+| `time_bin`             | `timestamp(us)` | The start time of the aggregation window in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                          |
+| `bin_duration`         | `int32`         | The duration of the aggregation window in seconds (e.g., `300` for 5-minute bins).                                                                                           |
+| `epoch_count`          | `int32`         | The actual number of distinct observation epochs recorded within the time bin.                                                                                               |
+| `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                             |
+| `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.        |
+| `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs. |
+| `constellation_mask`   | `int32`         | A bitmask tracking the presence of distinct constellations in this bin, enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-int32).     |
+| `av_hash`              | `int64`         | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Availability Hash Algorithm Specification](./availability-hash.md))._       |
 
 ### 4.2 Constellation Structs
 
 For each supported GNSS constellation, the schema provides a dedicated nested struct containing the detailed inventory metrics for that specific system:
 
-| Field                         | Type     | Description                                                                                                                                                                                                     |
-| ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{constellation}.obs_count`   | `int32`  | The total number of valid observations (code, phase, doppler) recorded for this constellation within the time bin. Summed into the root-level `obs_count`.                                                      |
-| `{constellation}.slip_count`  | `int32`  | The total number of observations within this constellation where the receiver actively flagged the Loss of Lock Indicator (LLI) bit or reset the Time of Lock counter. Summed into the root-level `slip_count`. |
-| `{constellation}.sat_mask`    | `uint64` | A 64-bit mask where each bit represents the presence of a specific PRN (e.g., Bit 1 = PRN 01).                                                                                                                  |
-| `{constellation}.signal_mask` | `uint64` | A 64-bit mask representing the distinct RINEX 3 observation codes (e.g., `1C`, `2W`, `5Q`) present in the bin.                                                                                                  |
+| Field                         | Type    | Description                                                                                                                                                                                                     |
+| ----------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{constellation}.obs_count`   | `int32` | The total number of valid observations (code, phase, doppler) recorded for this constellation within the time bin. Summed into the root-level `obs_count`.                                                      |
+| `{constellation}.slip_count`  | `int32` | The total number of observations within this constellation where the receiver actively flagged the Loss of Lock Indicator (LLI) bit or reset the Time of Lock counter. Summed into the root-level `slip_count`. |
+| `{constellation}.sat_mask`    | `int64` | A bitmask tracking the presence of distinct satellites. Refer to [Satellite Mask](#a2-satellite-mask-int64).                                                                                                    |
+| `{constellation}.signal_mask` | `int64` | A bitmask tracking the presence of distinct observation codes (e.g., `1C`, `2W`, `5Q`) present in the bin. Refer to [Signal Mask](#a3-signal-mask-int64).                                                       |
 
 ## Appendix A: Bitmask Definitions
 
 To ensure cross-platform consistency and enable high-speed bitwise querying (e.g., `BIT_AND`, `BIT_OR`), all boolean presence flags are packed into standard integer bitmasks. Bits are indexed using standard zero-based, Little-Endian indexing (Bit 0 is the Least Significant Bit).
 
-### A.1 Constellation Mask (`uint32`)
+> [!IMPORTANT]
+> All mask fields in this schema are stored as signed integers (`int32` / `int64`). When testing for presence, always compare with `!= 0` rather than `> 0`, as masks with high bits set (e.g., `sat_mask` when PRN 64 is tracked) will look like negative values when interpreted arithmetically.
 
-The `constellation_mask` is a root-level 32-bit unsigned integer.
+### A.1 Constellation Mask (`int32`)
 
-| Bit Index | Constellation System            |
-| --------- | ------------------------------- |
-| `0`       | GPS                             |
-| `1`       | GLONASS                         |
-| `2`       | SBAS                            |
-| `3`       | Galileo                         |
-| `4`       | BeiDou                          |
-| `5`       | QZSS                            |
-| `6`       | NavIC / IRNSS                   |
-| `7-31`    | _Reserved for future expansion_ |
+The `constellation_mask` is a root-level 32-bit mask tracking the presence of distinct constellations.
+
+| Bit Index | Constellation |
+| --------- | ------------- |
+| `0`       | GPS           |
+| `1`       | GLONASS       |
+| `2`       | SBAS          |
+| `3`       | Galileo       |
+| `4`       | BeiDou        |
+| `5`       | QZSS          |
+| `6`       | NavIC / IRNSS |
+| `7-31`    | _Reserved_    |
 
 _Example:_ A bin containing only GPS and Galileo data would have Bit 0 and Bit 3 set, resulting in an integer value of `9` ($2^0 + 2^3$).
 
-### A.2 Satellite Mask (`uint64`)
+### A.2 Satellite Mask (`int64`)
 
-The `sat_mask` is a 64-bit unsigned integer located inside each constellation struct. It maps directly to the satellite PRN (or Slot Number for GLONASS).
+The `sat_mask` is a 64-bit mask located inside each constellation struct tracking the presence of distinct satellites.
 
-To map a PRN to a bit index, use the formula: `Bit Index = PRN - 1`.
+The satellite PRN (or Slot Number for GLONASS) maps directly to the bit index. Use the formula: `Bit Index = PRN - 1`.
 
 | Bit Index | PRN / Slot |
 | --------- | ---------- |
@@ -124,45 +126,45 @@ To maintain the query performance of native 64-bit CPU instructions (e.g., `BIT_
 
 Because metrics are isolated within constellation-specific structs, this ceiling is handled gracefully via **schema evolution**. If a constellation (such as BeiDou or future LEO PNT systems) broadcasts a PRN greater than 64, the schema for that specific constellation struct will be evolved in a minor version update to include an extension mask:
 
-- `sat_mask_65_128` (`uint64`): Handles PRNs 65 through 128, where `Bit Index = PRN - 65`.
+- `sat_mask_65_128` (`int64`): Handles PRNs 65 through 128, where `Bit Index = PRN - 65`.
 
 Query engines reading legacy data files will natively interpret the missing `sat_mask_65_128` column as `NULL` (logical `0`), ensuring absolute backward compatibility without requiring data backfilling.
 
-### A.3 Signal Mask (`uint64`)
+### A.3 Signal Mask (`int64`)
 
-The `signal_mask` is a 64-bit unsigned integer located inside each constellation struct. It tracks the presence of distinct RINEX 4.02 observation codes (Band + Attribute, e.g., `1C`, `2W`).
+The `signal_mask` is a 64-bit mask located inside each constellation struct tracking the presence of distinct RINEX 4.02 observation codes (Band + Attribute, e.g., `1C`, `2W`).
 
 Because this mask is scoped _per constellation struct_, the bits are mapped according to the specific signals broadcast by that constellation.
 
 #### GPS Signal Mapping (`gps.signal_mask`)
 
-| Bit Index | RINEX Code | Description                              |
-| --------- | ---------- | ---------------------------------------- |
-| `0`       | `1C`       | L1 C/A                                   |
-| `1`       | `1S`       | L1C (D)                                  |
-| `2`       | `1L`       | L1C (P)                                  |
-| `3`       | `1X`       | L1C (D+P)                                |
-| `4`       | `1P`       | L1 P (AS off)                            |
-| `5`       | `1W`       | L1 Z-tracking / AS                       |
-| `6`       | `1Y`       | L1 Y                                     |
-| `7`       | `1M`       | L1 M                                     |
-| `8`       | `1N`       | L1 codeless                              |
-| `9`       | `1R`       | L1 M (RMP antenna)                       |
-| `10`      | `2C`       | L2 C/A                                   |
-| `11`      | `2D`       | L1(C/A) + (P2-P1) (semi-codeless)        |
-| `12`      | `2S`       | L2C (M)                                  |
-| `13`      | `2L`       | L2C (L)                                  |
-| `14`      | `2X`       | L2C (M+L)                                |
-| `15`      | `2P`       | L2 P (AS off)                            |
-| `16`      | `2W`       | L2 Z-tracking / AS                       |
-| `17`      | `2Y`       | L2 Y                                     |
-| `18`      | `2M`       | L2 M                                     |
-| `19`      | `2N`       | L2 codeless                              |
-| `20`      | `2R`       | L2 M (RMP antenna)                       |
-| `21`      | `5I`       | L5 I                                     |
-| `22`      | `5Q`       | L5 Q                                     |
-| `23`      | `5X`       | L5 I+Q                                   |
-| `24-63`   | -          | _Reserved for additional/future signals_ |
+| Bit Index | RINEX Code | Description                       |
+| --------- | ---------- | --------------------------------- |
+| `0`       | `1C`       | L1 C/A                            |
+| `1`       | `1S`       | L1C (D)                           |
+| `2`       | `1L`       | L1C (P)                           |
+| `3`       | `1X`       | L1C (D+P)                         |
+| `4`       | `1P`       | L1 P (AS off)                     |
+| `5`       | `1W`       | L1 Z-tracking / AS                |
+| `6`       | `1Y`       | L1 Y                              |
+| `7`       | `1M`       | L1 M                              |
+| `8`       | `1N`       | L1 codeless                       |
+| `9`       | `1R`       | L1 M (RMP antenna)                |
+| `10`      | `2C`       | L2 C/A                            |
+| `11`      | `2D`       | L1(C/A) + (P2-P1) (semi-codeless) |
+| `12`      | `2S`       | L2C (M)                           |
+| `13`      | `2L`       | L2C (L)                           |
+| `14`      | `2X`       | L2C (M+L)                         |
+| `15`      | `2P`       | L2 P (AS off)                     |
+| `16`      | `2W`       | L2 Z-tracking / AS                |
+| `17`      | `2Y`       | L2 Y                              |
+| `18`      | `2M`       | L2 M                              |
+| `19`      | `2N`       | L2 codeless                       |
+| `20`      | `2R`       | L2 M (RMP antenna)                |
+| `21`      | `5I`       | L5 I                              |
+| `22`      | `5Q`       | L5 Q                              |
+| `23`      | `5X`       | L5 I+Q                            |
+| `24-63`   | -          | _Reserved_                        |
 
 #### GLONASS Signal Mapping (`glonass.signal_mask`)
 
@@ -185,28 +187,28 @@ Because this mask is scoped _per constellation struct_, the bits are mapped acco
 
 #### Galileo Signal Mapping (`galileo.signal_mask`)
 
-| Bit Index | RINEX Code | Description                                      |
-| --------- | ---------- | ------------------------------------------------ |
-| `0`       | `1A`       | E1 A (PRS)                                       |
-| `1`       | `1B`       | E1 B (OS data / I/NAV)                           |
-| `2`       | `1C`       | E1 C (OS pilot)                                  |
-| `3`       | `1X`       | E1 B+C                                           |
-| `4`       | `1Z`       | E1 A+B+C                                         |
-| `5`       | `5I`       | E5a I (F/NAV OS)                                 |
-| `6`       | `5Q`       | E5a Q (no data)                                  |
-| `7`       | `5X`       | E5a I+Q                                          |
-| `8`       | `7I`       | E5b I (I/NAV OS/CS/SoL)                          |
-| `9`       | `7Q`       | E5b Q (no data)                                  |
-| `10`      | `7X`       | E5b I+Q                                          |
-| `11`      | `8I`       | E5 (E5a+E5b) I                                   |
-| `12`      | `8Q`       | E5 (E5a+E5b) Q                                   |
-| `13`      | `8X`       | E5 (E5a+E5b) I+Q                                 |
-| `14`      | `6A`       | E6 A (PRS)                                       |
-| `15`      | `6B`       | E6 B (C/NAV CS)                                  |
-| `16`      | `6C`       | E6 C (no data)                                   |
-| `17`      | `6X`       | E6 B+C                                           |
-| `18`      | `6Z`       | E6 A+B+C                                         |
-| `19-63`   | -          | _Reserved for additional/future Galileo signals_ |
+| Bit Index | RINEX Code | Description             |
+| --------- | ---------- | ----------------------- |
+| `0`       | `1A`       | E1 A (PRS)              |
+| `1`       | `1B`       | E1 B (OS data / I/NAV)  |
+| `2`       | `1C`       | E1 C (OS pilot)         |
+| `3`       | `1X`       | E1 B+C                  |
+| `4`       | `1Z`       | E1 A+B+C                |
+| `5`       | `5I`       | E5a I (F/NAV OS)        |
+| `6`       | `5Q`       | E5a Q (no data)         |
+| `7`       | `5X`       | E5a I+Q                 |
+| `8`       | `7I`       | E5b I (I/NAV OS/CS/SoL) |
+| `9`       | `7Q`       | E5b Q (no data)         |
+| `10`      | `7X`       | E5b I+Q                 |
+| `11`      | `8I`       | E5 (E5a+E5b) I          |
+| `12`      | `8Q`       | E5 (E5a+E5b) Q          |
+| `13`      | `8X`       | E5 (E5a+E5b) I+Q        |
+| `14`      | `6A`       | E6 A (PRS)              |
+| `15`      | `6B`       | E6 B (C/NAV CS)         |
+| `16`      | `6C`       | E6 C (no data)          |
+| `17`      | `6X`       | E6 B+C                  |
+| `18`      | `6Z`       | E6 A+B+C                |
+| `19-63`   | -          | _Reserved_              |
 
 #### SBAS Signal Mapping (`sbas.signal_mask`)
 
