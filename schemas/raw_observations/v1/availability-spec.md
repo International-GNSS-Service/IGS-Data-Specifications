@@ -33,6 +33,7 @@ Because the schema contains only intrinsic counts and bitmasks, it supports math
 
 - **Time Roll-up:** `SUM(obs_count)` across all 5-minute bins in a day yields the exact daily observation count.
 - **Presence Roll-up:** `BIT_OR(constellation_mask)` across all bins in a day perfectly maps every GNSS system tracked by the receiver that day.
+- **Hash Roll-up:** `BIT_XOR(integrity_hash)` across all bins in a day produces a unique fingerprint for the observations recorded that day.
 
 ### Time Bin Boundaries & Inclusivity
 
@@ -69,7 +70,7 @@ These columns serve as the primary routing indices and provide high-level summar
 | `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.        |
 | `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs. |
 | `constellation_mask`   | `int32`         | A bitmask tracking the presence of distinct constellations in this bin, enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-int32).     |
-| `av_hash`              | `int64`         | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Availability Hash Algorithm Specification](./availability-hash.md))._       |
+| `integrity_hash`       | `int64`         | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Integrity Hash Algorithm Specification](./integrity-hash.md))._             |
 
 ### 4.2 Constellation Structs
 
