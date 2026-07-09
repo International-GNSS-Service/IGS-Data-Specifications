@@ -18,7 +18,7 @@ class AvailabilityProperty(str, Enum):
     obs_count = "obs_count"
     slip_count = "slip_count"
     constellation_mask = "constellation_mask"
-    av_hash = "av_hash"
+    integrity_hash = "integrity_hash"
     # Constellation shortcuts return all fields in a specific constellation struct
     gps = "gps"
     glonass = "glonass"
@@ -118,7 +118,7 @@ async def get_observation_availability(
 
             * **Identity Dimensions:** `station_id`, `time_bin` are always returned.
 
-            * **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `av_hash`.
+            * **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.
 
             * **Constellation-specific fields:**
                 * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.
