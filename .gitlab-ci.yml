@@ -1,15 +1,48 @@
-default:
-  image: node:20
+image: ghcr.io/astral-sh/uv:debian-slim
+
+stages:
+  - build
+  - deploy
+
+variables:
+  HOST: "127.0.0.1"
+
+cache:
+  paths:
+    - .venv
+
+before_script:
+  - uv --version
+
+build:
+  stage: build
+  script:
+    # initialize uv project and install jupyter-book
+    - uv init
+    - uv add "jupyter-book>=2.1.2,<3"
+
+    # install node
+    - apt-get update
+    - apt-get install -y curl
+    - apt-get install -y procps
+    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    - apt-get install -y nodejs
+
+    # run jupyter-book via uv
+    - uv run jupyter-book clean --all -y
+    - export BASE_URL=""
+    - uv run jupyter-book build --html
+  artifacts:
+    paths:
+      - _build/html
 
 pages:
   stage: deploy
   script:
-    - npm install -g mystmd
-    - cd docs
-    - myst build --html --static
-    - mv _build/html ../public
+    - mv _build/html/ public
   artifacts:
     paths:
       - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  only:
+    - main
+  
