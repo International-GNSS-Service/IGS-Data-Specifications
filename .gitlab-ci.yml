@@ -17,32 +17,32 @@ before_script:
 build:
   stage: build
   script:
-    # initialize uv project and install jupyter-book
+    # Initialize uv project and install jupyter-book
     - uv init
     - uv add "jupyter-book>=2.1.2,<3"
 
-    # install node
+    # Install Node.js and dependencies
     - apt-get update
-    - apt-get install -y curl
-    - apt-get install -y procps
+    - apt-get install -y curl procps
     - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
     - apt-get install -y nodejs
 
-    # run jupyter-book via uv
-    - uv run jupyter-book clean --all -y
+    # Build the docs site located in the docs/ subfolder
     - export BASE_URL=""
-    - uv run jupyter-book build --html
+    - uv run jupyter-book clean docs --all -y
+    - uv run jupyter-book build docs --html
   artifacts:
     paths:
-      - _build/html
+      # Artifact path relative to root directory
+      - docs/_build/html
 
 pages:
   stage: deploy
   script:
-    - mv _build/html/ public
+    # Move the built site from the subfolder into the root public directory
+    - mv docs/_build/html public
   artifacts:
     paths:
       - public
-  only:
-    - main
-  
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
