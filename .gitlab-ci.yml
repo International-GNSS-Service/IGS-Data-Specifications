@@ -6,7 +6,8 @@ pages:
   script:
     - npm install -g mystmd
     - cd docs
-    - myst build --html --site-build-dir ../public
+    - myst build --html
+    - mv _build/html ../public
   artifacts:
     paths:
       - public
