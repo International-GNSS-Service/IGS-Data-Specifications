@@ -32,15 +32,15 @@ This endpoint requires a valid OAuth 2.0 Bearer token (see [Authentication](../a
 
 `station_id` and `time_bin` are always returned.
 
-**Root fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`
+**Root fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellations`, `integrity_hash`
 
-**Constellation fields:** Request a bare constellation name (e.g., `gps`) to return all nested fields for that system, or use dot notation for individual fields (e.g., `gps.obs_count`, `galileo.satellite_mask`).
+**Constellation fields:** Request a bare lowercase constellation identifier (e.g., `g`) to return all nested fields for that system, or use dot notation for individual fields (e.g., `g.obs_count`, `e.satellites`).
 
-Supported constellation shortcuts: `gps`, `glonass`, `galileo`, `beidou`, `qzss`, `navic`, `sbas`
+Supported constellation identifiers: `g` (GPS), `r` (GLONASS), `e` (Galileo), `c` (BeiDou), `j` (QZSS), `i` (NavIC), `s` (SBAS). See [Identifier Conventions](../../conventions.md).
 
-Per-constellation fields: `{constellation}.obs_count`, `{constellation}.slip_count`, `{constellation}.satellite_mask`, `{constellation}.signal_mask`
+Per-constellation fields: `{constellation}.obs_count`, `{constellation}.slip_count`, `{constellation}.satellites`, `{constellation}.signals`
 
-Example: `?properties=epoch_count,gps.obs_count,galileo.satellite_mask,integrity_hash`
+Example: `?properties=epoch_count,g.obs_count,e.satellites,integrity_hash`
 
 ## Response Formats
 
@@ -53,7 +53,7 @@ Negotiated via the `Accept` header:
 
 ## Response Schema
 
-Responses conform to the [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md). Each record covers a time bin at the requested `resolution` and includes constellation/satellite/signal bitmasks and an aggregated xxHash64 fingerprint used for sync verification (see [Integrity Hash Specification](../../schemas/raw_observations/v1/integrity-hash.md)).
+Responses conform to the [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md). Each record covers a time bin at the requested `resolution` and includes the distinct constellations, satellites, and signals present and an aggregated xxHash64 fingerprint used for sync verification (see [Integrity Hash Specification](../../schemas/raw_observations/v1/integrity-hash.md)).
 
 ## Errors
 
@@ -66,6 +66,6 @@ Responses conform to the [Availability Schema](../../schemas/raw_observations/v1
 ## Related
 
 - [Observations endpoint](raw_observations.md) — retrieve the underlying observation data
-- [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md) — full field definitions and bitmask reference
+- [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md) — full field definitions
 - [Integrity Hash Specification](../../schemas/raw_observations/v1/integrity-hash.md) — canonical hash algorithm embedded in availability records
 - [Synchronization Protocol](../../sync-protocol.md) — how the integrity hash column drives federated reconciliation

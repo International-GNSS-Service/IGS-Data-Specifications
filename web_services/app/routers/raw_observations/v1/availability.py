@@ -17,51 +17,51 @@ class AvailabilityProperty(str, Enum):
     expected_epoch_count = "expected_epoch_count"
     obs_count = "obs_count"
     slip_count = "slip_count"
-    constellation_mask = "constellation_mask"
+    constellations = "constellations"
     integrity_hash = "integrity_hash"
     # Constellation shortcuts return all fields in a specific constellation struct
-    gps = "gps"
-    glonass = "glonass"
-    galileo = "galileo"
-    beidou = "beidou"
-    qzss = "qzss"
-    navic = "navic"
-    sbas = "sbas"
+    g = "g"
+    r = "r"
+    e = "e"
+    c = "c"
+    j = "j"
+    i = "i"
+    s = "s"
     # Specific fields GPS
-    gps_obs_count = "gps.obs_count"
-    gps_slip_count = "gps.slip_count"
-    gps_satellite_mask = "gps.satellite_mask"
-    gps_signal_mask = "gps.signal_mask"
+    g_obs_count = "g.obs_count"
+    g_slip_count = "g.slip_count"
+    g_satellites = "g.satellites"
+    g_signals = "g.signals"
     # Specific fields GLONASS
-    glonass_obs_count = "glonass.obs_count"
-    glonass_slip_count = "glonass.slip_count"
-    glonass_satellite_mask = "glonass.satellite_mask"
-    glonass_signal_mask = "glonass.signal_mask"
+    r_obs_count = "r.obs_count"
+    r_slip_count = "r.slip_count"
+    r_satellites = "r.satellites"
+    r_signals = "r.signals"
     # Specific fields GALILEO
-    galileo_obs_count = "galileo.obs_count"
-    galileo_slip_count = "galileo.slip_count"
-    galileo_satellite_mask = "galileo.satellite_mask"
-    galileo_signal_mask = "galileo.signal_mask"
+    e_obs_count = "e.obs_count"
+    e_slip_count = "e.slip_count"
+    e_satellites = "e.satellites"
+    e_signals = "e.signals"
     # Specific fields BEIDOU
-    beidou_obs_count = "beidou.obs_count"
-    beidou_slip_count = "beidou.slip_count"
-    beidou_satellite_mask = "beidou.satellite_mask"
-    beidou_signal_mask = "beidou.signal_mask"
+    c_obs_count = "c.obs_count"
+    c_slip_count = "c.slip_count"
+    c_satellites = "c.satellites"
+    c_signals = "c.signals"
     # Specific fields QZSS
-    qzss_obs_count = "qzss.obs_count"
-    qzss_slip_count = "qzss.slip_count"
-    qzss_satellite_mask = "qzss.satellite_mask"
-    qzss_signal_mask = "qzss.signal_mask"
+    j_obs_count = "j.obs_count"
+    j_slip_count = "j.slip_count"
+    j_satellites = "j.satellites"
+    j_signals = "j.signals"
     # Specific fields SBAS
-    sbas_obs_count = "sbas.obs_count"
-    sbas_slip_count = "sbas.slip_count"
-    sbas_satellite_mask = "sbas.satellite_mask"
-    sbas_signal_mask = "sbas.signal_mask"
+    s_obs_count = "s.obs_count"
+    s_slip_count = "s.slip_count"
+    s_satellites = "s.satellites"
+    s_signals = "s.signals"
     # Specific fields NAVIC
-    navic_obs_count = "navic.obs_count"
-    navic_slip_count = "navic.slip_count"
-    navic_satellite_mask = "navic.satellite_mask"
-    navic_signal_mask = "navic.signal_mask"
+    i_obs_count = "i.obs_count"
+    i_slip_count = "i.slip_count"
+    i_satellites = "i.satellites"
+    i_signals = "i.signals"
 
 
 router = APIRouter(tags=["raw_observations"])
@@ -117,13 +117,13 @@ async def get_observation_availability(
 
             * **Identity Dimensions:** `station_id`, `time_bin` are always returned.
 
-            * **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.
+            * **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellations`, `integrity_hash`.
 
             * **Constellation-specific fields:**
-                * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.
-                * Use dot notation to request individual fields (e.g., `gps.obs_count`).
+                * Requesting a bare constellation (e.g., `g`) returns all nested fields for that constellation.
+                * Use dot notation to request individual fields (e.g., `g.obs_count`).
 
-            **Example:** `?properties=epoch_count,gps.obs_count,galileo.satellite_mask`
+            **Example:** `?properties=epoch_count,g.obs_count,e.satellites`
             """
         ),
     ),
