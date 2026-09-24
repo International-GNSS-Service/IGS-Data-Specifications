@@ -1,0 +1,14 @@
+default:
+  image: node:20
+
+pages:
+  stage: deploy
+  script:
+    - npm install -g mystmd
+    - cd docs
+    - myst build --html --out public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
