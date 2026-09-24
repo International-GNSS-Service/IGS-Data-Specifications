@@ -28,9 +28,10 @@ build:
     - apt-get install -y nodejs
 
     # Build the docs site located in the docs/ subfolder
+    - cd docs
     - export BASE_URL=""
-    - uv run jupyter-book clean docs --all -y
-    - uv run jupyter-book build docs --html
+    - uv run jupyter-book clean --all -y
+    - uv run jupyter-book build --html
   artifacts:
     paths:
       # Artifact path relative to root directory
