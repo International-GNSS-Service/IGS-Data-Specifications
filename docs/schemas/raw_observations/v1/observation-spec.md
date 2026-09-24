@@ -1,4 +1,4 @@
-# GNSS Observations Schema Specification
+# GNSS Observations Schema
 
 **Version:** 1.0.0
 
@@ -48,11 +48,11 @@ Currently, this specification uses a single, global identifier for spatial origi
 
 Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis.
 
-| Field          | Type            | Required | Description                                                                                                                                        |
-| -------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `epoch`        | `timestamp(us)` | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                             |
-| `epoch_ns_ps`  | `int32`         | **Yes**  | Fractional microsecond in picoseconds (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
-| `clock_offset` | `float64`       | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                                          |
+| Field           | Type            | Required | Description                                                                                                                                                         |
+| --------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epoch`         | `timestamp(us)` | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                                              |
+| `epoch_frac_ps` | `int32`         | **Yes**  | Picosecond remainder within the microsecond of `epoch` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
+| `clock_offset`  | `float64`       | No       | Receiver clock offset in seconds, if calculated/provided by the receiver.                                                                                           |
 
 ### 4.3 Observation Dimensions
 
@@ -98,8 +98,10 @@ For example, `C1W` is a pseudorange (`C`) on band 1 (`1`) using Z-tracking (`W`)
 
 This schema's long columnar structure already separates the observable type into dedicated columns (`code`, `phase`, `doppler`, `snr`), so the first character is redundant. The `signal` field therefore stores only the **band + attribute** pair — the second and third characters — as a 2-character code (e.g., `1W`, `2W`, `5Q`).
 
+> [!NOTE]
 > _Refer to **§5.2.17 Observation Codes** in the [RINEX 4.02 format specification](https://files.igs.org/pub/data/format/rinex_4.02.pdf) for more detail on the three-character code._
 
+> [!NOTE]
 > _Legacy RINEX 2.11 codes lack the attribute character and must be resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
 
 ### 4.4 The Measurements (Observables)
@@ -145,47 +147,49 @@ These tables define the assumed RINEX 3/4 signal code for each RINEX 2.11 observ
 
 #### GPS
 
-| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                                         |
-| ------------ | ----------------- | ------------------ | ------------------------------------------------- |
-| `C1`         | `1C`              | `x1C`              | C/A code on L1.                                   |
-| `P1`         | `1W`              | `x1W`              | P(Y)-code / Z-tracking on L1 under Anti-Spoofing. |
-| `C2`         | `2L`              | `x2L`              | L2C civil long code.                              |
-| `P2`         | `2W`              | `x2W`              | P(Y)-code / Z-tracking on L2 under Anti-Spoofing. |
-| `x5`         | `5Q`              | `x5Q`              | L5 Q-channel (pilot).                             |
-| `x1` (L,D,S) | `1C`              | `x1C`              | Phase/Doppler/SNR assumed C/A on L1.              |
-| `x2` (L,D,S) | `2W`              | `x2W`              | Phase/Doppler/SNR assumed Z-tracking on L2.       |
+| RINEX 2 Code | RINEX 3 Equivalent | Resolved `signal` | Rationale                                         |
+| ------------ | ------------------ | ----------------- | ------------------------------------------------- |
+| `C1`         | `x1C`              | `1C`              | C/A code on L1.                                   |
+| `P1`         | `x1W`              | `1W`              | P(Y)-code / Z-tracking on L1 under Anti-Spoofing. |
+| `C2`         | `x2L`              | `2L`              | L2C civil long code.                              |
+| `P2`         | `x2W`              | `2W`              | P(Y)-code / Z-tracking on L2 under Anti-Spoofing. |
+| `x5`         | `x5Q`              | `5Q`              | L5 Q-channel (pilot).                             |
+| `x1` (L,D,S) | `x1C`              | `1C`              | Phase/Doppler/SNR assumed C/A on L1.              |
+| `x2` (L,D,S) | `x2W`              | `2W`              | Phase/Doppler/SNR assumed Z-tracking on L2.       |
 
+> [!IMPORTANT]
 > **Key decision:** GPS `P1`/`P2` map to the `W` (Z-tracking) attribute, not `P`, because the vast majority of legacy GPS RINEX 2 files were produced by geodetic receivers operating under Anti-Spoofing, where the receiver reconstructs the P-code via codeless or semicodeless techniques — which RINEX 3 designates as `W`.
 
 #### GLONASS
 
-| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                            |
-| ------------ | ----------------- | ------------------ | ------------------------------------ |
-| `C1`         | `1C`              | `x1C`              | Standard-accuracy C/A code on G1.    |
-| `P1`         | `1P`              | `x1P`              | High-accuracy P-code on G1.          |
-| `C2`         | `2C`              | `x2C`              | C/A code on G2.                      |
-| `P2`         | `2P`              | `x2P`              | High-accuracy P-code on G2.          |
-| `x1` (L,D,S) | `1C`              | `x1C`              | Phase/Doppler/SNR assumed C/A on G1. |
-| `x2` (L,D,S) | `2C`              | `x2C`              | Phase/Doppler/SNR assumed C/A on G2. |
+| RINEX 2 Code | RINEX 3 Equivalent | Resolved `signal` | Rationale                            |
+| ------------ | ------------------ | ----------------- | ------------------------------------ |
+| `C1`         | `x1C`              | `1C`              | Standard-accuracy C/A code on G1.    |
+| `P1`         | `x1P`              | `1P`              | High-accuracy P-code on G1.          |
+| `C2`         | `x2C`              | `2C`              | C/A code on G2.                      |
+| `P2`         | `x2P`              | `2P`              | High-accuracy P-code on G2.          |
+| `x1` (L,D,S) | `x1C`              | `1C`              | Phase/Doppler/SNR assumed C/A on G1. |
+| `x2` (L,D,S) | `x2C`              | `2C`              | Phase/Doppler/SNR assumed C/A on G2. |
 
+> [!IMPORTANT]
 > **Key decision:** GLONASS `P1`/`P2` map to the `P` attribute (not `W`), because GLONASS does not employ Anti-Spoofing and receivers track the P-code directly.
 
 #### Galileo
 
-| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale                 |
-| ------------ | ----------------- | ------------------ | ------------------------- |
-| `x1`         | `1C`              | `x1C`              | E1 OS (Open Service).     |
-| `x5`         | `5Q`              | `x5Q`              | E5a Q-channel (pilot).    |
-| `x7`         | `7Q`              | `x7Q`              | E5b Q-channel (pilot).    |
-| `x8`         | `8Q`              | `x8Q`              | E5(a+b) AltBOC Q-channel. |
-| `x6`         | `6C`              | `x6C`              | E6 PRS.                   |
+| RINEX 2 Code | RINEX 3 Equivalent | Resolved `signal` | Rationale                 |
+| ------------ | ------------------ | ----------------- | ------------------------- |
+| `x1`         | `x1C`              | `1C`              | E1 OS (Open Service).     |
+| `x5`         | `x5Q`              | `5Q`              | E5a Q-channel (pilot).    |
+| `x7`         | `x7Q`              | `7Q`              | E5b Q-channel (pilot).    |
+| `x8`         | `x8Q`              | `8Q`              | E5(a+b) AltBOC Q-channel. |
+| `x6`         | `x6C`              | `6C`              | E6 PRS.                   |
 
 #### SBAS
 
-| RINEX 2 Code | Resolved `signal` | RINEX 3 Equivalent | Rationale            |
-| ------------ | ----------------- | ------------------ | -------------------- |
-| `x1`         | `1C`              | `x1C`              | L1 C/A.              |
-| `x5`         | `5I`              | `x5I`              | L5 I-channel (data). |
+| RINEX 2 Code | RINEX 3 Equivalent | Resolved `signal` | Rationale            |
+| ------------ | ------------------ | ----------------- | -------------------- |
+| `x1`         | `x1C`              | `1C`              | L1 C/A.              |
+| `x5`         | `x5I`              | `5I`              | L5 I-channel (data). |
 
 ### A.3 Limitations & Caveats
 

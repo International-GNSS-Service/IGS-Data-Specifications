@@ -1,4 +1,4 @@
-# GNSS Observation Integrity Hash
+# GNSS Observations Integrity Hash
 
 **Version:** 1.0.0
 
@@ -14,9 +14,9 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schem
 
 > [!NOTE]
 >
-> For operational details on how this hash is used to resolve conflicts across the network, refer to the [GNSS Data Synchronization Protocol](../web_services/docs/sync-protocol.md)
+> For operational details on how this hash is used to resolve conflicts across the network, refer to the [GNSS Data Synchronization Protocol](../../../sync-protocol.md).
 >
-> For decision rationale, refer to [ADR-001: Distributed Hash Aggregation](../../docs/architecture/ADR-001-hash-aggregation.md).
+> For algorithm and aggregation rationale, see [ADR-001: Distributed Hash Aggregation](../../../decisions/ADR-001.md).
 
 ### 1.1 Scope & Limitations
 
@@ -28,23 +28,27 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schem
 
 The hash is sensitive to:
 
-- Epoch time (including sub-microsecond remainder)
+- Epoch time (`epoch` + `epoch_frac_ps`)
 - Satellite identity (`constellation` + `satellite` number)
-- Signal code (frequency band + attribute)
-- Pseudorange, carrier phase, Doppler, and SNR values
-- RINEX Loss-of-Lock Indicator (LLI) bits
+- Signal code (`signal` — frequency band + attribute)
+- Measurements: `code`, `phase`, `doppler`, `snr`
+- Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
 
 The hash is **not** sensitive to:
 
 - RINEX header metadata, file format, or software version
 - Applied bias corrections (DCB, OSB) recorded outside the canonical fields
-- Epoch-level receiver state flags (clock steering, external clock, smoothing) — these are carried in the upper bits of `ObservationFlags` and are excluded from the hash
+- `station_id` — excluded from the row payload; availability bins are already scoped per station
+- Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `fcn`, `ssi`, `lock_time`
 
 ## 2. Algorithm Specification
 
-The required hashing algorithm is **`xxHash64`**.
+The integrity fingerprint is computed in two stages:
 
-**xxHash64** is a non-cryptographic hash function optimized for extreme CPU throughput. It natively outputs a 64-bit integer, which maps directly to the standard `BIGINT` type in Apache Iceberg and standard SQL query engines without risk of overflow or casting errors.
+1. **Row-level hash:** Every observation row is encoded as a fixed binary payload (see [Section 3](#3-the-canonical-byte-payload-64-bytes)) containing the row's identifying dimensions — epoch, constellation, satellite, and signal — together with its measurement values and health flags. That payload is passed to **`xxHash64`** with **seed `0`**, producing a 64-bit fingerprint for the individual observation.
+2. **Bin-level aggregation:** The row hashes for all observations within a time bin are combined using **bitwise XOR (`BIT_XOR`)**. The result is stored as `integrity_hash` in the [Availability Schema](./availability-spec.md).
+
+**xxHash64** (XXH64) is a non-cryptographic hash function with a long-frozen, widely implemented output. Implementations MUST use seed `0`, the default in the reference implementations below and in engine built-ins such as Trino's `xxhash64()` and ClickHouse's `xxHash64()`. Built-ins that use a different seed or their own value encoding (e.g., Apache Spark's `xxhash64()`, seed `42`) do not produce conforming values. The 64-bit output maps directly to the standard `BIGINT` type in Apache Iceberg and SQL query engines without risk of overflow or casting errors.
 
 ## 3. The Canonical Byte Payload (64 Bytes)
 
@@ -66,13 +70,13 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) to ensure native
 | `0–7`       | **Epoch**            | `int64`    | 8 bytes  | Microseconds since the Unix Epoch in **GPS Time**.                                                                                                                           |
 | `8–15`      | **Pseudorange**      | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                                   |
 | `16–23`     | **Phase**            | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                                 |
-| `24–27`     | **Epoch Fraction**   | `int32`    | 4 bytes  | Sub-microsecond remainder expressed in picoseconds. Set to `0` if unsupported.                                                                                               |
+| `24–27`     | **Epoch Fraction**   | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.                |
 | `28–31`     | **Doppler**          | `int32`    | 4 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding).                                                                                                                       |
 | `32–35`     | **SNR**              | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                           |
 | `36–39`     | **Signal Code**      | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                             |
 | `40–43`     | **Satellite Number** | `int32`    | 4 bytes  | Broadcast PRN or GLONASS slot number, matching the [`satellite`](./observation-spec.md#the-satellite-number) column.                                                         |
 | `44–45`     | **Constellation**    | `[2]byte`  | 2 bytes  | RINEX system identifier, ASCII string right-padded with null bytes (`\x00`). Legacy constellations use a single character (e.g., `'G\x00'`); LEO-PNT may use two characters. |
-| `46`        | **LLI Flags**        | `uint8`    | 1 byte   | RINEX Loss-of-Lock Indicator bitmask. Bits 3–7 MUST be `0`.                                                                                                                  |
+| `46`        | **LLI Flags**        | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                                     |
 | `47–63`     | **Reserved**         | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                              |
 
 ### 3.3 Measurement Encoding
@@ -103,13 +107,40 @@ When the raw measurement is null (the observable is absent), use the following n
 
 ### 3.4 LLI Flag Bit Definitions
 
-Only bits 0–2 are defined. Bits 3–7 MUST be clear.
+The observation schema stores RINEX LLI bits as native boolean columns. Before hashing, pack them into a single byte:
 
 | Bit | Flag                 | Description                                                  |
 | :-- | :------------------- | :----------------------------------------------------------- |
 | 0   | Loss-of-Lock         | Cycle slip or loss of continuous phase lock since last epoch |
 | 1   | Half-Cycle Ambiguity | Half-cycle ambiguity unresolved; phase may be off by 0.5 cyc |
 | 2   | BOC Tracking         | BOC signal tracked in a special mode                         |
+
+Bits 3–7 MUST be clear. `epoch_flag` and other epoch-level RINEX receiver-state enumerations are schema columns but are **not** encoded in this byte and do not affect the hash.
+
+### 3.5 Observation schema field coverage
+
+Complete mapping from [observation schema](./observation-spec.md) columns to the row payload:
+
+| Schema column          | Payload location | Included |
+| :--------------------- | :--------------- | :------- |
+| `station_id`           | —                | No       |
+| `epoch`                | bytes `0–7`      | Yes      |
+| `epoch_frac_ps`        | bytes `24–27`    | Yes      |
+| `clock_offset`         | —                | No       |
+| `constellation`        | bytes `44–45`    | Yes      |
+| `satellite`            | bytes `40–43`    | Yes      |
+| `signal`               | bytes `36–39`    | Yes      |
+| `fcn`                  | —                | No       |
+| `code`                 | bytes `8–15`     | Yes      |
+| `phase`                | bytes `16–23`    | Yes      |
+| `doppler`              | bytes `28–31`    | Yes      |
+| `snr`                  | bytes `32–35`    | Yes      |
+| `ssi`                  | —                | No       |
+| `loss_of_lock`         | LLI bit `0`      | Yes      |
+| `half_cycle_ambiguity` | LLI bit `1`      | Yes      |
+| `boc_tracking`         | LLI bit `2`      | Yes      |
+| `lock_time`            | —                | No       |
+| `epoch_flag`           | —                | No       |
 
 ## 4. Reference Implementations
 
@@ -146,7 +177,7 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 
     // Epoch-level fields (Write once)
     binary.LittleEndian.PutUint64(b[0:], uint64(e.Time.UnixMicro()))
-    binary.LittleEndian.PutUint32(b[24:], uint32(e.EpochPico))
+    binary.LittleEndian.PutUint32(b[24:], uint32(e.EpochFracPs))
 
     for _, sat := range e.Satellites {
         binary.LittleEndian.PutUint32(b[40:], uint32(sat.SatelliteID))
@@ -204,13 +235,13 @@ def generate_integrity_hash(
     epoch_us: int,           # unix microseconds, GPS time
     pseudorange: float,      # metres
     phase: float,            # cycles
-    epoch_ns_ps: int,        # picoseconds remainder
+    epoch_frac_ps: int,      # picosecond remainder within epoch microsecond
     doppler: float,          # Hz
     snr: float,              # dB-Hz
     signal_code: bytes,      # up to 4 bytes (e.g., b'1C')
     satellite: int,          # broadcast PRN or GLONASS slot (e.g., 1 for GPS PRN 1)
     constellation: bytes,    # up to 2 bytes (e.g., b'G')
-    lli_flags: int,          # low byte of RINEX LLI bitmask
+    lli_flags: int,          # packed from loss_of_lock, half_cycle_ambiguity, boc_tracking (bits 0–2)
 ) -> int:
     """
     Generate the 64-bit integrity hash for a single GNSS observation.
@@ -218,7 +249,7 @@ def generate_integrity_hash(
     Format breakdown (64 bytes, Little-Endian):
       '<'   : Little-Endian
       'q'x3 : int64 x3 (24 bytes) - epoch, pseudorange, phase
-      'i'x3 : int32 x3 (12 bytes) - fractional picoseconds, doppler, snr
+      'i'x3 : int32 x3 (12 bytes) - epoch_frac_ps, doppler, snr
       '4s'  : [4]byte  (4 bytes)  - Signal code string
       'i'   : int32    (4 bytes)  - Satellite number (PRN or slot)
       '2s'  : [2]byte  (2 bytes)  - Constellation string
@@ -230,7 +261,7 @@ def generate_integrity_hash(
         epoch_us,
         _scale(pseudorange, CODE_SCALE,    NULL_SENTRY_64),
         _scale(phase,       PHASE_SCALE,   NULL_SENTRY_64),
-        epoch_ns_ps,
+        epoch_frac_ps,
         _scale(doppler,     DOPPLER_SCALE, NULL_SENTRY_32),
         _scale(snr,         SNR_SCALE,     NULL_SENTRY_32),
         signal_code,

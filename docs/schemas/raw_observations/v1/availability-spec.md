@@ -1,4 +1,4 @@
-# GNSS Availability Schema Specification
+# GNSS Observations Availability Schema
 
 **Version:** 1.0.0
 
@@ -67,7 +67,7 @@ These columns serve as the primary routing indices and provide high-level summar
 | `bin_duration`         | `int32`         | The duration of the aggregation window in seconds (e.g., `300` for 5-minute bins).                                                                                           |
 | `epoch_count`          | `int32`         | The actual number of distinct observation epochs recorded within the time bin.                                                                                               |
 | `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                             |
-| `obs_count`            | `int32`         | The total number of valid observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.obs_count` across all constellation structs.        |
+| `obs_count`            | `int32`         | The number of [observation schema](./observation-spec.md) rows within the time bin, i.e. the rows hashed into `integrity_hash`. Equal to `SUM` of `{constellation}.obs_count`. |
 | `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs. |
 | `constellation_mask`   | `int32`         | A bitmask tracking the presence of distinct constellations in this bin, enabling rapid top-level filtering. Refer to [Constellation Mask](#a1-constellation-mask-int32).     |
 | `integrity_hash`       | `int64`         | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Integrity Hash Algorithm Specification](./integrity-hash.md))._             |
@@ -76,19 +76,19 @@ These columns serve as the primary routing indices and provide high-level summar
 
 For each supported GNSS constellation, the schema provides a dedicated nested struct containing the detailed inventory metrics for that specific system:
 
-| Field                         | Type    | Description                                                                                                                                                                                                     |
-| ----------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{constellation}.obs_count`   | `int32` | The total number of valid observations (code, phase, doppler) recorded for this constellation within the time bin. Summed into the root-level `obs_count`.                                                      |
-| `{constellation}.slip_count`  | `int32` | The total number of observations within this constellation where the receiver actively flagged the Loss of Lock Indicator (LLI) bit or reset the Time of Lock counter. Summed into the root-level `slip_count`. |
-| `{constellation}.sat_mask`    | `int64` | A bitmask tracking the presence of distinct satellites. Refer to [Satellite Mask](#a2-satellite-mask-int64).                                                                                                    |
-| `{constellation}.signal_mask` | `int64` | A bitmask tracking the presence of distinct observation codes (e.g., `1C`, `2W`, `5Q`) present in the bin. Refer to [Signal Mask](#a3-signal-mask-int64).                                                       |
+| Field                            | Type    | Description                                                                                                                                                                                                     |
+| -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{constellation}.obs_count`      | `int32` | The number of [observation schema](./observation-spec.md) rows for this constellation within the time bin, regardless of null measurements. Summed into the root-level `obs_count`.                  |
+| `{constellation}.slip_count`     | `int32` | The total number of observations within this constellation where the receiver actively flagged the Loss of Lock Indicator (LLI) bit or reset the Time of Lock counter. Summed into the root-level `slip_count`. |
+| `{constellation}.satellite_mask` | `int64` | A bitmask tracking the presence of distinct satellites. Refer to [Satellite Mask](#a2-satellite-mask-int64).                                                                                                    |
+| `{constellation}.signal_mask`    | `int64` | A bitmask tracking the presence of distinct observation codes (e.g., `1C`, `2W`, `5Q`) present in the bin. Refer to [Signal Mask](#a3-signal-mask-int64).                                                       |
 
 ## Appendix A: Bitmask Definitions
 
 To ensure cross-platform consistency and enable high-speed bitwise querying (e.g., `BIT_AND`, `BIT_OR`), all boolean presence flags are packed into standard integer bitmasks. Bits are indexed using standard zero-based, Little-Endian indexing (Bit 0 is the Least Significant Bit).
 
 > [!IMPORTANT]
-> All mask fields in this schema are stored as signed integers (`int32` / `int64`). When testing for presence, always compare with `!= 0` rather than `> 0`, as masks with high bits set (e.g., `sat_mask` when PRN 64 is tracked) will look like negative values when interpreted arithmetically.
+> All mask fields in this schema are stored as signed integers (`int32` / `int64`). When testing for presence, always compare with `!= 0` rather than `> 0`, as masks with high bits set (e.g., `satellite_mask` when PRN 64 is tracked) will look like negative values when interpreted arithmetically.
 
 ### A.1 Constellation Mask (`int32`)
 
@@ -109,7 +109,7 @@ _Example:_ A bin containing only GPS and Galileo data would have Bit 0 and Bit 3
 
 ### A.2 Satellite Mask (`int64`)
 
-The `sat_mask` is a 64-bit mask located inside each constellation struct tracking the presence of distinct satellites.
+The `satellite_mask` is a 64-bit mask located inside each constellation struct tracking the presence of distinct satellites.
 
 The satellite PRN (or Slot Number for GLONASS) maps directly to the bit index. Use the formula: `Bit Index = PRN - 1`.
 
@@ -123,13 +123,13 @@ The satellite PRN (or Slot Number for GLONASS) maps directly to the bit index. U
 
 #### PRN > 64 Overflow Strategy (Schema Evolution)
 
-To maintain the query performance of native 64-bit CPU instructions (e.g., `BIT_OR()` aggregations in SQL), this specification deliberately caps the primary `sat_mask` at PRN 64.
+To maintain the query performance of native 64-bit CPU instructions (e.g., `BIT_OR()` aggregations in SQL), this specification deliberately caps the primary `satellite_mask` at PRN 64.
 
 Because metrics are isolated within constellation-specific structs, this ceiling is handled gracefully via **schema evolution**. If a constellation (such as BeiDou or future LEO PNT systems) broadcasts a PRN greater than 64, the schema for that specific constellation struct will be evolved in a minor version update to include an extension mask:
 
-- `sat_mask_65_128` (`int64`): Handles PRNs 65 through 128, where `Bit Index = PRN - 65`.
+- `satellite_mask_65_128` (`int64`): Handles PRNs 65 through 128, where `Bit Index = PRN - 65`.
 
-Query engines reading legacy data files will natively interpret the missing `sat_mask_65_128` column as `NULL` (logical `0`), ensuring absolute backward compatibility without requiring data backfilling.
+Query engines reading legacy data files will natively interpret the missing `satellite_mask_65_128` column as `NULL` (logical `0`), ensuring absolute backward compatibility without requiring data backfilling.
 
 ### A.3 Signal Mask (`int64`)
 
@@ -282,7 +282,7 @@ _Note: L1Sb (`1B`) is excluded. RINEX 4.02 Table 14 assigns no QZSS-specific obs
 | `26`      | `6Z`       | B3A Data+Pilot (BDS-3)         |
 | `27-63`   | -          | _Reserved_                     |
 
-#### NavIC / IRNSS Signal Mapping (`irnss.signal_mask`)
+#### NavIC / IRNSS Signal Mapping (`navic.signal_mask`)
 
 | Bit Index | RINEX Code | Description     |
 | --------- | ---------- | --------------- |

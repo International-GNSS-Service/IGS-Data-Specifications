@@ -103,10 +103,10 @@
                         "schema": {
                             "type": "string",
                             "format": "date-time",
-                            "description": "Start time of the observation period in RFC3339 formar",
+                            "description": "Inclusive start of the requested time window (GPS Time).",
                             "title": "Start Datetime"
                         },
-                        "description": "Start time of the observation period in RFC3339 formar",
+                        "description": "Inclusive start of the requested time window (GPS Time).",
                         "example": "2024-01-01T00:00:00Z"
                     },
                     {
@@ -116,10 +116,10 @@
                         "schema": {
                             "type": "string",
                             "format": "date-time",
-                            "description": "End time of the observation period in RFC3339 format",
+                            "description": "Exclusive end of the requested time window (GPS Time).",
                             "title": "End Datetime"
                         },
-                        "description": "End time of the observation period in RFC3339 format",
+                        "description": "Exclusive end of the requested time window (GPS Time).",
                         "example": "2024-01-01T01:00:00Z"
                     },
                     {
@@ -158,7 +158,7 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler.",
+                            "description": "List of observation properties to include. Defaults to all except doppler.",
                             "examples": [
                                 "code",
                                 "phase",
@@ -166,7 +166,7 @@
                             ],
                             "title": "Properties"
                         },
-                        "description": "List of observation properties to include. Defaults to all except doppler. Allowed values: phase, code, snr, doppler."
+                        "description": "List of observation properties to include. Defaults to all except doppler."
                     },
                     {
                         "name": "constellations",
@@ -258,9 +258,6 @@
                             "application/vnd.igs.rinex; version=3": {},
                             "application/vnd.igs.rinex; version=2": {}
                         }
-                    },
-                    "400": {
-                        "description": "Bad Request."
                     },
                     "404": {
                         "description": "Station ID not found in the catalog."
@@ -378,10 +375,10 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`\n",
+                            "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.satellite_mask`\n",
                             "title": "Properties"
                         },
-                        "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`\n"
+                        "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellation_mask`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `gps.obs_count`).\n\n**Example:** `?properties=epoch_count,gps.obs_count,galileo.satellite_mask`\n"
                     }
                 ],
                 "responses": {
@@ -393,9 +390,6 @@
                             },
                             "application/vnd.apache.arrow.stream": {}
                         }
-                    },
-                    "400": {
-                        "description": "Bad Request."
                     },
                     "413": {
                         "description": "Payload Too Large."
@@ -413,17 +407,17 @@
                 }
             }
         },
-        "/": {
+        "/conformance": {
             "get": {
-                "summary": "Get Index",
-                "operationId": "get_index__get",
+                "summary": "Get Conformance",
+                "operationId": "get_conformance_conformance_get",
                 "responses": {
                     "200": {
                         "description": "Successful Response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/IndexSchema"
+                                    "$ref": "#/components/schemas/ConformanceSchema"
                                 }
                             }
                         }
@@ -452,62 +446,36 @@
                     "sbas",
                     "gps.obs_count",
                     "gps.slip_count",
-                    "gps.sat_mask",
+                    "gps.satellite_mask",
                     "gps.signal_mask",
                     "glonass.obs_count",
                     "glonass.slip_count",
-                    "glonass.sat_mask",
+                    "glonass.satellite_mask",
                     "glonass.signal_mask",
                     "galileo.obs_count",
                     "galileo.slip_count",
-                    "galileo.sat_mask",
+                    "galileo.satellite_mask",
                     "galileo.signal_mask",
                     "beidou.obs_count",
                     "beidou.slip_count",
-                    "beidou.sat_mask",
+                    "beidou.satellite_mask",
                     "beidou.signal_mask",
                     "qzss.obs_count",
                     "qzss.slip_count",
-                    "qzss.sat_mask",
+                    "qzss.satellite_mask",
                     "qzss.signal_mask",
                     "sbas.obs_count",
                     "sbas.slip_count",
-                    "sbas.sat_mask",
+                    "sbas.satellite_mask",
                     "sbas.signal_mask",
                     "navic.obs_count",
                     "navic.slip_count",
-                    "navic.sat_mask",
+                    "navic.satellite_mask",
                     "navic.signal_mask"
                 ],
                 "title": "AvailabilityProperty"
             },
-            "Constellation": {
-                "type": "string",
-                "enum": [
-                    "G",
-                    "R",
-                    "E",
-                    "J",
-                    "C",
-                    "I",
-                    "S"
-                ],
-                "title": "Constellation"
-            },
-            "HTTPValidationError": {
-                "properties": {
-                    "detail": {
-                        "items": {
-                            "$ref": "#/components/schemas/ValidationError"
-                        },
-                        "type": "array",
-                        "title": "Detail"
-                    }
-                },
-                "type": "object",
-                "title": "HTTPValidationError"
-            },
-            "IndexSchema": {
+            "ConformanceSchema": {
                 "properties": {
                     "title": {
                         "type": "string",
@@ -544,7 +512,33 @@
                     "conforms_to",
                     "limits"
                 ],
-                "title": "IndexSchema"
+                "title": "ConformanceSchema"
+            },
+            "Constellation": {
+                "type": "string",
+                "enum": [
+                    "G",
+                    "R",
+                    "E",
+                    "J",
+                    "C",
+                    "I",
+                    "S"
+                ],
+                "title": "Constellation"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
             },
             "Observation": {
                 "properties": {
@@ -629,12 +623,14 @@
             "ObservationProperty": {
                 "type": "string",
                 "enum": [
+                    "fcn",
                     "code",
                     "phase",
                     "snr",
                     "doppler",
+                    "ssi",
                     "epoch_flag",
-                    "epoch_pico",
+                    "epoch_frac_ps",
                     "clock_offset",
                     "loss_of_lock",
                     "half_cycle_ambiguity",

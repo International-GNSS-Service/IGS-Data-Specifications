@@ -30,37 +30,37 @@ class AvailabilityProperty(str, Enum):
     # Specific fields GPS
     gps_obs_count = "gps.obs_count"
     gps_slip_count = "gps.slip_count"
-    gps_sat_mask = "gps.sat_mask"
+    gps_satellite_mask = "gps.satellite_mask"
     gps_signal_mask = "gps.signal_mask"
     # Specific fields GLONASS
     glonass_obs_count = "glonass.obs_count"
     glonass_slip_count = "glonass.slip_count"
-    glonass_sat_mask = "glonass.sat_mask"
+    glonass_satellite_mask = "glonass.satellite_mask"
     glonass_signal_mask = "glonass.signal_mask"
     # Specific fields GALILEO
     galileo_obs_count = "galileo.obs_count"
     galileo_slip_count = "galileo.slip_count"
-    galileo_sat_mask = "galileo.sat_mask"
+    galileo_satellite_mask = "galileo.satellite_mask"
     galileo_signal_mask = "galileo.signal_mask"
     # Specific fields BEIDOU
     beidou_obs_count = "beidou.obs_count"
     beidou_slip_count = "beidou.slip_count"
-    beidou_sat_mask = "beidou.sat_mask"
+    beidou_satellite_mask = "beidou.satellite_mask"
     beidou_signal_mask = "beidou.signal_mask"
     # Specific fields QZSS
     qzss_obs_count = "qzss.obs_count"
     qzss_slip_count = "qzss.slip_count"
-    qzss_sat_mask = "qzss.sat_mask"
+    qzss_satellite_mask = "qzss.satellite_mask"
     qzss_signal_mask = "qzss.signal_mask"
     # Specific fields SBAS
     sbas_obs_count = "sbas.obs_count"
     sbas_slip_count = "sbas.slip_count"
-    sbas_sat_mask = "sbas.sat_mask"
+    sbas_satellite_mask = "sbas.satellite_mask"
     sbas_signal_mask = "sbas.signal_mask"
     # Specific fields NAVIC
     navic_obs_count = "navic.obs_count"
     navic_slip_count = "navic.slip_count"
-    navic_sat_mask = "navic.sat_mask"
+    navic_satellite_mask = "navic.satellite_mask"
     navic_signal_mask = "navic.signal_mask"
 
 
@@ -78,7 +78,6 @@ router = APIRouter(tags=["raw_observations"])
             },
             "description": "Successful retrieval of availability data.",
         },
-        400: {"description": "Bad Request."},
         413: {"description": "Payload Too Large."},
     },
 )
@@ -124,7 +123,7 @@ async def get_observation_availability(
                 * Requesting a bare constellation (e.g., `gps`) returns all nested fields for that constellation.
                 * Use dot notation to request individual fields (e.g., `gps.obs_count`).
 
-            **Example:** `?properties=epoch_count,gps.obs_count,galileo.sat_mask`
+            **Example:** `?properties=epoch_count,gps.obs_count,galileo.satellite_mask`
             """
         ),
     ),

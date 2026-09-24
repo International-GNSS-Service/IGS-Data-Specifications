@@ -1,4 +1,4 @@
-# Data and Product Schemas
+# Product Schemas
 
 This repository defines the **exchange schemas** used by the API for representing GNSS data and derived products.  
 These specifications ensure that all services and clients interacting with the API use **consistent, well-defined data structures**.
@@ -14,20 +14,23 @@ The specifications in this section should be treated as the **canonical definiti
 
 ---
 
-## Available Specifications
+## Product Specifications
 
-This repository currently includes the following schema specifications:
+This repository includes the following schema specifications:
 
-### Raw Observations (v1)
+### Raw Observations
 
-- [Observation Specification](./raw_observations/v1/observation-spec.md)  
+- [Observation Specification](./raw_observations/v1/observation-spec.md)
+
   Defines the schema for **GNSS observation data**, including timestamps, satellite identifiers, and measurement types.
 
-- [Availability Specification](./raw_observations/v1/availability-spec.md)  
+  `GET /raw-observations/v1` - [API endpoint](../web_services/raw_observations/raw_observations.md)
+
+- [Observation Availability Specification](./raw_observations/v1/availability-spec.md)
+
   Describes the structure used to represent **data availability for stations across time ranges**, allowing clients to determine whether observation data exists for a given station and period.
 
-- [Availability Hash](./raw_observations/v1/availability-hash.md)  
-  Defines the **hashing strategy used to represent availability states**, enabling efficient caching, synchronization, and change detection of availability information.
+  `GET /raw-observations/v1/availability` - [API endpoint](../web_services/raw_observations/availability.md)
 
 ---
 
@@ -64,17 +67,6 @@ The schema specifications follow several guiding principles:
 - **Consistency** – naming and structure remain uniform across products
 - **Extensibility** – schemas allow future GNSS signals, constellations, or products
 - **Efficiency** – representations support scalable querying and transmission
-
----
-
-## Relationship to the API
-
-These schemas define the **data model used by the API endpoints**, including:
-
-- `/raw_observations/v1`
-- `/raw_observations/v1/availability`
-
-API responses should conform to the relevant schema definitions described in this directory.
 
 ---
 

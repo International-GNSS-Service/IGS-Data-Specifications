@@ -1,0 +1,40 @@
+# Error Responses (RFC 9457)
+
+When a server returns a **response body** for a **4xx** or **5xx** error, it SHOULD use **Problem Details for HTTP APIs** ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)).
+
+## Problem Details Envelope
+
+- **Content-Type:** `application/problem+json` (unless content negotiation yields another registered Problem Details media type).
+- **Members** (RFC 9457): `type` (URI), `title` (string), `status` (integer, same as HTTP status). `detail` and `instance` SHOULD be set when they improve client or operator diagnostics.
+
+The `type` URI SHOULD identify a stable problem category (e.g. under a future `https://igs.org/problems/` namespace). Clients MAY treat unknown `type` values as generic errors.
+
+## Validation Failures (`422`)
+
+For **`422 Unprocessable Content`** (e.g. invalid or conflicting query parameters), the Problem Details object SHOULD include an extension member **`errors`**: an array of objects, each with:
+
+| Member     | Required | Description                                                                                           |
+| :--------- | :------- | :---------------------------------------------------------------------------------------------------- |
+| `message`  | Yes      | Human-readable explanation.                                                                           |
+| `location` | Yes      | Where the error applies (e.g. `query.station_id`, or a JSON Pointer if a request body is used later). |
+| `value`    | No       | Submitted value, if safe and useful to echo; omit for secrets or huge input.                          |
+
+The `location` field is an IGS extension; RFC 9457 permits additional members.
+
+**Example (illustrative):**
+
+```json
+{
+  "type": "https://igs.org/problems/validation-error",
+  "title": "Validation Error",
+  "status": 422,
+  "detail": "One or more parameters failed validation.",
+  "errors": [
+    {
+      "message": "upper bound must be exclusively greater than lower bound",
+      "location": "query.upper_bound",
+      "value": 42
+    }
+  ]
+}
+```
