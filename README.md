@@ -4,9 +4,23 @@ This repository contains schema definitions, curated resources, and service spec
 
 The project provides:
 
-- [Schema](./schemas/) definitions for common GNSS exchange formats
-- Curated lists of useful [software packages](./software/) for GNSS processing and data handling
-- [API specifications](./web_services/) for GNSS data services (station, availability, observations) including an OpenAPI specification generated with FastAPI for standardized service interfaces
+- [Schema](./docs/schemas/) definitions for common GNSS exchange formats
+- Curated lists of useful [software packages](./docs/software/) for GNSS processing and data handling
+- [API specifications](./docs/web_services/) for GNSS data services (station, availability, observations) including an OpenAPI specification generated with FastAPI for standardized service interfaces
+- A [documentation site](./docs/) built with Jupyter Book, published from the `docs/` directory
+
+## Documentation
+
+Specification content lives in [`docs/`](./docs/). To preview the site locally:
+
+```bash
+pip install -r docs/requirements-docs.txt
+cd docs
+# start dev server bound to localhost
+HOST=127.0.0.1 jupyter book start
+```
+
+See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for the full build workflow, repository layout, and contribution guidelines.
 
 ## Goals
 

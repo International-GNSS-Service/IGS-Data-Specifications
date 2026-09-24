@@ -25,7 +25,7 @@ class ObservationProperty(str, Enum):
     doppler = "doppler"
     ssi = "ssi"
     epoch_flag = "epoch_flag"
-    epoch_pico = "epoch_pico"
+    epoch_frac_ps = "epoch_frac_ps"
     clock_offset = "clock_offset"
     loss_of_lock = "loss_of_lock"
     half_cycle_ambiguity = "half_cycle_ambiguity"
@@ -54,7 +54,6 @@ router = APIRouter(tags=["raw_observations"])
             },
             "description": "Successful retrieval of observation data.",
         },
-        400: {"description": "Bad Request."},
         404: {"description": "Station ID not found in the catalog."},
         413: {"description": "Payload Too Large."},
     },
@@ -70,12 +69,12 @@ def get_observations(
     ),
     start_datetime: datetime = Query(
         ...,
-        description="Start time of the observation period in RFC3339 formar",
+        description="Inclusive start of the requested time window (GPS Time).",
         example="2024-01-01T00:00:00Z",
     ),
     end_datetime: datetime = Query(
         ...,
-        description="End time of the observation period in RFC3339 format",
+        description="Exclusive end of the requested time window (GPS Time).",
         example="2024-01-01T01:00:00Z",
     ),
     sampling_rate: Optional[int] = Query(

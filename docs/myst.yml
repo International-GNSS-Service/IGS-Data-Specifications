@@ -1,0 +1,65 @@
+version: 1
+site:
+  template: book-theme
+  options:
+    folders: true
+    favicon: icons/favicon-32x32.png
+    logo: icons/favicon-128x128.png
+    # logo_dark: icons/favicon-128x128-dark.png
+    logo_url: https://www.igs.org
+
+project:
+  title: IGS Data and Service Specifications
+  authors:
+    - name: IGS
+  github: https://github.com/International-GNSS-Service/IGS-Data-Specifications
+  copyright: "2026"
+  open_access: true
+  license: CC-BY-4.0
+
+  # Don't execute notebooks at build time
+  jupyter: false
+  toc:
+    - file: README.md
+    - file: schemas/README.md
+      title: Product Schemas
+      children:
+        - file: schemas/raw_observations/v1/observation-spec.md
+          title: Raw Observations
+          children:
+            - file: schemas/raw_observations/v1/availability-spec.md
+              title: Availability
+              children:
+                - file: schemas/raw_observations/v1/integrity-hash.md
+                  title: Integrity Hash
+    - title: Web Services
+      children:
+        - file: web_services/README.md
+          title: API Specification
+          children:
+            - file: web_services/auth.md
+              title: Authentication
+            - file: web_services/conformance.md
+              title: Conformance
+            - file: web_services/errors.md
+              title: Error Responses
+            - file: web_services/request-limits.md
+              title: Request Limits
+            - file: web_services/routing.md
+              title: Routing
+            - file: web_services/versioning.md
+              title: Versioning
+        - file: web_services/raw_observations/raw_observations.md
+          title: Raw Observations
+          children:
+            - file: web_services/raw_observations/availability.md
+              title: Availability
+    - file: sync-protocol.md
+      title: Synchronization Protocol
+    - file: software/README.md
+      title: Software
+    - title: Decisions
+      children:
+        - file: decisions/ADR-001.md
+    - file: CONTRIBUTING.md
+      title: Contributing
