@@ -29,7 +29,7 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schem
 The hash is sensitive to:
 
 - Epoch time (`epoch` + `epoch_frac_ps`)
-- Satellite identity (`constellation` + `satellite` number)
+- Satellite identity (`constellation` + `satellite` — see [Identifier Conventions](../../../conventions.md))
 - Signal code (`signal` — frequency band + attribute)
 - Measurements: `code`, `phase`, `doppler`, `snr`
 - Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
@@ -65,27 +65,27 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) to ensure native
 
 ### 3.2 Payload Layout
 
-| Byte Offset | Field                | Type       | Size     | Description                                                                                                                                                                  |
-| :---------- | :------------------- | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0–7`       | **Epoch**            | `int64`    | 8 bytes  | Microseconds since the Unix Epoch in **GPS Time**.                                                                                                                           |
-| `8–15`      | **Pseudorange**      | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                                   |
-| `16–23`     | **Phase**            | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                                 |
-| `24–27`     | **Epoch Fraction**   | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.                |
-| `28–31`     | **Doppler**          | `int32`    | 4 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding).                                                                                                                       |
-| `32–35`     | **SNR**              | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                           |
-| `36–39`     | **Signal Code**      | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                             |
-| `40–43`     | **Satellite Number** | `int32`    | 4 bytes  | Broadcast PRN or GLONASS slot number, matching the [`satellite`](./observation-spec.md#the-satellite-number) column.                                                         |
-| `44–45`     | **Constellation**    | `[2]byte`  | 2 bytes  | RINEX system identifier, ASCII string right-padded with null bytes (`\x00`). Legacy constellations use a single character (e.g., `'G\x00'`); LEO-PNT may use two characters. |
-| `46`        | **LLI Flags**        | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                                     |
-| `47–63`     | **Reserved**         | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                              |
+| Byte Offset | Field              | Type       | Size     | Description                                                                                                                                                         |
+| :---------- | :----------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | Microseconds since the Unix Epoch in **GPS Time**.                                                                                                                  |
+| `8–15`      | **Pseudorange**    | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                          |
+| `16–23`     | **Phase**          | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                        |
+| `24–27`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.       |
+| `28–31`     | **Doppler**        | `int32`    | 4 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding).                                                                                                              |
+| `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
+| `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
+| `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Identifier Conventions](../../../conventions.md). |
+| `44–45`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Identifier Conventions](../../../conventions.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
+| `46`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
+| `47–63`     | **Reserved**       | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
 
 ### 3.3 Measurement Encoding
 
-Floating-point measurements are scaled to fixed-precision integers before hashing. This ensures identical values produce identical hashes regardless of floating-point rounding behavior in the source software.
+Floating-point measurements are scaled and rounded to fixed-precision integers before hashing. This ensures identical values produce identical hashes regardless of floating-point behavior in the source software.
 
 | Field       | Original Unit | Scale Factor | Detection Threshold | Null Sentinel           |
 | :---------- | :------------ | :----------- | :------------------ | :---------------------- |
-| Pseudorange | metres        | × 1000       | ±1 mm               | `math.MinInt64` (int64) |
+| Pseudorange | meters        | × 1000       | ±1 mm               | `math.MinInt64` (int64) |
 | Phase       | cycles        | × 1000       | ±0.001 cycles       | `math.MinInt64` (int64) |
 | Doppler     | Hz            | × 1000       | ±1 mHz              | `math.MinInt32` (int32) |
 | SNR (C/N₀)  | dB-Hz         | × 100        | ±0.01 dB-Hz         | `math.MinInt32` (int32) |
@@ -100,7 +100,7 @@ The following steps MUST occur on each measurement to ensure consistent hashing.
 
 #### 3.3.2 Null sentinels
 
-When the raw measurement is null (the observable is absent), use the following null sentinels:
+When a raw measurement is null (the observable is absent), use the following null sentinels in the hash payload:
 
 - `math.MinInt64` = `-9223372036854775808` (`0x8000000000000000`)
 - `math.MinInt32` = `-2147483648` (`0x80000000`)
@@ -182,8 +182,10 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
     for _, sat := range e.Satellites {
         binary.LittleEndian.PutUint32(b[40:], uint32(sat.SatelliteID))
 
-        b[44] = sat.System.CharByte()
-        // b[45] = 0
+        // 1–2 byte constellation ID, right-padded with nulls (e.g., "G" -> 'G', 0x00).
+        // Clear both bytes first: the buffer is reused across satellites.
+        b[44], b[45] = 0, 0
+        copy(b[44:46], sat.Constellation)
 
         for _, obs := range sat.Observations {
             // 8-byte measurements
@@ -239,8 +241,8 @@ def generate_integrity_hash(
     doppler: float,          # Hz
     snr: float,              # dB-Hz
     signal_code: bytes,      # up to 4 bytes (e.g., b'1C')
-    satellite: int,          # broadcast PRN or GLONASS slot (e.g., 1 for GPS PRN 1)
-    constellation: bytes,    # up to 2 bytes (e.g., b'G')
+    satellite: int,          # logical broadcast index (e.g., 1 for GPS PRN 1)
+    constellation: bytes,    # canonical 1–2 char ID (e.g., b'G'); '2s' pads with nulls
     lli_flags: int,          # packed from loss_of_lock, half_cycle_ambiguity, boc_tracking (bits 0–2)
 ) -> int:
     """
@@ -251,7 +253,7 @@ def generate_integrity_hash(
       'q'x3 : int64 x3 (24 bytes) - epoch, pseudorange, phase
       'i'x3 : int32 x3 (12 bytes) - epoch_frac_ps, doppler, snr
       '4s'  : [4]byte  (4 bytes)  - Signal code string
-      'i'   : int32    (4 bytes)  - Satellite number (PRN or slot)
+      'i'   : int32    (4 bytes)  - Logical broadcast index (satellite)
       '2s'  : [2]byte  (2 bytes)  - Constellation string
       'B'   : uint8    (1 byte)   - LLI flags
       '17x' : Padding  (17 bytes) - trailing zeros

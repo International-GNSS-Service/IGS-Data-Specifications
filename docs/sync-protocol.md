@@ -56,5 +56,5 @@ When an `integrity_hash` conflict is localized, agents SHOULD utilize the supple
 
 - **`obs_count` Mismatch:** Indicates structural data loss (e.g., dropped epochs, filtered rows, or failed parsing).
 - **`obs_count` Matches:** Indicates value corruption (e.g., floating-point truncation, incorrect scaling) rather than missing telemetry.
-- **`constellation_mask`, `satellite_mask`, or `signal_mask` Differences:** Indicate issues on one node handling specific constellation(s), satellite(s) or signal(s).
+- **`constellations`, `{constellation}.satellites`, or `{constellation}.signals` Differences:** Indicate issues on one node handling specific constellation(s), satellite(s) or signal(s).
 - **`slip_count` Mismatch:** Indicates a divergence in interpreting receiver health flags or RINEX Loss-of-Lock Indicator (LLI) bits.

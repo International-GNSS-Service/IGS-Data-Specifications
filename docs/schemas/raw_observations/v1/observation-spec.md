@@ -58,31 +58,14 @@ Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during t
 
 These fields define the specific target and signal of the measurement.
 
-| Field           | Type     | Required | Description                                                                                                                                               |
-| --------------- | -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | 1-2 character RINEX system identifier (`G`, `R`, `E`, `C`, `I`, `J`, `S`).                                                                                |
-| `satellite`     | `int32`  | **Yes**  | Broadcast PRN or GLONASS slot number — the physical transmitter identifier within the constellation. See [The `satellite` number](#the-satellite-number). |
-| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.            |
-| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals.             |
+| Field           | Type     | Required | Description                                                                                                                                                                   |
+| --------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Identifier Conventions](../../../conventions.md).                                                                                    |
+| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Identifier Conventions](../../../conventions.md).                                                                      |
+| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
+| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals.                                 |
 
-#### The `satellite` Number
-
-The `satellite` column stores the **physical transmitter identifier** as a plain integer. System disambiguation is handled by the `constellation` column — this schema does not encode constellation and satellite into a single RINEX-style label.
-
-The integer semantics follow RINEX 4.02 §4.5 — Satellite numbers: the same PRN or slot definitions used across IGS exchange products (SP3 orbits, clock files, ANTEX, bias products). Unlike RINEX observation files, which pack both fields into a 3-character Space Vehicle Identifier (SVID) and apply constellation-specific numeric shifts to fit a two-digit field, this schema stores the decoded identifier directly:
-
-| Constellation       | `satellite` value     | RINEX value | Description                           |
-| ------------------- | --------------------- | ----------- | ------------------------------------- |
-| `G` - GPS           | `1` - PRN             | `G01`       | GPS PRN 1                             |
-| `R` - GLONASS       | `9` - Slot number     | `R09`       | GLONASS slot 9                        |
-| `E` - Galileo       | `2` - PRN             | `E02`       | Galileo PRN 2                         |
-| `C` - BeiDou        | `21` - PRN            | `C21`       | BeiDou PRN 21                         |
-| `J` - QZSS          | `195` - Broadcast PRN | `J03`       | QZSS PRN 195 (see RINEX 4.02 Table 6) |
-| `I` - NavIC / IRNSS | `4` - PRN             | `I04`       | NavIC PRN 4                           |
-| `S` - SBAS          | `120` - Broadcast PRN | `S20`       | SBAS PRN 120 (not offset `20`)        |
-
-> [!NOTE]
-> When ingesting RINEX observation files, producers must decode the file's SVID to recover the broadcast PRN or slot number. RINEX applies non-linear mappings for SBAS (`PRN − 100` in the two-digit field) and QZSS (almanac SVID `J01`–`J10` mapped to signal-specific broadcast PRNs per RINEX 4.02 Table 6). This schema stores the physical PRN/slot identifier and relies on `constellation` for system context — no RINEX encoding shifts are carried forward.
+This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Identifier Conventions](../../../conventions.md).
 
 #### The `signal` Code
 

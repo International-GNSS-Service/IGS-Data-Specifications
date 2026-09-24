@@ -21,6 +21,8 @@ project:
   jupyter: false
   toc:
     - file: README.md
+    - file: conventions.md
+      title: Conventions
     - file: schemas/README.md
       title: Product Schemas
       children:

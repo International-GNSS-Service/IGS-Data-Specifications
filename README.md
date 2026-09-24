@@ -15,9 +15,7 @@ Specification content lives in [`docs/`](./docs/). To preview the site locally:
 
 ```bash
 pip install -r docs/requirements-docs.txt
-cd docs
-# start dev server bound to localhost
-HOST=127.0.0.1 jupyter book start
+cd docs && jupyter book start
 ```
 
 See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for the full build workflow, repository layout, and contribution guidelines.
