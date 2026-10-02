@@ -52,9 +52,9 @@ The integrity fingerprint is computed in two stages:
 
 ## 3. The Canonical Byte Payload (64 Bytes)
 
-To guarantee cross-platform consistency and hardware alignment across different CPU architectures, the inputs MUST be manually packed into a strictly aligned **64-byte binary payload** before being passed to the hasher.
+To guarantee cross-platform consistency, the inputs MUST be packed into a fixed-layout **64-byte binary payload** before being passed to the hasher.
 
-Fields are ordered from largest (`int64`) to smallest (`uint8`) to ensure native memory alignment, with a trailing buffer to perfectly fill the hasher's 32-byte processing stripes.
+Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is naturally aligned, letting a native struct map directly onto the payload on little-endian hosts, with a trailing buffer to perfectly fill the hasher's 32-byte processing stripes.
 
 ### 3.1 Strict Encoding Rules
 
@@ -150,7 +150,7 @@ Complete mapping from [observation schema](./observation-spec.md) columns to the
 
 ## 4. Reference Implementations
 
-The following examples demonstrate how to correctly pack the mathematically aligned 64-byte payload.
+The following examples demonstrate how to correctly pack the 64-byte payload.
 
 ### 4.1 Golang Implementation
 
@@ -177,7 +177,7 @@ const (
 )
 
 // GetIntegrityHash computes the integrity hash for an epoch.
-// Uses a 64-byte naturally aligned payload to prevent hardware alignment faults.
+// Packs each observation into the 64-byte payload (§3.2) and XORs the row hashes.
 func (e *Epoch) GetIntegrityHash() (h uint64) {
     var b [64]byte // zero-initialised; trailing 17 bytes remain zero
 
