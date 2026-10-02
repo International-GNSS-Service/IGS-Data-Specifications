@@ -52,22 +52,22 @@ The integrity fingerprint is computed in two stages:
 
 ## 3. The Canonical Byte Payload (64 Bytes)
 
-To guarantee cross-platform consistency and hardware alignment across different CPU architectures, the inputs MUST be manually packed into a strictly aligned **64-byte binary payload** before being passed to the hasher.
+To guarantee cross-platform consistency, the inputs MUST be packed into a fixed-layout **64-byte binary payload** before being passed to the hasher.
 
-Fields are ordered from largest (`int64`) to smallest (`uint8`) to ensure native memory alignment, with a trailing buffer to perfectly fill the hasher's 32-byte processing stripes.
+Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is naturally aligned, letting a native struct map directly onto the payload on little-endian hosts, with a trailing buffer to perfectly fill the hasher's 32-byte processing stripes.
 
 ### 3.1 Strict Encoding Rules
 
 1. **Byte Order:** All multi-byte integers MUST be encoded in **Little-Endian** byte order.
 2. **Strings:** ASCII characters are encoded as raw bytes, right-padded with null bytes (`\x00`).
 3. **Absent measurements:** Missing or null values are encoded as sentinel integers — see [§3.3](#33-measurement-encoding).
-4. **Unknown Signals:** If a receiver logs a new or non-standard signal code not formally mapped in the schema, parsers MUST hash the literal ASCII string representation provided by the receiver, right-padded with null bytes to fit the 4-byte `Signal Code` field.
+4. **Signal Code:** The `signal` column value is encoded as ASCII, right-padded with null bytes to 4 bytes.
 
 ### 3.2 Payload Layout
 
 | Byte Offset | Field              | Type       | Size     | Description                                                                                                                                                         |
 | :---------- | :----------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | Microseconds since the Unix Epoch in **GPS Time**.                                                                                                                  |
+| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | The integer microsecond value of the [`epoch`](./observation-spec.md#42-time--synchronization) column (a GPS Time timestamp, no leap-second conversion).          |
 | `8–15`      | **Pseudorange**    | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                          |
 | `16–23`     | **Phase**          | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                        |
 | `24–27`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.       |
@@ -100,10 +100,16 @@ The following steps MUST occur on each measurement to ensure consistent hashing.
 
 #### 3.3.2 Null sentinels
 
-When a raw measurement is null (the observable is absent), use the following null sentinels in the hash payload:
+Each measurement field has a null sentinel, the minimum value of its integer type:
 
 - `math.MinInt64` = `-9223372036854775808` (`0x8000000000000000`)
 - `math.MinInt32` = `-2147483648` (`0x80000000`)
+
+The sentinel MUST be written in place of the scaled value when the raw measurement:
+
+- is null (the observable is absent),
+- is not finite (`NaN`, `+Inf`, `-Inf`), or
+- falls outside the range of the field's integer type after scaling and rounding.
 
 ### 3.4 LLI Flag Bit Definitions
 
@@ -144,7 +150,7 @@ Complete mapping from [observation schema](./observation-spec.md) columns to the
 
 ## 4. Reference Implementations
 
-The following examples demonstrate how to correctly pack the mathematically aligned 64-byte payload.
+The following examples demonstrate how to correctly pack the 64-byte payload.
 
 ### 4.1 Golang Implementation
 
@@ -171,7 +177,7 @@ const (
 )
 
 // GetIntegrityHash computes the integrity hash for an epoch.
-// Uses a 64-byte naturally aligned payload to prevent hardware alignment faults.
+// Packs each observation into the 64-byte payload (§3.2) and XORs the row hashes.
 func (e *Epoch) GetIntegrityHash() (h uint64) {
     var b [64]byte // zero-initialised; trailing 17 bytes remain zero
 
@@ -196,11 +202,10 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
             binary.LittleEndian.PutUint32(b[28:], uint32(obs.DopplerScaled()))
             binary.LittleEndian.PutUint32(b[32:], uint32(obs.SnrScaled()))
 
-            // 4-byte signal string (frequency + signal type)
-            b[36] = obs.Code.Frequency.CodeByte()
-            b[37] = obs.Code.SignalType.Byte()
-            // b[38] = 0
-            // b[39] = 0
+            // Signal code, right-padded with nulls to 4 bytes (e.g., "1C" -> '1', 'C', 0x00, 0x00).
+            // Clear all 4 bytes first: the buffer is reused across observations.
+            clear(b[36:40])
+            copy(b[36:40], obs.Signal)
 
             // 1-byte flags
             b[46] = byte(obs.Flags & 0x07)
@@ -217,6 +222,7 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 In Python, use the struct module. The format string `<qqqiii4si2sB17x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
 
 ```python
+import math
 import struct
 import xxhash
 
@@ -225,16 +231,22 @@ PHASE_SCALE   = 1e3  # ±1 milli-cycle
 DOPPLER_SCALE = 1e3  # ±1 mHz
 SNR_SCALE     = 1e2  # ±0.01 dB-Hz
 
-NULL_SENTRY_64 = -(1 << 63)
-NULL_SENTRY_32 = -(1 << 31)
+# (min, max) of each payload integer type; min is the null sentinel
+INT64 = (-0x8000_0000_0000_0000, 0x7FFF_FFFF_FFFF_FFFF)
+INT32 = (-0x8000_0000, 0x7FFF_FFFF)
 
-def _scale(value: float, factor: float, null_sentinel: int) -> int:
-    if value is None or value == 0.0:
+def _scale(value: float, factor: float, int_range: tuple[int, int]) -> int:
+    int_min, int_max = int_range
+    null_sentinel = int_min
+    if value is None or value == 0.0 or not math.isfinite(value):
         return null_sentinel
-    return round(value * factor)
+    scaled = round(value * factor)
+    if not int_min <= scaled <= int_max:
+        return null_sentinel
+    return scaled
 
 def generate_integrity_hash(
-    epoch_us: int,           # unix microseconds, GPS time
+    epoch_us: int,           # integer microsecond value of the epoch column
     pseudorange: float,      # metres
     phase: float,            # cycles
     epoch_frac_ps: int,      # picosecond remainder within epoch microsecond
@@ -261,11 +273,11 @@ def generate_integrity_hash(
     payload = struct.pack(
         '<qqqiii4si2sB17x',
         epoch_us,
-        _scale(pseudorange, CODE_SCALE,    NULL_SENTRY_64),
-        _scale(phase,       PHASE_SCALE,   NULL_SENTRY_64),
+        _scale(pseudorange, CODE_SCALE,    INT64),
+        _scale(phase,       PHASE_SCALE,   INT64),
         epoch_frac_ps,
-        _scale(doppler,     DOPPLER_SCALE, NULL_SENTRY_32),
-        _scale(snr,         SNR_SCALE,     NULL_SENTRY_32),
+        _scale(doppler,     DOPPLER_SCALE, INT32),
+        _scale(snr,         SNR_SCALE,     INT32),
         signal_code,
         satellite,
         constellation,

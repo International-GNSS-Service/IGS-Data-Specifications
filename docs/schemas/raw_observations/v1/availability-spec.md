@@ -16,13 +16,13 @@ To maintain logical purity and a clear separation of concerns, this schema adher
 
 ### What the Availability Schema IS:
 
-- **Derived Strictly from Raw Data:** The fields in this schema are computed using _only_ the raw observation data streams (e.g., RINEX observation files or RTCM streams) and basic time mathematics.
+- **Derived Strictly from Observation Rows:** The fields in this schema are computed using the rows of the [observation schema](./observation-spec.md) and basic time mathematics — never directly from source formats (e.g., RINEX observation files or RTCM streams). Ingestion normalizes those sources into observation rows (resolving signal codes, satellite identifiers, etc.) before computing availability (counts, hash).
 - **A Count and Presence Index:** It records observation volumes (`obs_count`), expected temporal volumes (`expected_epoch_count`), and the sets of distinct constellations, satellites, and signals that were tracked.
-- **An Inventory of Native Flags:** It counts native receiver-reported health bits, such as Loss of Lock Indicators (LLI), tracking them purely as an inventory of bits set by the hardware.
+- **An Inventory of Receiver-Reported Flags:** It counts receiver-reported health flags (e.g., `loss_of_lock`) as recorded in the observation schema, without re-deriving or validating them.
 
 ### What the Availability Schema IS NOT:
 
-- **Not a Quality Assurance (QA) Product:** This schema contains no statistics evaluating the physical characteristics of the measurements (e.g., Signal-to-Noise Ratio, multipath combinations). Furthermore, algorithmically detected cycle slips (using geometry-free combinations) belong in QA; this schema only counts raw LLI bits.
+- **Not a Quality Assurance (QA) Product:** This schema contains no statistics evaluating the physical characteristics of the measurements (e.g., Signal-to-Noise Ratio, multipath combinations). Furthermore, algorithmically detected cycle slips (e.g. using geometry-free combinations) belong in QA; this schema only counts the `loss_of_lock` flag as recorded in the observation schema.
 - **Minimal External Dependencies:** Generating this schema requires no external geodetic products (no orbits, no clock corrections, no elevation masks). The one external input required is the station's nominal sampling rate, used only to compute `expected_epoch_count`. While calculating an _expected observation count_ (which satellite signals should theoretically be visible) requires orbit data and elevation masks, and thus belongs in QA, the expected epoch count is a simple function of sample rate and window size.
 
 ## 3. The Roll-Up Architecture
@@ -68,7 +68,7 @@ These columns serve as the primary routing indices and provide high-level summar
 | `epoch_count`          | `int32`         | The actual number of distinct observation epochs recorded within the time bin.                                                                                               |
 | `expected_epoch_count` | `int32`         | The theoretical number of epochs expected in this time bin, based solely on the station's nominal sampling rate.                                                             |
 | `obs_count`            | `int32`         | The number of [observation schema](./observation-spec.md) rows within the time bin, i.e. the rows hashed into `integrity_hash`. Equal to `SUM` of `{constellation}.obs_count`. |
-| `slip_count`           | `int32`         | The total number of LLI-flagged observations across all constellations within the time bin. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs. |
+| `slip_count`           | `int32`         | The number of [observation schema](./observation-spec.md) rows within the time bin where `loss_of_lock` is `true`. Equal to `SUM` of `{constellation}.slip_count` across all constellation structs.            |
 | `constellations`       | `list<string>`  | An array containing distinct canonical constellation IDs present in this bin (e.g., `['E', 'G', 'R']`).                                                                   |
 | `integrity_hash`       | `int64`         | The aggregated 64-bit XOR sum of all underlying observation hashes for this time bin. _(See the [Integrity Hash Algorithm Specification](./integrity-hash.md))._             |
 
@@ -81,6 +81,6 @@ All `list` fields in this schema contain **distinct values sorted in ascending o
 | Field                        | Type           | Description                                                                                                                                                                                                                                 |
 | ---------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `{constellation}.obs_count`  | `int32`        | The number of [observation schema](./observation-spec.md) rows for this constellation within the time bin, regardless of null measurements. Summed into the root-level `obs_count`. _Example: `g.obs_count`._                               |
-| `{constellation}.slip_count` | `int32`        | The total number of observations within this constellation where the receiver actively flagged the Loss of Lock Indicator (LLI) bit or reset the Time of Lock counter. Summed into the root-level `slip_count`. _Example: `g.slip_count`._  |
+| `{constellation}.slip_count` | `int32`        | The number of [observation schema](./observation-spec.md) rows for this constellation within the time bin where `loss_of_lock` is `true`. Summed into the root-level `slip_count`. _Example: `g.slip_count`._                           |
 | `{constellation}.satellites` | `list<int>`    | An array of distinct logical `satellite`s present in the bin for this constellation. _Example: `[1, 14, 21]`._                                                                                                                              |
 | `{constellation}.signals`    | `list<string>` | An array of distinct `signal` codes present in the bin for this constellation. _Example: `['1C', '2W', '5Q']`._                                                                                                                             |
