@@ -61,7 +61,7 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 1. **Byte Order:** All multi-byte integers MUST be encoded in **Little-Endian** byte order.
 2. **Strings:** ASCII characters are encoded as raw bytes, right-padded with null bytes (`\x00`).
 3. **Absent measurements:** Missing or null values are encoded as sentinel integers — see [§3.3](#33-measurement-encoding).
-4. **Unknown Signals:** If a receiver logs a new or non-standard signal code not formally mapped in the schema, parsers MUST hash the literal ASCII string representation provided by the receiver, right-padded with null bytes to fit the 4-byte `Signal Code` field.
+4. **Signal Code:** The `signal` column value is encoded as ASCII, right-padded with null bytes to 4 bytes.
 
 ### 3.2 Payload Layout
 
@@ -202,11 +202,10 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
             binary.LittleEndian.PutUint32(b[28:], uint32(obs.DopplerScaled()))
             binary.LittleEndian.PutUint32(b[32:], uint32(obs.SnrScaled()))
 
-            // 4-byte signal string (frequency + signal type)
-            b[36] = obs.Code.Frequency.CodeByte()
-            b[37] = obs.Code.SignalType.Byte()
-            // b[38] = 0
-            // b[39] = 0
+            // Signal code, right-padded with nulls to 4 bytes (e.g., "1C" -> '1', 'C', 0x00, 0x00).
+            // Clear all 4 bytes first: the buffer is reused across observations.
+            clear(b[36:40])
+            copy(b[36:40], obs.Signal)
 
             // 1-byte flags
             b[46] = byte(obs.Flags & 0x07)
