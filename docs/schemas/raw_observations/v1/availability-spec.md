@@ -18,11 +18,11 @@ To maintain logical purity and a clear separation of concerns, this schema adher
 
 - **Derived Strictly from Observation Rows:** The fields in this schema are computed using the rows of the [observation schema](./observation-spec.md) and basic time mathematics — never directly from source formats (e.g., RINEX observation files or RTCM streams). Ingestion normalizes those sources into observation rows (resolving signal codes, satellite identifiers, etc.) before computing availability (counts, hash).
 - **A Count and Presence Index:** It records observation volumes (`obs_count`), expected temporal volumes (`expected_epoch_count`), and the sets of distinct constellations, satellites, and signals that were tracked.
-- **An Inventory of Native Flags:** It counts native receiver-reported health bits, such as Loss of Lock Indicators (LLI), tracking them purely as an inventory of bits set by the hardware.
+- **An Inventory of Receiver-Reported Flags:** It counts receiver-reported health flags (e.g., `loss_of_lock`) as recorded in the observation schema, without re-deriving or validating them.
 
 ### What the Availability Schema IS NOT:
 
-- **Not a Quality Assurance (QA) Product:** This schema contains no statistics evaluating the physical characteristics of the measurements (e.g., Signal-to-Noise Ratio, multipath combinations). Furthermore, algorithmically detected cycle slips (using geometry-free combinations) belong in QA; this schema only counts raw LLI bits.
+- **Not a Quality Assurance (QA) Product:** This schema contains no statistics evaluating the physical characteristics of the measurements (e.g., Signal-to-Noise Ratio, multipath combinations). Furthermore, algorithmically detected cycle slips (e.g. using geometry-free combinations) belong in QA; this schema only counts the `loss_of_lock` flag as recorded in the observation schema.
 - **Minimal External Dependencies:** Generating this schema requires no external geodetic products (no orbits, no clock corrections, no elevation masks). The one external input required is the station's nominal sampling rate, used only to compute `expected_epoch_count`. While calculating an _expected observation count_ (which satellite signals should theoretically be visible) requires orbit data and elevation masks, and thus belongs in QA, the expected epoch count is a simple function of sample rate and window size.
 
 ## 3. The Roll-Up Architecture
