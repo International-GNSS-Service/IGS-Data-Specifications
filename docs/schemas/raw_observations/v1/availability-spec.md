@@ -16,7 +16,7 @@ To maintain logical purity and a clear separation of concerns, this schema adher
 
 ### What the Availability Schema IS:
 
-- **Derived Strictly from Raw Data:** The fields in this schema are computed using _only_ the raw observation data streams (e.g., RINEX observation files or RTCM streams) and basic time mathematics.
+- **Derived Strictly from Observation Rows:** The fields in this schema are computed using the rows of the [observation schema](./observation-spec.md) and basic time mathematics — never directly from source formats (e.g., RINEX observation files or RTCM streams). Ingestion normalizes those sources into observation rows (resolving signal codes, satellite identifiers, etc.) before computing availability (counts, hash).
 - **A Count and Presence Index:** It records observation volumes (`obs_count`), expected temporal volumes (`expected_epoch_count`), and the sets of distinct constellations, satellites, and signals that were tracked.
 - **An Inventory of Native Flags:** It counts native receiver-reported health bits, such as Loss of Lock Indicators (LLI), tracking them purely as an inventory of bits set by the hardware.
 
