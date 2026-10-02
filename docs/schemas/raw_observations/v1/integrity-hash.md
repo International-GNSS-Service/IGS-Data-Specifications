@@ -100,10 +100,16 @@ The following steps MUST occur on each measurement to ensure consistent hashing.
 
 #### 3.3.2 Null sentinels
 
-When a raw measurement is null (the observable is absent), use the following null sentinels in the hash payload:
+Each measurement field has a null sentinel, the minimum value of its integer type:
 
 - `math.MinInt64` = `-9223372036854775808` (`0x8000000000000000`)
 - `math.MinInt32` = `-2147483648` (`0x80000000`)
+
+The sentinel MUST be written in place of the scaled value when the raw measurement:
+
+- is null (the observable is absent),
+- is not finite (`NaN`, `+Inf`, `-Inf`), or
+- falls outside the range of the field's integer type after scaling and rounding.
 
 ### 3.4 LLI Flag Bit Definitions
 
@@ -217,6 +223,7 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 In Python, use the struct module. The format string `<qqqiii4si2sB17x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
 
 ```python
+import math
 import struct
 import xxhash
 
@@ -225,13 +232,19 @@ PHASE_SCALE   = 1e3  # ±1 milli-cycle
 DOPPLER_SCALE = 1e3  # ±1 mHz
 SNR_SCALE     = 1e2  # ±0.01 dB-Hz
 
-NULL_SENTRY_64 = -(1 << 63)
-NULL_SENTRY_32 = -(1 << 31)
+# (min, max) of each payload integer type; min is the null sentinel
+INT64 = (-0x8000_0000_0000_0000, 0x7FFF_FFFF_FFFF_FFFF)
+INT32 = (-0x8000_0000, 0x7FFF_FFFF)
 
-def _scale(value: float, factor: float, null_sentinel: int) -> int:
-    if value is None or value == 0.0:
+def _scale(value: float, factor: float, int_range: tuple[int, int]) -> int:
+    int_min, int_max = int_range
+    null_sentinel = int_min
+    if value is None or value == 0.0 or not math.isfinite(value):
         return null_sentinel
-    return round(value * factor)
+    scaled = round(value * factor)
+    if not int_min <= scaled <= int_max:
+        return null_sentinel
+    return scaled
 
 def generate_integrity_hash(
     epoch_us: int,           # unix microseconds, GPS time
@@ -261,11 +274,11 @@ def generate_integrity_hash(
     payload = struct.pack(
         '<qqqiii4si2sB17x',
         epoch_us,
-        _scale(pseudorange, CODE_SCALE,    NULL_SENTRY_64),
-        _scale(phase,       PHASE_SCALE,   NULL_SENTRY_64),
+        _scale(pseudorange, CODE_SCALE,    INT64),
+        _scale(phase,       PHASE_SCALE,   INT64),
         epoch_frac_ps,
-        _scale(doppler,     DOPPLER_SCALE, NULL_SENTRY_32),
-        _scale(snr,         SNR_SCALE,     NULL_SENTRY_32),
+        _scale(doppler,     DOPPLER_SCALE, INT32),
+        _scale(snr,         SNR_SCALE,     INT32),
         signal_code,
         satellite,
         constellation,
