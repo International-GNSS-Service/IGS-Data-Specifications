@@ -67,7 +67,7 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) to ensure native
 
 | Byte Offset | Field              | Type       | Size     | Description                                                                                                                                                         |
 | :---------- | :----------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | Microseconds since the Unix Epoch in **GPS Time**.                                                                                                                  |
+| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | The integer microsecond value of the [`epoch`](./observation-spec.md#42-time--synchronization) column (a GPS Time timestamp, no leap-second conversion).          |
 | `8–15`      | **Pseudorange**    | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                          |
 | `16–23`     | **Phase**          | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                        |
 | `24–27`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.       |
@@ -247,7 +247,7 @@ def _scale(value: float, factor: float, int_range: tuple[int, int]) -> int:
     return scaled
 
 def generate_integrity_hash(
-    epoch_us: int,           # unix microseconds, GPS time
+    epoch_us: int,           # integer microsecond value of the epoch column
     pseudorange: float,      # metres
     phase: float,            # cycles
     epoch_frac_ps: int,      # picosecond remainder within epoch microsecond
