@@ -111,6 +111,24 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 | `lock_time`            | `float64` | No       | Continuous carrier-phase tracking lock time in seconds. Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
 | `epoch_flag`           | `uint8`   | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
 
+### 4.6 Missing, Invalid, and Zero Values
+
+Null is the only representation of a missing value. Every field that is not required is nullable.
+
+These rules govern data exchanged in this schema, in any encoding this specification defines (e.g., Arrow, Parquet, Protobuf, or JSON). How an implementation represents values internally, in memory or in its own storage, is out of scope.
+
+- **Null** means the source did not report the value, or reported it as invalid.
+- **Zero is a value.** A value of `0.0` is exchanged as zero, never as null (`-0.0` is equal to `0.0`). Conversely, producers MUST NOT use zero, or any other sentinel value, to mean "not reported".
+- **Source markers become null.** Producers MUST convert a source format's missing or invalid markers to null. For example:
+  - RINEX: blank fields, and observations of `0.0`, which RINEX defines as missing. A blank or `0` signal strength indicator is a null `ssi`.
+  - RTCM MSM: the reserved invalid values of the measurement fields.
+  - SBF: "Do-Not-Use" values.
+- **Zero `code` and `snr` are invalid.** A pseudorange or carrier-to-noise density of `0.0` is not physically possible for a tracked signal. Producers MUST write such values as null.
+- **Non-finite values** (`NaN`, `+Inf`, `-Inf`) MUST NOT be exchanged. Producers write null instead.
+
+> [!NOTE]
+> _Because RINEX writes missing observations as `0.0`, a zero `phase` or `doppler` cannot be preserved when writing RINEX: it reads back as null._
+
 ---
 
 ## Appendix A: RINEX 2.11 Signal Code Mapping

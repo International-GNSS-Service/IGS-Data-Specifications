@@ -111,6 +111,8 @@ The sentinel MUST be written in place of the scaled value when the raw measureme
 - is not finite (`NaN`, `+Inf`, `-Inf`), or
 - falls outside the range of the field's integer type after scaling and rounding.
 
+A stored zero `phase` or `doppler` is a value, not null (see [Missing, Invalid, and Zero Values](./observation-spec.md#46-missing-invalid-and-zero-values)): it is scaled normally, to `0`.
+
 ### 3.4 LLI Flag Bit Definitions
 
 The observation schema stores RINEX LLI bits as native boolean columns. Before hashing, pack them into a single byte:
@@ -238,7 +240,7 @@ INT32 = (-0x8000_0000, 0x7FFF_FFFF)
 def _scale(value: float, factor: float, int_range: tuple[int, int]) -> int:
     int_min, int_max = int_range
     null_sentinel = int_min
-    if value is None or value == 0.0 or not math.isfinite(value):
+    if value is None or not math.isfinite(value):
         return null_sentinel
     scaled = round(value * factor)
     if not int_min <= scaled <= int_max:
