@@ -29,7 +29,7 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schem
 The hash is sensitive to:
 
 - Epoch time (`epoch` + `epoch_frac_ps`)
-- Satellite identity (`constellation` + `satellite` — see [Identifier Conventions](../../../conventions.md))
+- Satellite identity (`constellation` + `satellite` — see [Satellite Identifiers](../../../conventions/satellite-identifiers.md))
 - Signal code (`signal` — frequency band + attribute)
 - Measurements: `code`, `phase`, `doppler`, `snr`
 - Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
@@ -74,8 +74,8 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `28–31`     | **Doppler**        | `int32`    | 4 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding).                                                                                                              |
 | `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
 | `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
-| `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Identifier Conventions](../../../conventions.md). |
-| `44–45`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Identifier Conventions](../../../conventions.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
+| `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
+| `44–45`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
 | `46`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
 | `47–63`     | **Reserved**       | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
 

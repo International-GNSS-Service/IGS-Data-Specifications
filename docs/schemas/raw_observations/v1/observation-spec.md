@@ -60,12 +60,12 @@ These fields define the specific target and signal of the measurement.
 
 | Field           | Type     | Required | Description                                                                                                                                                                   |
 | --------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Identifier Conventions](../../../conventions.md).                                                                                    |
-| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Identifier Conventions](../../../conventions.md).                                                                      |
+| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                                    |
+| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                      |
 | `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
 | `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals.                                 |
 
-This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Identifier Conventions](../../../conventions.md).
+This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Satellite Identifiers](../../../conventions/satellite-identifiers.md).
 
 #### The `signal` Code
 

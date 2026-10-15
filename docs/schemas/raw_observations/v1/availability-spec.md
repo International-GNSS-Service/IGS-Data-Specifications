@@ -74,7 +74,7 @@ These columns serve as the primary routing indices and provide high-level summar
 
 ### 4.2 Constellation Structs
 
-For each supported GNSS constellation, the schema provides a dedicated nested struct containing the detailed inventory metrics for that system. Struct field names use the lowercase canonical `constellation` identifiers defined in [Identifier Conventions](../../../conventions.md) (e.g., `g`, `r`, `e`). A constellation with no observations in the bin has a `null` struct.
+For each supported GNSS constellation, the schema provides a dedicated nested struct containing the detailed inventory metrics for that system. Struct field names use the lowercase canonical `constellation` identifiers defined in [Satellite Identifiers](../../../conventions/satellite-identifiers.md) (e.g., `g`, `r`, `e`). A constellation with no observations in the bin has a `null` struct.
 
 All `list` fields in this schema contain **distinct values sorted in ascending order** (numeric order for integers, byte order for strings), so that equal sets always compare as equal arrays across data centers.
 

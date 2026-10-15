@@ -1,8 +1,8 @@
-# Conventions
+# Satellite Identifiers
 
-This document defines the canonical identifier conventions for the IGS Data Lakehouse.
+This document defines canonical constellation and satellite identifier conventions for the IGS Data Lakehouse.
 
-## Constellation & Satellite Identifiers
+## Compound Key
 
 Space vehicles are identified using a compound key:
 
@@ -17,13 +17,13 @@ Space vehicles are identified using a compound key:
    > [!TIP]
    > The physical SVN can be resolved using temporal joins against external satellite metadata tables.
 
-### Assigning `constellation` Identifiers
+## Assigning `constellation` Identifiers
 
 - **Single-letter identifiers** are reserved for the constellations that already have a RINEX system identifier, and match it (`G`, `R`, `E`, `C`, `J`, `I`, `S`). No new single-letter identifiers are assigned.
 - **Two-letter identifiers** are assigned by the IGS to new constellations as they are formalized.
 - **Identifiers are immutable.** Once assigned, an identifier never changes. If a RINEX version later assigns its own system identifier to a constellation, the canonical identifier stays the same and only the RINEX mapping in the table below is updated.
 
-### Canonical Identifiers
+## Canonical Identifiers
 
 The following table defines the canonical `constellation` identifiers, the meaning of the `satellite` integer within each constellation, and how it relates to the RINEX Space Vehicle Identifier (SVID).
 
@@ -37,7 +37,7 @@ The following table defines the canonical `constellation` identifiers, the meani
 | NavIC (IRNSS)     | **`I`**         | Broadcast PRN              | `4`                 | `I04`              |                                               |
 | SBAS (WAAS, etc.) | **`S`**         | Broadcast PRN              | `120`               | `S20`              | See [RINEX Normalization](#rinex-normalization). |
 
-### RINEX Normalization
+## RINEX Normalization
 
 RINEX observation files pack the constellation and satellite into a 3-character SVID and, for some constellations, shift the number to fit its two-digit field. Producers MUST decode the SVID to the canonical `(constellation, satellite)` pair; no RINEX encoding shifts are carried forward.
 

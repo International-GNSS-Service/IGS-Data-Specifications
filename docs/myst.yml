@@ -21,8 +21,11 @@ project:
   jupyter: false
   toc:
     - file: README.md
-    - file: conventions.md
+    - file: conventions/README.md
       title: Conventions
+      children:
+        - file: conventions/satellite-identifiers.md
+          title: Satellite Identifiers
     - file: schemas/README.md
       title: Product Schemas
       children:
