@@ -63,7 +63,7 @@ These fields define the specific target and signal of the measurement.
 | `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Identifier Conventions](../../../conventions.md).                                                                                    |
 | `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Identifier Conventions](../../../conventions.md).                                                                      |
 | `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
-| `fcn`           | `int32`  | No       | Frequency Channel Number of an FDMA signal (e.g., GLONASS `-7` to `+6`). Required for FDMA signals, whose phase and Doppler cannot be used without it. Null for CDMA signals. See [The `fcn` Field](#the-fcn-field) below. |
+| `fcn`           | `int32`  | No       | Frequency Channel Number of an FDMA signal (e.g., GLONASS `-7` to `+6`). Populated for FDMA signals when it can be determined, since their phase and Doppler cannot be interpreted without it. Null for CDMA signals. See [The `fcn` Field](#the-fcn-field) below. |
 
 This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Identifier Conventions](../../../conventions.md).
 
@@ -96,8 +96,8 @@ Producers decode `fcn` from the source when the source carries it:
 | Source                  | Location                                                                                                   |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | RINEX 3/4 observation   | `GLONASS SLOT / FRQ #` header record, which maps each slot to its channel for the whole file.              |
-| RTCM 3 MSM5, MSM7       | Extended satellite information (DF419): `0`–`13` map to `-7`–`+6`; `14` means unknown.                     |
-| RTCM 3 legacy 1009–1012 | GLONASS satellite frequency channel number (DF040): `0`–`20` map to `-7`–`+13`.                             |
+| RTCM 3 MSM5, MSM7       | Extended satellite information (DF419): `0`–`13` map to `-7`–`+6`; `14`–`15` mean unknown.                 |
+| RTCM 3 legacy 1009–1012 | GLONASS satellite frequency channel number (DF040): `0`–`20` map to `-7`–`+13`.                            |
 | SBF `MeasEpoch`         | `FreqNr`, offset by `8`.                                                                                   |
 | SBF `Meas3Ranges`       | GLONASS frequency number list, offset by `8`.                                                              |
 
@@ -105,7 +105,7 @@ RINEX 2 observation files, RINEX 3/4 files without a `GLONASS SLOT / FRQ #` reco
 
 - **CDMA signals:** `fcn` MUST be null.
   - For GLONASS, only bands `1` and `2` are FDMA; the CDMA signals on bands `3`, `4`, and `6` have a null `fcn`.
-- **FDMA signals:** `fcn` is required. Producers take it from the source when the source carries it, and otherwise resolve it as above.
+- **FDMA signals:** `fcn` MUST be populated when it can be determined. Producers take it from the source when the source carries it, and otherwise resolve it as above.
 - **Unresolved channels:** If `fcn` cannot be determined at ingest, producers write it as null and keep every measurement.
 - **Repair:** A null `fcn` MAY later be filled in from another source, such as navigation data or satellite metadata obtained after ingest. This changes the row's integrity hash, so copies that have and have not been repaired differ until both hold the value.
 

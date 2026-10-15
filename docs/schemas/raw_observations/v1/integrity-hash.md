@@ -32,7 +32,7 @@ The hash is sensitive to:
 - Satellite identity (`constellation` + `satellite` — see [Identifier Conventions](../../../conventions.md))
 - Signal code (`signal` — frequency band + attribute)
 - Measurements: `code`, `phase`, `doppler`, `snr`
-- FDMA frequency channel (`fcn`), which phase and Doppler cannot be used without
+- FDMA frequency channel (`fcn`), required to interpret FDMA phase and Doppler
 - Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
 
 The hash is **not** sensitive to:
@@ -76,7 +76,7 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
 | `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
 | `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Identifier Conventions](../../../conventions.md). |
-| `44–47`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. `math.MinInt32` when null (CDMA signals, or an FDMA channel that could not be determined). |
+| `44–47`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
 | `48–49`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Identifier Conventions](../../../conventions.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
 | `50`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
 | `51–63`     | **Reserved**       | `[13]byte` | 13 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
