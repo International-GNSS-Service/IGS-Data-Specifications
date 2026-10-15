@@ -63,7 +63,7 @@ These fields define the specific target and signal of the measurement.
 | `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Identifier Conventions](../../../conventions.md).                                                                                    |
 | `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Identifier Conventions](../../../conventions.md).                                                                      |
 | `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
-| `fcn`           | `int8`   | No       | GLONASS Frequency Channel Number (typically -7 to +24). Required for converting GLONASS FDMA phase cycles to distance. Null for CDMA signals.                                 |
+| `fcn`           | `int32`  | No       | Frequency Channel Number of an FDMA signal (e.g., GLONASS `-7` to `+6`). Required for FDMA signals, whose phase and Doppler cannot be used without it. Null for CDMA signals. See [The `fcn` Field](#the-fcn-field) below. |
 
 This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Identifier Conventions](../../../conventions.md).
 
@@ -86,6 +86,28 @@ This schema's long columnar structure already separates the observable type into
 
 > [!NOTE]
 > _Legacy RINEX 2.11 codes lack the attribute character and must be resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
+
+#### The `fcn` Field
+
+FDMA constellations transmit each satellite's signals on a separate carrier frequency within a band. The `fcn` field records which one: the carrier frequency is the band's base frequency plus `fcn` times the band's channel spacing, both defined by the constellation (e.g., GLONASS G1: 1602 MHz + `fcn` × 562.5 kHz; G2: 1246 MHz + `fcn` × 437.5 kHz). Without it, FDMA carrier phase and Doppler cannot be converted to distance or velocity.
+
+Producers decode `fcn` from the source when the source carries it:
+
+| Source                  | Location                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| RINEX 3/4 observation   | `GLONASS SLOT / FRQ #` header record, which maps each slot to its channel for the whole file.              |
+| RTCM 3 MSM5, MSM7       | Extended satellite information (DF419): `0`–`13` map to `-7`–`+6`; `14` means unknown.                     |
+| RTCM 3 legacy 1009–1012 | GLONASS satellite frequency channel number (DF040): `0`–`20` map to `-7`–`+13`.                             |
+| SBF `MeasEpoch`         | `FreqNr`, offset by `8`.                                                                                   |
+| SBF `Meas3Ranges`       | GLONASS frequency number list, offset by `8`.                                                              |
+
+RINEX 2 observation files, RINEX 3/4 files without a `GLONASS SLOT / FRQ #` record, and RTCM 3 MSM4 and MSM6 messages do not carry `fcn`. For these, producers resolve it from broadcast FDMA navigation data or satellite metadata valid at the observation epoch.
+
+- **CDMA signals:** `fcn` MUST be null.
+  - For GLONASS, only bands `1` and `2` are FDMA; the CDMA signals on bands `3`, `4`, and `6` have a null `fcn`.
+- **FDMA signals:** `fcn` is required. Producers take it from the source when the source carries it, and otherwise resolve it as above.
+- **Unresolved channels:** If `fcn` cannot be determined at ingest, producers write it as null and keep every measurement.
+- **Repair:** A null `fcn` MAY later be filled in from another source, such as navigation data or satellite metadata obtained after ingest. This changes the row's integrity hash, so copies that have and have not been repaired differ until both hold the value.
 
 ### 4.4 The Measurements (Observables)
 
