@@ -111,6 +111,10 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 | `lock_time`            | `float64` | No       | Continuous carrier-phase tracking lock time in seconds. Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
 | `epoch_flag`           | `uint8`   | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
 
+### 4.6 Vendor-Defined Fields
+
+Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
+
 ---
 
 ## Appendix A: RINEX 2.11 Signal Code Mapping

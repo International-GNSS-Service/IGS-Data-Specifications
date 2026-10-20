@@ -50,3 +50,13 @@ When a breaking change is proposed for a stable integer version, the new schema 
 ### Stability Guarantee
 
 Unlike `v1`, `v2`, …, **`vnext` has no backward-compatibility guarantee.** When stable, it is promoted to the next integer version and `vnext` is cleared for the next cycle.
+
+## Standardizing Vendor-Defined Products
+
+A [vendor-defined product](routing.md#vendor-defined-products-and-aspects) can become a canonical IGS product. The same lifecycle applies to vendor-defined aspects and to vendor-defined schema fields.
+
+1. **Incubation** at `/x-{vendor}-{product}/{version}` (e.g., `/x-example-tdcp/v1`). The defining organization owns the contract and its stability guarantees. Other data centers MAY implement it under the same path and conformance URI.
+2. **Staging** at `/{product}/vnext`, once the product is proposed for standardization. The IGS chooses the canonical `{product}` name, which need not match the vendor name. The `vnext` rules apply: no backward-compatibility guarantee.
+3. **Standardization** at `/{product}/v1` (or the next integer version), once the contract is frozen in a product specification.
+
+Each step publishes a new contract; the vendor-defined contract is not renamed in place. During the transition a data center MAY serve the vendor-defined and canonical paths in parallel from the same underlying data (e.g., the same Apache Iceberg table), and advertise both in `conforms_to`. It SHOULD keep the vendor-defined path for a deprecation period announced to its users before removing it, and SHOULD signal the deprecation on responses from that path with the `Deprecation` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html)) and `Sunset` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html)) headers.

@@ -26,6 +26,8 @@ project:
       children:
         - file: conventions/satellite-identifiers.md
           title: Satellite Identifiers
+        - file: conventions/vendor-identifiers.md
+          title: Vendor Identifiers
     - file: schemas/README.md
       title: Product Schemas
       children:
