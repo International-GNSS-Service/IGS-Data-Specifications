@@ -8,7 +8,7 @@
 
 To enable trustless, high-speed synchronization across the IGS network, data centers must be able to mathematically prove they possess the same GNSS observations.
 
-To transition from opaque file-level management to true data interoperability, we define a row-level "fingerprint" that hashes both the _dimensions_ of an observation (Epoch, Constellation, Satellite, Signal) **and** scaled _measurement values_ (pseudorange, carrier phase, Doppler, SNR, and loss-of-lock indicators).
+To transition from opaque file-level management to true data interoperability, we define a row-level "fingerprint" that hashes both the _dimensions_ of an observation (Epoch, Constellation, Satellite, Signal) **and** scaled _measurement values_ (pseudorange, carrier phase, Doppler, SNR, and loss-of-lock indicators), together with the FDMA frequency channel those values depend on.
 
 The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schema](./availability-spec.md).
 
@@ -32,6 +32,7 @@ The hash is sensitive to:
 - Satellite identity (`constellation` + `satellite` — see [Identifier Conventions](../../../conventions.md))
 - Signal code (`signal` — frequency band + attribute)
 - Measurements: `code`, `phase`, `doppler`, `snr`
+- FDMA frequency channel (`fcn`), required to interpret FDMA phase and Doppler
 - Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
 
 The hash is **not** sensitive to:
@@ -39,13 +40,13 @@ The hash is **not** sensitive to:
 - RINEX header metadata, file format, or software version
 - Applied bias corrections (DCB, OSB) recorded outside the canonical fields
 - `station_id` — excluded from the row payload; availability bins are already scoped per station
-- Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `fcn`, `ssi`, `lock_time`
+- Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `ssi`, `lock_time`
 
 ## 2. Algorithm Specification
 
 The integrity fingerprint is computed in two stages:
 
-1. **Row-level hash:** Every observation row is encoded as a fixed binary payload (see [Section 3](#3-the-canonical-byte-payload-64-bytes)) containing the row's identifying dimensions — epoch, constellation, satellite, and signal — together with its measurement values and health flags. That payload is passed to **`xxHash64`** with **seed `0`**, producing a 64-bit fingerprint for the individual observation.
+1. **Row-level hash:** Every observation row is encoded as a fixed binary payload (see [Section 3](#3-the-canonical-byte-payload-64-bytes)) containing the row's identifying dimensions — epoch, constellation, satellite, and signal — together with its measurement values, FDMA frequency channel, and health flags. That payload is passed to **`xxHash64`** with **seed `0`**, producing a 64-bit fingerprint for the individual observation.
 2. **Bin-level aggregation:** The row hashes for all observations within a time bin are combined using **bitwise XOR (`BIT_XOR`)**. The result is stored as `integrity_hash` in the [Availability Schema](./availability-spec.md).
 
 **xxHash64** (XXH64) is a non-cryptographic hash function with a long-frozen, widely implemented output. Implementations MUST use seed `0`, the default in the reference implementations below and in engine built-ins such as Trino's `xxhash64()` and ClickHouse's `xxHash64()`. Built-ins that use a different seed or their own value encoding (e.g., Apache Spark's `xxhash64()`, seed `42`) do not produce conforming values. The 64-bit output maps directly to the standard `BIGINT` type in Apache Iceberg and SQL query engines without risk of overflow or casting errors.
@@ -75,9 +76,10 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
 | `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
 | `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Identifier Conventions](../../../conventions.md). |
-| `44–45`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Identifier Conventions](../../../conventions.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
-| `46`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
-| `47–63`     | **Reserved**       | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
+| `44–47`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
+| `48–49`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Identifier Conventions](../../../conventions.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
+| `50`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
+| `51–63`     | **Reserved**       | `[13]byte` | 13 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
 
 ### 3.3 Measurement Encoding
 
@@ -135,10 +137,10 @@ Complete mapping from [observation schema](./observation-spec.md) columns to the
 | `epoch`                | bytes `0–7`      | Yes      |
 | `epoch_frac_ps`        | bytes `24–27`    | Yes      |
 | `clock_offset`         | —                | No       |
-| `constellation`        | bytes `44–45`    | Yes      |
+| `constellation`        | bytes `48–49`    | Yes      |
 | `satellite`            | bytes `40–43`    | Yes      |
 | `signal`               | bytes `36–39`    | Yes      |
-| `fcn`                  | —                | No       |
+| `fcn`                  | bytes `44–47`    | Yes      |
 | `code`                 | bytes `8–15`     | Yes      |
 | `phase`                | bytes `16–23`    | Yes      |
 | `doppler`              | bytes `28–31`    | Yes      |
@@ -181,7 +183,7 @@ const (
 // GetIntegrityHash computes the integrity hash for an epoch.
 // Packs each observation into the 64-byte payload (§3.2) and XORs the row hashes.
 func (e *Epoch) GetIntegrityHash() (h uint64) {
-    var b [64]byte // zero-initialised; trailing 17 bytes remain zero
+    var b [64]byte // zero-initialised; trailing bytes remain zero
 
     // Epoch-level fields (Write once)
     binary.LittleEndian.PutUint64(b[0:], uint64(e.Time.UnixMicro()))
@@ -192,8 +194,8 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 
         // 1–2 byte constellation ID, right-padded with nulls (e.g., "G" -> 'G', 0x00).
         // Clear both bytes first: the buffer is reused across satellites.
-        b[44], b[45] = 0, 0
-        copy(b[44:46], sat.Constellation)
+        b[48], b[49] = 0, 0
+        copy(b[48:50], sat.Constellation)
 
         for _, obs := range sat.Observations {
             // 8-byte measurements
@@ -209,8 +211,11 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
             clear(b[36:40])
             copy(b[36:40], obs.Signal)
 
+            // FDMA channel, or the null sentinel for CDMA signals
+            binary.LittleEndian.PutUint32(b[44:], uint32(obs.FcnOrNull()))
+
             // 1-byte flags
-            b[46] = byte(obs.Flags & 0x07)
+            b[50] = byte(obs.Flags & 0x07)
 
             h ^= xxhash.Sum64(b[:])
         }
@@ -221,7 +226,7 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 
 ### 4.2 Python Implementation
 
-In Python, use the struct module. The format string `<qqqiii4si2sB17x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
+In Python, use the struct module. The format string `<qqqiii4sii2sB13x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
 
 ```python
 import math
@@ -256,6 +261,7 @@ def generate_integrity_hash(
     snr: float,              # dB-Hz
     signal_code: bytes,      # up to 4 bytes (e.g., b'1C')
     satellite: int,          # logical broadcast index (e.g., 1 for GPS PRN 1)
+    fcn: int | None,         # FDMA frequency channel number; None for CDMA signals
     constellation: bytes,    # canonical 1–2 char ID (e.g., b'G'); '2s' pads with nulls
     lli_flags: int,          # packed from loss_of_lock, half_cycle_ambiguity, boc_tracking (bits 0–2)
 ) -> int:
@@ -268,12 +274,13 @@ def generate_integrity_hash(
       'i'x3 : int32 x3 (12 bytes) - epoch_frac_ps, doppler, snr
       '4s'  : [4]byte  (4 bytes)  - Signal code string
       'i'   : int32    (4 bytes)  - Logical broadcast index (satellite)
+      'i'   : int32    (4 bytes)  - FDMA frequency channel number (fcn)
       '2s'  : [2]byte  (2 bytes)  - Constellation string
       'B'   : uint8    (1 byte)   - LLI flags
-      '17x' : Padding  (17 bytes) - trailing zeros
+      '13x' : Padding  (13 bytes) - trailing zeros
     """
     payload = struct.pack(
-        '<qqqiii4si2sB17x',
+        '<qqqiii4sii2sB13x',
         epoch_us,
         _scale(pseudorange, CODE_SCALE,    INT64),
         _scale(phase,       PHASE_SCALE,   INT64),
@@ -282,6 +289,7 @@ def generate_integrity_hash(
         _scale(snr,         SNR_SCALE,     INT32),
         signal_code,
         satellite,
+        INT32[0] if fcn is None else fcn,
         constellation,
         lli_flags & 0x07
     )
