@@ -40,7 +40,7 @@ The hash is **not** sensitive to:
 - RINEX header metadata, file format, or software version
 - Applied bias corrections (DCB, OSB) recorded outside the canonical fields
 - `station_id` — excluded from the row payload; availability bins are already scoped per station
-- Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `fcn`, `ssi`, `lock_time`
+- Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `ssi`, `lock_time`
 - Vendor-defined fields (see [Schema Extensibility](../../README.md#schema-extensibility))
 
 ## 2. Algorithm Specification
@@ -77,9 +77,10 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
 | `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
 | `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
-| `44–45`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
-| `46`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
-| `47–63`     | **Reserved**       | `[17]byte` | 17 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
+| `44–47`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
+| `48–49`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
+| `50`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
+| `51–63`     | **Reserved**       | `[13]byte` | 13 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
 
 ### 3.3 Measurement Encoding
 
