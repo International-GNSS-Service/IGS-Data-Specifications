@@ -36,7 +36,7 @@ This endpoint requires a valid OAuth 2.0 Bearer token (see [Authentication](../a
 
 **Constellation fields:** Request a bare lowercase constellation identifier (e.g., `g`) to return all nested fields for that system, or use dot notation for individual fields (e.g., `g.obs_count`, `e.satellites`).
 
-Supported constellation identifiers: `g` (GPS), `r` (GLONASS), `e` (Galileo), `c` (BeiDou), `j` (QZSS), `i` (NavIC), `s` (SBAS). See [Identifier Conventions](../../conventions.md).
+Supported constellation identifiers: `g` (GPS), `r` (GLONASS), `e` (Galileo), `c` (BeiDou), `j` (QZSS), `i` (NavIC), `s` (SBAS). See [Satellite Identifiers](../../conventions/satellite-identifiers.md).
 
 Per-constellation fields: `{constellation}.obs_count`, `{constellation}.slip_count`, `{constellation}.satellites`, `{constellation}.signals`
 

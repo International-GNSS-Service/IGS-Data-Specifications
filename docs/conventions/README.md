@@ -1,0 +1,8 @@
+# Conventions
+
+This section defines cross-cutting conventions shared by product schemas, web services, and protocols in this specification. Schemas and APIs reference these pages rather than redefining the same rules locally.
+
+| Convention                                        | Scope                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Satellite Identifiers](satellite-identifiers.md) | Canonical `constellation` and `satellite` identifiers, and normalization from RINEX SVIDs. |
+| [Vendor Identifiers](vendor-identifiers.md)       | Vendor tokens and reserved prefixes for vendor-defined extensions.                         |

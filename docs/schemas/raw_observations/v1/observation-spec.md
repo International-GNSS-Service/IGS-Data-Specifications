@@ -60,12 +60,12 @@ These fields define the specific target and signal of the measurement.
 
 | Field           | Type     | Required | Description                                                                                                                                                                   |
 | --------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Identifier Conventions](../../../conventions.md).                                                                                    |
-| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Identifier Conventions](../../../conventions.md).                                                                      |
+| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                                    |
+| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                      |
 | `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
 | `fcn`           | `int32`  | No       | Frequency Channel Number of an FDMA signal (e.g., GLONASS `-7` to `+6`). Populated for FDMA signals when it can be determined, since their phase and Doppler cannot be interpreted without it. Null for CDMA signals. See [The `fcn` Field](#the-fcn-field) below. |
 
-This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Identifier Conventions](../../../conventions.md).
+This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Satellite Identifiers](../../../conventions/satellite-identifiers.md).
 
 #### The `signal` Code
 
@@ -133,23 +133,9 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 | `lock_time`            | `float64` | No       | Continuous carrier-phase tracking lock time in seconds. Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
 | `epoch_flag`           | `uint8`   | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
 
-### 4.6 Missing, Invalid, and Zero Values
+### 4.6 Vendor-Defined Fields
 
-Null is the only representation of a missing value. Every field that is not required is nullable.
-
-These rules govern data exchanged in this schema, in any encoding this specification defines (e.g., Arrow, Parquet, Protobuf, or JSON). How an implementation represents values internally, in memory or in its own storage, is out of scope.
-
-- **Null** means the source did not report the value, or reported it as invalid.
-- **Zero is a value.** A value of `0.0` is exchanged as zero, never as null (`-0.0` is equal to `0.0`). Conversely, producers MUST NOT use zero, or any other sentinel value, to mean "not reported".
-- **Source markers become null.** Producers MUST convert a source format's missing or invalid markers to null. For example:
-  - RINEX: blank fields, and observations of `0.0`, which RINEX defines as missing. A blank or `0` signal strength indicator is a null `ssi`.
-  - RTCM MSM: the reserved invalid values of the measurement fields.
-  - SBF: "Do-Not-Use" values.
-- **Zero `code` and `snr` are invalid.** A pseudorange or carrier-to-noise density of `0.0` is not physically possible for a tracked signal. Producers MUST write such values as null.
-- **Non-finite values** (`NaN`, `+Inf`, `-Inf`) MUST NOT be exchanged. Producers write null instead.
-
-> [!NOTE]
-> _Because RINEX writes missing observations as `0.0`, a zero `phase` or `doppler` cannot be preserved when writing RINEX: it reads back as null._
+Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
 
 ---
 

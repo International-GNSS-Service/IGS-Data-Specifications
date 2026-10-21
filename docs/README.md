@@ -13,6 +13,10 @@ The specifications here are intended for:
 
 ## What's in This Site
 
+### [Conventions](conventions/README.md)
+
+Cross-cutting conventions shared by the schemas and web services, such as canonical constellation and satellite identifiers.
+
 ### [Product Schemas](schemas/README.md)
 
 Canonical definitions for how GNSS data is represented at rest and in transit. Schemas define field names, types, constraints, and versioning rules, and serve as the shared contract between services, pipelines, and clients.
