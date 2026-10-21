@@ -5,3 +5,4 @@ This section defines cross-cutting conventions shared by product schemas, web se
 | Convention                                        | Scope                                                                                      |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | [Satellite Identifiers](satellite-identifiers.md) | Canonical `constellation` and `satellite` identifiers, and normalization from RINEX SVIDs. |
+| [Vendor Identifiers](vendor-identifiers.md)       | Vendor tokens and reserved prefixes for vendor-defined extensions.                         |

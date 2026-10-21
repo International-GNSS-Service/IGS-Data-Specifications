@@ -40,6 +40,7 @@ The hash is **not** sensitive to:
 - Applied bias corrections (DCB, OSB) recorded outside the canonical fields
 - `station_id` — excluded from the row payload; availability bins are already scoped per station
 - Other [observation schema](./observation-spec.md) columns outside the payload: `epoch_flag`, `clock_offset`, `fcn`, `ssi`, `lock_time`
+- Vendor-defined fields (see [Schema Extensibility](../../README.md#schema-extensibility))
 
 ## 2. Algorithm Specification
 

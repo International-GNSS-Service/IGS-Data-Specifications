@@ -22,3 +22,5 @@ Each data product has its own specification covering request parameters, respons
 ## Implementation Notes
 
 Services are not required to implement every product, aspect, or representation. Each service declares what it supports through the [conformance endpoint](conformance.md#the-conformance-endpoint). See [Conformance](conformance.md) for how servers respond to requests for products, aspects, or representations they don't support.
+
+Services MAY also offer products, aspects, and query parameters that this specification does not define, using the reserved `x-{vendor}-` and `x_{vendor}_` prefixes. See [Vendor-Defined Products and Aspects](routing.md#vendor-defined-products-and-aspects).
