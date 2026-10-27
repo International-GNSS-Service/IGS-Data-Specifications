@@ -6,8 +6,8 @@ All compliant IGS web services MUST structure request URIs according to the rule
 
 All paths in this specification are **relative to a service root URL**. A compliant implementation MAY be deployed at a bare (sub)domain or mounted under an arbitrary sub-path prefix. Both of the following are valid deployments:
 
-- `https://igsws.example.com` — service root is the bare domain; `raw-observations/v1` is reached at `https://igsws.example.com/raw-observations/v1`.
-- `https://example.com/igs-ws` — service root is a sub-path; `raw-observations/v1` is reached at `https://example.com/igs-ws/raw-observations/v1`.
+- `https://igsws.example.com` — service root is the bare domain; `observations/v1` is reached at `https://igsws.example.com/observations/v1`.
+- `https://example.com/igs-ws` — service root is a sub-path; `observations/v1` is reached at `https://example.com/igs-ws/observations/v1`.
 
 Wherever this specification writes a path such as `/{product}/{version}`, that path is resolved **relative to the service root**. Clients MUST resolve these paths against the service root URL rather than assuming they are absolute paths on the host.
 
@@ -22,15 +22,15 @@ Deployments SHOULD publish their service root URL through out-of-band channels (
 
 **Examples:**
 
-- `GET /raw-observations/v1` — observation stream (default Arrow; RINEX, etc. per content negotiation).
-- `GET /raw-observations/v1/metadata` — runtime context for interpreting that payload (e.g., RINEX-header-equivalent fields).
-- `GET /raw-observations/v1/availability` — returns the spatio-temporal constellation/satellite/signal coverage of the raw observations.
-- `GET /raw-observations/v1/qa` — provides quality assessment metrics or reports for the delivered product (e.g., MP1/2, SNR statistics).
+- `GET /observations/v1` — observation stream (default Arrow; RINEX, etc. per content negotiation).
+- `GET /observations/v1/metadata` — runtime context for interpreting that payload (e.g., RINEX-header-equivalent fields).
+- `GET /observations/v1/availability` — returns the spatio-temporal constellation/satellite/signal coverage of the observations.
+- `GET /observations/v1/qa` — provides quality assessment metrics or reports for the delivered product (e.g., MP1/2, SNR statistics).
 - `GET /station-metadata/v1` — station sitelog / GeodesyML (or negotiated representation).
 
 ## Product Identifiers
 
-- **Product** (`{product}`) is a **globally unique** slug in **kebab-case** (e.g., `raw-observations`, `precise-orbits`, `station-metadata`). It names _what_ is being exchanged.
+- **Product** (`{product}`) is a **globally unique** slug in **kebab-case** (e.g., `observations`, `precise-orbits`, `station-metadata`). It names _what_ is being exchanged.
 - Products not defined by this specification use the reserved `x-{vendor}-` prefix (see [Vendor-Defined Products and Aspects](#vendor-defined-products-and-aspects)).
 
 ### Product Specifications
@@ -53,7 +53,7 @@ The specification defines **standard** supplementary aspects where they apply. T
 
 - **Scope:** The main content clients expect from the product (observations, orbits, positions, sitelogs, etc., per product definition).
 - **Format:** Defaults to columnar/binary representations (Apache Arrow) where applicable; MAY support JSON and/or legacy formats via content negotiation. For example:
-  - `GET /raw-observations/v1` MAY support RINEX via `Accept: application/vnd.igs.rinex; version=4`.
+  - `GET /observations/v1` MAY support RINEX via `Accept: application/vnd.igs.rinex; version=4`.
   - `GET /precise-orbits/v1` MAY support SP3 via `Accept: application/vnd.igs.sp3`.
   - See [Partial Content Negotiation](conformance.md#partial-content-negotiation-implementation-http-406).
 
@@ -66,7 +66,7 @@ Returns the "Runtime Context" required to physically interpret or process the **
 
 **Examples:**
 
-- `GET /raw-observations/v1/metadata` — antenna type, receiver firmware, etc. (RINEX-header-equivalent for the requested scope).
+- `GET /observations/v1/metadata` — antenna type, receiver firmware, etc. (RINEX-header-equivalent for the requested scope).
 - `GET /precise-orbits/v1/metadata` — Analysis Center (AC), terrestrial reference frame (e.g., IGS20), time system (e.g., GPST), PCO model (e.g., igs20.atx).
 - `GET /satellite-biases/v1/metadata` — AC, bias representation (e.g., OSB or DCB), clock datum reference signals, units (e.g., ns or cycles).
 - `GET /ac-positions/v1/metadata` — AC processing strategy, ocean tide loading model, reference frame (e.g., `IGS20`).
@@ -99,7 +99,7 @@ A data center MAY offer products, aspects, and query parameters that this specif
 
 - `GET /x-example-tdcp/v1` — a vendor-defined product offered by a data center with the vendor token `example`.
 - `GET /x-example-tdcp/v1/metadata` — the standard `/metadata` aspect of a vendor-defined product.
-- `GET /raw-observations/v1/x-example-tracking-status` — a vendor-defined aspect of the canonical `raw-observations` product.
+- `GET /observations/v1/x-example-tracking-status` — a vendor-defined aspect of the canonical `observations` product.
 
 ### Rules
 

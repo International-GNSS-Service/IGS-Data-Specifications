@@ -17,9 +17,9 @@ router = APIRouter()
 def get_conformance() -> ConformanceSchema:
     return ConformanceSchema(
         title="IGS Web Services",
-        conforms_to=["https://igs.org/spec/api/raw-observations/v1"],
+        conforms_to=["https://igs.org/spec/api/observations/v1"],
         limits={
-            "https://igs.org/spec/api/raw-observations/v1": {
+            "https://igs.org/spec/api/observations/v1": {
                 "max_epochs": 115200,
                 "max_stations": 1,
             }

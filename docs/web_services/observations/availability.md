@@ -1,6 +1,6 @@
-# Raw Observations Availability Endpoint
+# Observations Availability Endpoint
 
-**Product:** `raw-observations` · **Aspect:** `availability` · **Path:** `GET /raw-observations/v1/availability`
+**Product:** `observations` · **Aspect:** `availability` · **Path:** `GET /observations/v1/availability`
 
 ## Overview
 
@@ -11,7 +11,7 @@ This is the primary endpoint used by sync clients to discover discrepancies befo
 ## Endpoint
 
 ```
-GET /{service-root}/raw-observations/v1/availability
+GET /{service-root}/observations/v1/availability
 ```
 
 ## Authentication
@@ -53,7 +53,7 @@ Negotiated via the `Accept` header:
 
 ## Response Schema
 
-Responses conform to the [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md). Each record covers a time bin at the requested `resolution` and includes the distinct constellations, satellites, and signals present and an aggregated xxHash64 fingerprint used for sync verification (see [Integrity Hash Specification](../../schemas/raw_observations/v1/integrity-hash.md)).
+Responses conform to the [Availability Schema](../../schemas/observations/v1/availability-spec.md). Each record covers a time bin at the requested `resolution` and includes the distinct constellations, satellites, and signals present and an aggregated xxHash64 fingerprint used for sync verification (see [Integrity Hash Specification](../../schemas/observations/v1/integrity-hash.md)).
 
 ## Errors
 
@@ -65,7 +65,7 @@ Responses conform to the [Availability Schema](../../schemas/raw_observations/v1
 
 ## Related
 
-- [Observations endpoint](raw_observations.md) — retrieve the underlying observation data
-- [Availability Schema](../../schemas/raw_observations/v1/availability-spec.md) — full field definitions
-- [Integrity Hash Specification](../../schemas/raw_observations/v1/integrity-hash.md) — canonical hash algorithm embedded in availability records
+- [Observations endpoint](observations.md) — retrieve the underlying observation data
+- [Availability Schema](../../schemas/observations/v1/availability-spec.md) — full field definitions
+- [Integrity Hash Specification](../../schemas/observations/v1/integrity-hash.md) — canonical hash algorithm embedded in availability records
 - [Synchronization Protocol](../../sync-protocol.md) — how the integrity hash column drives federated reconciliation

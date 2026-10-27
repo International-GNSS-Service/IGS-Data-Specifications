@@ -1,17 +1,17 @@
-# Raw Observations Endpoint
+# Observations Endpoint
 
-**Product:** `raw-observations` · **Path:** `GET /raw-observations/v1`
+**Product:** `observations` · **Path:** `GET /observations/v1`
 
 ## Overview
 
-The primary product endpoint for the `raw-observations` product returns GNSS measurement data for a single station and time window. It is the normative interchange for high-fidelity RF measurements and receiver-reported health flags.
+The primary product endpoint for the `observations` product returns GNSS measurement data for a single station and time window. It is the normative interchange for high-fidelity RF measurements and receiver-reported health flags.
 
 Responses default to Apache Arrow IPC (columnar streaming). Clients MAY request Apache Parquet or RINEX (versions 2, 3, or 4) via the HTTP `Accept` header.
 
 ## Endpoint
 
 ```
-GET /{service-root}/raw-observations/v1
+GET /{service-root}/observations/v1
 ```
 
 All filtering is via query parameters. Dynamic path variables are not permitted (see [Routing Protocol](../routing.md)).
@@ -49,7 +49,7 @@ Negotiated via the `Accept` header:
 
 ## Response Schema
 
-Columnar responses conform to the [Raw Observations Schema](../../schemas/raw_observations/v1/observation-spec.md). Each row represents a single observation — one signal measurement for one satellite at one epoch.
+Columnar responses conform to the [Observations Schema](../../schemas/observations/v1/observation-spec.md). Each row represents a single observation — one signal measurement for one satellite at one epoch.
 
 ## Errors
 

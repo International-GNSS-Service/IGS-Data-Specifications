@@ -31,13 +31,13 @@ project:
     - file: schemas/README.md
       title: Product Schemas
       children:
-        - file: schemas/raw_observations/v1/observation-spec.md
-          title: Raw Observations
+        - file: schemas/observations/v1/observation-spec.md
+          title: Observations
           children:
-            - file: schemas/raw_observations/v1/availability-spec.md
+            - file: schemas/observations/v1/availability-spec.md
               title: Availability
               children:
-                - file: schemas/raw_observations/v1/integrity-hash.md
+                - file: schemas/observations/v1/integrity-hash.md
                   title: Integrity Hash
     - title: Web Services
       children:
@@ -56,10 +56,10 @@ project:
               title: Routing
             - file: web_services/versioning.md
               title: Versioning
-        - file: web_services/raw_observations/raw_observations.md
-          title: Raw Observations
+        - file: web_services/observations/observations.md
+          title: Observations
           children:
-            - file: web_services/raw_observations/availability.md
+            - file: web_services/observations/availability.md
               title: Availability
     - file: sync-protocol.md
       title: Synchronization Protocol

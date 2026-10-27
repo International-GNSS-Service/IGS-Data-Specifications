@@ -18,19 +18,19 @@ The specifications in this section should be treated as the **canonical definiti
 
 This repository includes the following schema specifications:
 
-### Raw Observations
+### Observations
 
-- [Observation Specification](./raw_observations/v1/observation-spec.md)
+- [Observation Specification](./observations/v1/observation-spec.md)
 
   Defines the schema for **GNSS observation data**, including timestamps, satellite identifiers, and measurement types.
 
-  `GET /raw-observations/v1` - [API endpoint](../web_services/raw_observations/raw_observations.md)
+  `GET /observations/v1` - [API endpoint](../web_services/observations/observations.md)
 
-- [Observation Availability Specification](./raw_observations/v1/availability-spec.md)
+- [Observation Availability Specification](./observations/v1/availability-spec.md)
 
   Describes the structure used to represent **data availability for stations across time ranges**, allowing clients to determine whether observation data exists for a given station and period.
 
-  `GET /raw-observations/v1/availability` - [API endpoint](../web_services/raw_observations/availability.md)
+  `GET /observations/v1/availability` - [API endpoint](../web_services/observations/availability.md)
 
 ---
 
