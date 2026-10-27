@@ -24,7 +24,7 @@ Deployments SHOULD publish their service root URL through out-of-band channels (
 
 - `GET /observations/v1` — observation stream (default Arrow; RINEX, etc. per content negotiation).
 - `GET /observations/v1/metadata` — runtime context for interpreting that payload (e.g., RINEX-header-equivalent fields).
-- `GET /observations/v1/availability` — returns the spatio-temporal constellation/satellite/signal coverage of the observations.
+- `GET /observations/v1/station-availability` — returns the spatio-temporal coverage of the observations per station and time bin; finer grains are served by `constellation-availability`, `satellite-availability`, `signal-availability`, and `satellite-signal-availability`.
 - `GET /observations/v1/qa` — provides quality assessment metrics or reports for the delivered product (e.g., MP1/2, SNR statistics).
 - `GET /station-metadata/v1` — station sitelog / GeodesyML (or negotiated representation).
 
@@ -71,9 +71,9 @@ Returns the "Runtime Context" required to physically interpret or process the **
 - `GET /satellite-biases/v1/metadata` — AC, bias representation (e.g., OSB or DCB), clock datum reference signals, units (e.g., ns or cycles).
 - `GET /ac-positions/v1/metadata` — AC processing strategy, ocean tide loading model, reference frame (e.g., `IGS20`).
 
-### `/availability` Aspect
+### `/{grain}-availability` Aspects
 
-Returns the spatio-temporal inventory for the requested product (when applicable).
+Return the spatio-temporal availability of the requested product (when applicable). A product registers one availability aspect per grain, named after the grain, `/{grain}-availability` (e.g., `/observations/v1/station-availability` or `/observations/v1/satellite-signal-availability`), each serving that grain's tables at a requested bin duration.
 
 - **Scope:** Discovery and presence verification (e.g., "when did station X begin supporting multi-constellation for this product?").
 - **Format:** Defaults to columnar/binary representations (Apache Arrow) but MAY support JSON via content negotiation.
