@@ -26,7 +26,7 @@ This schema defines the canonical observation data model. To maintain reproducib
 
 ### What This Schema Covers:
 
-- **Raw Observations:** The complete scientific payload (pseudorange, carrier phase, Doppler, SNR) with all receiver-reported health flags, stored in a long columnar format at the individual epoch-satellite-signal grain.
+- **Observations:** The complete scientific payload (pseudorange, carrier phase, Doppler, SNR) with all receiver-reported health flags, stored in a long columnar format at the individual epoch-satellite-signal grain.
 
 ### What This Schema Does NOT Cover:
 

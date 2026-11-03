@@ -36,7 +36,7 @@ class ObservationProperty(str, Enum):
 Signal = Annotated[str, StringConstraints(min_length=2, max_length=2)]
 
 
-router = APIRouter(tags=["raw_observations"])
+router = APIRouter(tags=["observations"])
 
 
 @router.get(

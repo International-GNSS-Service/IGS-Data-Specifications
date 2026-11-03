@@ -23,7 +23,7 @@ Every compliant IGS Web Services node MUST implement `GET /conformance` (relativ
 {
   "title": "Example Data Center IGS Web Services",
   "conforms_to": [
-    "https://igs.org/spec/api/raw-observations/v1",
+    "https://igs.org/spec/api/observations/v1",
     "https://igs.org/spec/api/ac-positions/v1",
     "https://igs.org/spec/api/high-rate-positions/vnext"
   ]
@@ -52,13 +52,13 @@ A vendor-defined contract MAY have an entry in `limits`, keyed by its `conforms_
 {
   "title": "Example Data Center IGS Web Services",
   "conforms_to": [
-    "https://igs.org/spec/api/raw-observations/v1",
-    "https://example.org/spec/api/raw-observations/v1/x-example-tracking-status",
+    "https://igs.org/spec/api/observations/v1",
+    "https://example.org/spec/api/observations/v1/x-example-tracking-status",
     "https://example.org/spec/api/x-example-tdcp/v1",
     "https://example.org/spec/api/x-example-tdcp/v1/metadata"
   ],
   "limits": {
-    "https://igs.org/spec/api/raw-observations/v1": {
+    "https://igs.org/spec/api/observations/v1": {
       "max_epochs": 115200,
       "max_stations": 1
     },

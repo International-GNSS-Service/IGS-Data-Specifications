@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-This document defines the normative mechanism for comparing and synchronizing GNSS data across the federated IGS network. It leverages the pre-aggregated metrics defined in the [Availability Schema](schemas/raw_observations/v1/availability-spec.md) including the [Integrity Hash](schemas/raw_observations/v1/integrity-hash.md) to detect discrepancies efficiently.
+This document defines the normative mechanism for comparing and synchronizing GNSS data across the federated IGS network. It leverages the pre-aggregated metrics defined in the [Availability Schema](schemas/observations/v1/availability-spec.md) including the [Integrity Hash](schemas/observations/v1/integrity-hash.md) to detect discrepancies efficiently.
 
 ## 2. Network Topology & Authority
 
@@ -26,7 +26,7 @@ Agents MUST evaluate both fields. Evaluating the hash without the observation co
 
 ## 4. The Drill-Down Workflow
 
-To synchronize historical periods, agents perform an $O(\log N)$ search to localize discrepancies. A sync agent retrieves the remote state via the IGS Web Services (e.g., `GET /raw-observations/v1/availability`). To retrieve its local state, the agent MAY natively query its local database or execute a symmetrical HTTP request against its own `.../availability` endpoint.
+To synchronize historical periods, agents perform an $O(\log N)$ search to localize discrepancies. A sync agent retrieves the remote state via the IGS Web Services (e.g., `GET /observations/v1/availability`). To retrieve its local state, the agent MAY natively query its local database or execute a symmetrical HTTP request against its own `.../availability` endpoint.
 
 ### 4.1 The Recursive Resolution Loop
 
@@ -48,11 +48,11 @@ The recursion terminates at the schema's pre-materialized base grain (typically 
 The agent flags the mismatched base bin(s) as corrupted. Because automated blind overwrites are forbidden across the federation, remediation requires an explicit operational policy. Administrators or automated pipelines resolve the conflict via one of two approved paths:
 
 - **Path A (Absolute Ground Truth):** The node re-downloads and re-parses the raw receiver telemetry file (e.g., T0x, SBF, raw RINEX) covering that specific time window to reconstruct the data from the instrument source.
-- **Path B (Explicit Peer Trust):** If the node operator has configured a policy to explicitly trust the remote peer for this station or conflict, the agent retrieves the corrected data directly from the peer's primary product endpoint (e.g., `GET /raw-observations/v1`). To maximize recovery speed and eliminate parsing overhead, this transfer SHOULD negotiate a columnar binary representation (e.g., Apache Arrow) to directly overwrite the corrupted local bin.
+- **Path B (Explicit Peer Trust):** If the node operator has configured a policy to explicitly trust the remote peer for this station or conflict, the agent retrieves the corrected data directly from the peer's primary product endpoint (e.g., `GET /observations/v1`). To maximize recovery speed and eliminate parsing overhead, this transfer SHOULD negotiate a columnar binary representation (e.g., Apache Arrow) to directly overwrite the corrupted local bin.
 
 ## 5. Discrepancy Diagnostics
 
-When an `integrity_hash` conflict is localized, agents SHOULD utilize the supplementary fields within the [Availability Schema](schemas/raw_observations/v1/availability-spec.md) to diagnose the root cause:
+When an `integrity_hash` conflict is localized, agents SHOULD utilize the supplementary fields within the [Availability Schema](schemas/observations/v1/availability-spec.md) to diagnose the root cause:
 
 - **`obs_count` Mismatch:** Indicates structural data loss (e.g., dropped epochs, filtered rows, or failed parsing).
 - **`obs_count` Matches:** Indicates value corruption (e.g., floating-point truncation, incorrect scaling) rather than missing telemetry.

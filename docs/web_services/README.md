@@ -12,10 +12,10 @@ Cross-cutting concerns — routing, authentication, conformance, errors, request
 
 Each data product has its own specification covering request parameters, response schema, and available aspect endpoints.
 
-### Raw Observations
+### Observations
 
-- **[Observations endpoint](raw_observations/raw_observations.md)** — `GET /raw-observations/v1` — retrieve GNSS observation records for a station and time window
-- **[Availability endpoint](raw_observations/availability.md)** — `GET /raw-observations/v1/availability` — query data coverage and aggregated integrity hashes without fetching observations
+- **[Observations endpoint](observations/observations.md)** — `GET /observations/v1` — retrieve GNSS observation records for a station and time window
+- **[Availability endpoint](observations/availability.md)** — `GET /observations/v1/availability` — query data coverage and aggregated integrity hashes without fetching observations
 
 ---
 

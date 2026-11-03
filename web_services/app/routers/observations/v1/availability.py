@@ -64,7 +64,7 @@ class AvailabilityProperty(str, Enum):
     i_signals = "i.signals"
 
 
-router = APIRouter(tags=["raw_observations"])
+router = APIRouter(tags=["observations"])
 
 
 @router.get(

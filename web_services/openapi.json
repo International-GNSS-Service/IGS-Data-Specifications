@@ -58,14 +58,14 @@
                 }
             }
         },
-        "/raw-observations/v1": {
+        "/observations/v1": {
             "get": {
                 "tags": [
-                    "raw_observations"
+                    "observations"
                 ],
                 "summary": "Get GNSS observations for a specific station",
                 "description": "Fetches a time-bounded stream of GNSS observations for a single station.\nSupports Apache Arrow streaming, Apache Parquet as well as RINEX generation via HTTP Content Negotiation (`Accept` header).",
-                "operationId": "get_observations_raw_observations_v1_get",
+                "operationId": "get_observations_observations_v1_get",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -278,14 +278,14 @@
                 }
             }
         },
-        "/raw-observations/v1/availability": {
+        "/observations/v1/availability": {
             "get": {
                 "tags": [
-                    "raw_observations"
+                    "observations"
                 ],
                 "summary": "Query GNSS observation availability",
                 "description": "Fetches a time-bounded availability index at a specified temporal resolution.\nUsed for network-wide data discovery and machine-to-machine data center synchronization.",
-                "operationId": "get_observation_availability_raw_observations_v1_availability_get",
+                "operationId": "get_observation_availability_observations_v1_availability_get",
                 "security": [
                     {
                         "HTTPBearer": []
