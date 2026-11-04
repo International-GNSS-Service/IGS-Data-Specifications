@@ -28,11 +28,15 @@ Typical use cases include:
 
 The API exposes three main resource groups:
 
-| Resource                        | Description                                         |
-| ------------------------------- | --------------------------------------------------- |
-| `/station-metadata/v1`          | GNSS station metadata                               |
-| `/observations/v1`              | GNSS observation records                            |
-| `/observations/v1/availability` | Observation availability per station and time range |
+| Resource                                         | Description                                       |
+| ------------------------------------------------ | ------------------------------------------------- |
+| `/station-metadata/v1`                           | GNSS station metadata                             |
+| `/observations/v1`                               | GNSS observation records                          |
+| `/observations/v1/station-availability`          | Observation availability per station and time bin |
+| `/observations/v1/constellation-availability`    | Observation availability per constellation        |
+| `/observations/v1/satellite-availability`        | Observation availability per satellite            |
+| `/observations/v1/signal-availability`           | Observation availability per signal               |
+| `/observations/v1/satellite-signal-availability` | Observation availability per satellite signal     |
 
 ## Installation
 

@@ -15,7 +15,7 @@ Each data product has its own specification covering request parameters, respons
 ### Observations
 
 - **[Observations endpoint](observations/observations.md)** — `GET /observations/v1` — retrieve GNSS observation records for a station and time window
-- **[Availability endpoint](observations/availability.md)** — `GET /observations/v1/availability` — query data coverage and aggregated integrity hashes without fetching observations
+- **[Availability endpoints](observations/availability.md)** — `GET /observations/v1/station-availability` and its finer-grained variants — query data coverage and aggregated integrity hashes without fetching observations
 
 ---
 

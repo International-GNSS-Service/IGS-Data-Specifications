@@ -62,7 +62,7 @@ Columnar responses conform to the [Observations Schema](../../schemas/observatio
 
 ## Related
 
-- [Availability endpoint](availability.md) — query coverage and integrity hashes without fetching observations
+- [Availability endpoints](availability.md) — query coverage and integrity hashes without fetching observations
 - [Routing](../routing.md) — URL structure and supplementary aspects
 - [Authentication](../auth.md) — OAuth 2.0 Bearer tokens
 - [Product Schemas](../../schemas/README.md) — registered aspects for this product
