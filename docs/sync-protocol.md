@@ -42,7 +42,7 @@ The agent compares the `BIT_XOR(integrity_hash)` and `SUM(observation_count)` fo
 The agent divides the mismatched timespan(s) into smaller bins (e.g., splitting a month into days, or a day into hours) and queries availability. It compares the aggregates to isolate which specific bin(s) contain the mismatch. The agent repeats this subdivision recursively on any failing block until reaching the shortest bin duration both peers hold.
 
 **Step 3: Localize the Base Leaves**
-The recursion terminates at the shortest bin duration both peers can produce (`5m`, `1h`, or `1d`; see [Availability Schema §10](schemas/observations/v1/availability-spec.md#10-synchronization)). The agent evaluates these base bins to pinpoint the exact, minimal temporal window(s) containing the corruption.
+The recursion terminates at the shortest bin duration both peers can produce (`5m`, `1h`, or `1d`; see [Availability Schema §9](schemas/observations/v1/availability-spec.md#9-synchronization)). The agent evaluates these base bins to pinpoint the exact, minimal temporal window(s) containing the corruption.
 
 Within a mismatched base bin, the agent MAY narrow the discrepancy further by comparing the same two fields at the finer grains, in turn: `constellation_availability`, then `satellite_availability` or `signal_availability`, then `satellite_signal_availability`, at the same bin duration. Narrowing stops at the finest grain both peers hold. Each step restricts the next query to the mismatched rows, so the agent can isolate the affected satellite signals before any observations are transferred.
 
@@ -54,7 +54,7 @@ The agent flags the mismatched base bin(s) as corrupted. Because automated blind
 
 ## 5. Discrepancy Diagnostics
 
-When an `integrity_hash` conflict is localized, agents SHOULD utilize the required intrinsic fields within the [Availability Schema](schemas/observations/v1/availability-spec.md) to diagnose the root cause:
+When an `integrity_hash` conflict is localized, agents SHOULD utilize the required fields within the [Availability Schema](schemas/observations/v1/availability-spec.md) to diagnose the root cause:
 
 - **`observation_count` Mismatch:** Indicates structural data loss (e.g., dropped epochs, filtered rows, or failed parsing).
 - **`observation_count` Matches:** Indicates value corruption (e.g., floating-point truncation, incorrect scaling) rather than missing telemetry.

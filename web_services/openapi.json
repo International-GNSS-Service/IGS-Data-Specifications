@@ -1220,8 +1220,7 @@
                     "tracked_signals",
                     "integrity_hash",
                     "satellite_epoch_count",
-                    "satellites_per_epoch",
-                    "expected_satellite_epoch_count"
+                    "satellites_per_epoch"
                 ],
                 "title": "ConstellationAvailabilityProperty"
             },
@@ -1394,9 +1393,7 @@
                     "first_epoch",
                     "last_epoch",
                     "tracked_signals",
-                    "integrity_hash",
-                    "expected_epoch_count",
-                    "elevation"
+                    "integrity_hash"
                 ],
                 "title": "SatelliteAvailabilityProperty"
             },
@@ -1412,8 +1409,7 @@
                     "integrity_hash",
                     "doppler_count",
                     "snr_count",
-                    "snr",
-                    "expected_observation_count"
+                    "snr"
                 ],
                 "title": "SatelliteSignalAvailabilityProperty"
             },
@@ -1431,8 +1427,7 @@
                     "integrity_hash",
                     "doppler_count",
                     "snr_count",
-                    "snr",
-                    "expected_observation_count"
+                    "snr"
                 ],
                 "title": "SignalAvailabilityProperty"
             },
@@ -1446,9 +1441,7 @@
                     "last_epoch",
                     "tracked_constellations",
                     "integrity_hash",
-                    "satellites_per_epoch",
-                    "nominal_interval_s",
-                    "expected_epoch_count"
+                    "satellites_per_epoch"
                 ],
                 "title": "StationAvailabilityProperty"
             },
