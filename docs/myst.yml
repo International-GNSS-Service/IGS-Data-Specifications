@@ -16,7 +16,6 @@ project:
   copyright: "2026"
   open_access: true
   license: CC-BY-4.0
-
   # Don't execute notebooks at build time
   jupyter: false
   toc:
@@ -56,11 +55,11 @@ project:
               title: Routing
             - file: web_services/versioning.md
               title: Versioning
-        - file: web_services/observations/observations.md
-          title: Observations
-          children:
-            - file: web_services/observations/availability.md
-              title: Availability
+            - file: web_services/observations/observations.md
+              title: Observations
+              children:
+                - file: web_services/observations/availability.md
+                  title: Availability
     - file: sync-protocol.md
       title: Synchronization Protocol
     - file: software/README.md
