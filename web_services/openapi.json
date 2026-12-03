@@ -278,14 +278,14 @@
                 }
             }
         },
-        "/observations/v1/availability": {
+        "/observations/v1/station-availability": {
             "get": {
                 "tags": [
                     "observations"
                 ],
-                "summary": "Query GNSS observation availability",
-                "description": "Fetches a time-bounded availability index at a specified temporal resolution.\nUsed for network-wide data discovery and machine-to-machine data center synchronization.",
-                "operationId": "get_observation_availability_observations_v1_availability_get",
+                "summary": "Query GNSS observation availability per station",
+                "description": "Fetches station-grain availability rows at a specified bin duration.\nUsed for network-wide data discovery and as the root of data center synchronization.",
+                "operationId": "get_station_availability_observations_v1_station_availability_get",
                 "security": [
                     {
                         "HTTPBearer": []
@@ -298,19 +298,12 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/components/schemas/Resolution",
-                            "description": "The temporal resolution of the returned availability data.",
-                            "examples": {
-                                "daily": {
-                                    "summary": "Daily resolution",
-                                    "value": "1d"
-                                },
-                                "hourly": {
-                                    "summary": "Hourly resolution",
-                                    "value": "1h"
-                                }
-                            }
+                            "description": "Bin duration of the returned rows.",
+                            "examples": [
+                                "1d"
+                            ]
                         },
-                        "description": "The temporal resolution of the returned availability data."
+                        "description": "Bin duration of the returned rows."
                     },
                     {
                         "name": "start_datetime",
@@ -320,10 +313,12 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "Inclusive start of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-24T00:00:00Z"
+                            ],
                             "title": "Start Datetime"
                         },
-                        "description": "Inclusive start of the query time window (GPS Time).",
-                        "example": "2026-02-24T00:00:00Z"
+                        "description": "Inclusive start of the query time window (GPS Time)."
                     },
                     {
                         "name": "end_datetime",
@@ -333,10 +328,12 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "Exclusive end of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-25T00:00:00Z"
+                            ],
                             "title": "End Datetime"
                         },
-                        "description": "Exclusive end of the query time window (GPS Time).",
-                        "example": "2026-02-24T12:00:00Z"
+                        "description": "Exclusive end of the query time window (GPS Time)."
                     },
                     {
                         "name": "station_id",
@@ -354,10 +351,10 @@
                                     "type": "null"
                                 }
                             ],
-                            "description": "Array of 9-character IGS station identifiers.",
+                            "description": "9-character IGS station identifiers. Omit to query across all stations.",
                             "title": "Station Id"
                         },
-                        "description": "Array of 9-character IGS station identifiers."
+                        "description": "9-character IGS station identifiers. Omit to query across all stations."
                     },
                     {
                         "name": "properties",
@@ -368,22 +365,22 @@
                                 {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/AvailabilityProperty"
+                                        "$ref": "#/components/schemas/StationAvailabilityProperty"
                                     }
                                 },
                                 {
                                     "type": "null"
                                 }
                             ],
-                            "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellations`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `g`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `g.obs_count`).\n\n**Example:** `?properties=epoch_count,g.obs_count,e.satellites`\n",
+                            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
                             "title": "Properties"
                         },
-                        "description": "\nChoose which metric fields to return.\n\n* **Identity Dimensions:** `station_id`, `time_bin` are always returned.\n\n* **Root Fields:** `epoch_count`, `expected_epoch_count`, `obs_count`, `slip_count`, `constellations`, `integrity_hash`.\n\n* **Constellation-specific fields:**\n    * Requesting a bare constellation (e.g., `g`) returns all nested fields for that constellation.\n    * Use dot notation to request individual fields (e.g., `g.obs_count`).\n\n**Example:** `?properties=epoch_count,g.obs_count,e.satellites`\n"
+                        "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful retrieval of availability data.",
+                        "description": "Successful retrieval of availability rows.",
                         "content": {
                             "application/json": {
                                 "schema": {}
@@ -393,6 +390,737 @@
                     },
                     "413": {
                         "description": "Payload Too Large."
+                    },
+                    "501": {
+                        "description": "The data center does not implement this aspect."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/observations/v1/constellation-availability": {
+            "get": {
+                "tags": [
+                    "observations"
+                ],
+                "summary": "Query GNSS observation availability per constellation",
+                "description": "Fetches constellation-grain availability rows at a specified bin duration.",
+                "operationId": "get_constellation_availability_observations_v1_constellation_availability_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/Resolution",
+                            "description": "Bin duration of the returned rows.",
+                            "examples": [
+                                "1d"
+                            ]
+                        },
+                        "description": "Bin duration of the returned rows."
+                    },
+                    {
+                        "name": "start_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Inclusive start of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-24T00:00:00Z"
+                            ],
+                            "title": "Start Datetime"
+                        },
+                        "description": "Inclusive start of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "end_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Exclusive end of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-25T00:00:00Z"
+                            ],
+                            "title": "End Datetime"
+                        },
+                        "description": "Exclusive end of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "station_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "9-character IGS station identifiers. Omit to query across all stations.",
+                            "title": "Station Id"
+                        },
+                        "description": "9-character IGS station identifiers. Omit to query across all stations."
+                    },
+                    {
+                        "name": "constellations",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Constellation"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Constellations to include.",
+                            "examples": [
+                                [
+                                    "G"
+                                ]
+                            ],
+                            "title": "Constellations"
+                        },
+                        "description": "Constellations to include."
+                    },
+                    {
+                        "name": "properties",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ConstellationAvailabilityProperty"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+                            "title": "Properties"
+                        },
+                        "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of availability rows.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.apache.arrow.stream": {}
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "501": {
+                        "description": "The data center does not implement this aspect."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/observations/v1/satellite-availability": {
+            "get": {
+                "tags": [
+                    "observations"
+                ],
+                "summary": "Query GNSS observation availability per satellite",
+                "description": "Fetches satellite-grain availability rows at a specified bin duration.",
+                "operationId": "get_satellite_availability_observations_v1_satellite_availability_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/Resolution",
+                            "description": "Bin duration of the returned rows.",
+                            "examples": [
+                                "1d"
+                            ]
+                        },
+                        "description": "Bin duration of the returned rows."
+                    },
+                    {
+                        "name": "start_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Inclusive start of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-24T00:00:00Z"
+                            ],
+                            "title": "Start Datetime"
+                        },
+                        "description": "Inclusive start of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "end_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Exclusive end of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-25T00:00:00Z"
+                            ],
+                            "title": "End Datetime"
+                        },
+                        "description": "Exclusive end of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "station_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "9-character IGS station identifiers. Omit to query across all stations.",
+                            "title": "Station Id"
+                        },
+                        "description": "9-character IGS station identifiers. Omit to query across all stations."
+                    },
+                    {
+                        "name": "constellations",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Constellation"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Constellations to include.",
+                            "examples": [
+                                [
+                                    "G"
+                                ]
+                            ],
+                            "title": "Constellations"
+                        },
+                        "description": "Constellations to include."
+                    },
+                    {
+                        "name": "satellites",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "integer"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Satellites to include.",
+                            "examples": [
+                                [
+                                    12
+                                ]
+                            ],
+                            "title": "Satellites"
+                        },
+                        "description": "Satellites to include."
+                    },
+                    {
+                        "name": "properties",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SatelliteAvailabilityProperty"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+                            "title": "Properties"
+                        },
+                        "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of availability rows.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.apache.arrow.stream": {}
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "501": {
+                        "description": "The data center does not implement this aspect."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/observations/v1/signal-availability": {
+            "get": {
+                "tags": [
+                    "observations"
+                ],
+                "summary": "Query GNSS observation availability per signal",
+                "description": "Fetches signal-grain availability rows at a specified bin duration.",
+                "operationId": "get_signal_availability_observations_v1_signal_availability_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/Resolution",
+                            "description": "Bin duration of the returned rows.",
+                            "examples": [
+                                "1d"
+                            ]
+                        },
+                        "description": "Bin duration of the returned rows."
+                    },
+                    {
+                        "name": "start_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Inclusive start of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-24T00:00:00Z"
+                            ],
+                            "title": "Start Datetime"
+                        },
+                        "description": "Inclusive start of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "end_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Exclusive end of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-25T00:00:00Z"
+                            ],
+                            "title": "End Datetime"
+                        },
+                        "description": "Exclusive end of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "station_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "9-character IGS station identifiers. Omit to query across all stations.",
+                            "title": "Station Id"
+                        },
+                        "description": "9-character IGS station identifiers. Omit to query across all stations."
+                    },
+                    {
+                        "name": "constellations",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Constellation"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Constellations to include.",
+                            "examples": [
+                                [
+                                    "G"
+                                ]
+                            ],
+                            "title": "Constellations"
+                        },
+                        "description": "Constellations to include."
+                    },
+                    {
+                        "name": "signals",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 2
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Signal codes to include, e.g., '1C'.",
+                            "examples": [
+                                [
+                                    "1C"
+                                ]
+                            ],
+                            "title": "Signals"
+                        },
+                        "description": "Signal codes to include, e.g., '1C'."
+                    },
+                    {
+                        "name": "properties",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SignalAvailabilityProperty"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+                            "title": "Properties"
+                        },
+                        "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of availability rows.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.apache.arrow.stream": {}
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "501": {
+                        "description": "The data center does not implement this aspect."
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/observations/v1/satellite-signal-availability": {
+            "get": {
+                "tags": [
+                    "observations"
+                ],
+                "summary": "Query GNSS observation availability per satellite signal",
+                "description": "Fetches satellite-signal-grain availability rows at a specified bin duration.\nThe finest grain; servers may require `station_id`.",
+                "operationId": "get_satellite_signal_availability_observations_v1_satellite_signal_availability_get",
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/Resolution",
+                            "description": "Bin duration of the returned rows.",
+                            "examples": [
+                                "1d"
+                            ]
+                        },
+                        "description": "Bin duration of the returned rows."
+                    },
+                    {
+                        "name": "start_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Inclusive start of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-24T00:00:00Z"
+                            ],
+                            "title": "Start Datetime"
+                        },
+                        "description": "Inclusive start of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "end_datetime",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Exclusive end of the query time window (GPS Time).",
+                            "examples": [
+                                "2026-02-25T00:00:00Z"
+                            ],
+                            "title": "End Datetime"
+                        },
+                        "description": "Exclusive end of the query time window (GPS Time)."
+                    },
+                    {
+                        "name": "station_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "9-character IGS station identifiers. Omit to query across all stations.",
+                            "title": "Station Id"
+                        },
+                        "description": "9-character IGS station identifiers. Omit to query across all stations."
+                    },
+                    {
+                        "name": "constellations",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Constellation"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Constellations to include.",
+                            "examples": [
+                                [
+                                    "G"
+                                ]
+                            ],
+                            "title": "Constellations"
+                        },
+                        "description": "Constellations to include."
+                    },
+                    {
+                        "name": "satellites",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "integer"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Satellites to include.",
+                            "examples": [
+                                [
+                                    12
+                                ]
+                            ],
+                            "title": "Satellites"
+                        },
+                        "description": "Satellites to include."
+                    },
+                    {
+                        "name": "signals",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 2
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Signal codes to include, e.g., '1C'.",
+                            "examples": [
+                                [
+                                    "1C"
+                                ]
+                            ],
+                            "title": "Signals"
+                        },
+                        "description": "Signal codes to include, e.g., '1C'."
+                    },
+                    {
+                        "name": "properties",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SatelliteSignalAvailabilityProperty"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+                            "title": "Properties"
+                        },
+                        "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful retrieval of availability rows.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.apache.arrow.stream": {}
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large."
+                    },
+                    "501": {
+                        "description": "The data center does not implement this aspect."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -428,53 +1156,6 @@
     },
     "components": {
         "schemas": {
-            "AvailabilityProperty": {
-                "type": "string",
-                "enum": [
-                    "epoch_count",
-                    "expected_epoch_count",
-                    "obs_count",
-                    "slip_count",
-                    "constellations",
-                    "integrity_hash",
-                    "g",
-                    "r",
-                    "e",
-                    "c",
-                    "j",
-                    "i",
-                    "s",
-                    "g.obs_count",
-                    "g.slip_count",
-                    "g.satellites",
-                    "g.signals",
-                    "r.obs_count",
-                    "r.slip_count",
-                    "r.satellites",
-                    "r.signals",
-                    "e.obs_count",
-                    "e.slip_count",
-                    "e.satellites",
-                    "e.signals",
-                    "c.obs_count",
-                    "c.slip_count",
-                    "c.satellites",
-                    "c.signals",
-                    "j.obs_count",
-                    "j.slip_count",
-                    "j.satellites",
-                    "j.signals",
-                    "s.obs_count",
-                    "s.slip_count",
-                    "s.satellites",
-                    "s.signals",
-                    "i.obs_count",
-                    "i.slip_count",
-                    "i.satellites",
-                    "i.signals"
-                ],
-                "title": "AvailabilityProperty"
-            },
             "ConformanceSchema": {
                 "properties": {
                     "title": {
@@ -526,6 +1207,23 @@
                     "S"
                 ],
                 "title": "Constellation"
+            },
+            "ConstellationAvailabilityProperty": {
+                "type": "string",
+                "enum": [
+                    "epoch_count",
+                    "observation_count",
+                    "loss_of_lock_count",
+                    "first_epoch",
+                    "last_epoch",
+                    "tracked_satellites",
+                    "tracked_signals",
+                    "integrity_hash",
+                    "satellite_epoch_count",
+                    "satellites_per_epoch",
+                    "expected_satellite_epoch_count"
+                ],
+                "title": "ConstellationAvailabilityProperty"
             },
             "HTTPValidationError": {
                 "properties": {
@@ -683,10 +1381,76 @@
                 "enum": [
                     "5m",
                     "1h",
-                    "1d",
-                    "1mo"
+                    "1d"
                 ],
                 "title": "Resolution"
+            },
+            "SatelliteAvailabilityProperty": {
+                "type": "string",
+                "enum": [
+                    "epoch_count",
+                    "observation_count",
+                    "loss_of_lock_count",
+                    "first_epoch",
+                    "last_epoch",
+                    "tracked_signals",
+                    "integrity_hash",
+                    "expected_epoch_count",
+                    "elevation"
+                ],
+                "title": "SatelliteAvailabilityProperty"
+            },
+            "SatelliteSignalAvailabilityProperty": {
+                "type": "string",
+                "enum": [
+                    "observation_count",
+                    "code_count",
+                    "phase_count",
+                    "loss_of_lock_count",
+                    "first_epoch",
+                    "last_epoch",
+                    "integrity_hash",
+                    "doppler_count",
+                    "snr_count",
+                    "snr",
+                    "expected_observation_count"
+                ],
+                "title": "SatelliteSignalAvailabilityProperty"
+            },
+            "SignalAvailabilityProperty": {
+                "type": "string",
+                "enum": [
+                    "epoch_count",
+                    "observation_count",
+                    "code_count",
+                    "phase_count",
+                    "loss_of_lock_count",
+                    "first_epoch",
+                    "last_epoch",
+                    "tracked_satellites",
+                    "integrity_hash",
+                    "doppler_count",
+                    "snr_count",
+                    "snr",
+                    "expected_observation_count"
+                ],
+                "title": "SignalAvailabilityProperty"
+            },
+            "StationAvailabilityProperty": {
+                "type": "string",
+                "enum": [
+                    "epoch_count",
+                    "observation_count",
+                    "loss_of_lock_count",
+                    "first_epoch",
+                    "last_epoch",
+                    "tracked_constellations",
+                    "integrity_hash",
+                    "satellites_per_epoch",
+                    "nominal_interval_s",
+                    "expected_epoch_count"
+                ],
+                "title": "StationAvailabilityProperty"
             },
             "ValidationError": {
                 "properties": {

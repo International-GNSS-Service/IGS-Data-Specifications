@@ -28,9 +28,9 @@ This repository includes the following schema specifications:
 
 - [Observation Availability Specification](./observations/v1/availability-spec.md)
 
-  Describes the structure used to represent **data availability for stations across time ranges**, allowing clients to determine whether observation data exists for a given station and period.
+  Describes the tables used to represent **what observation data exists** for each station and time bin, by constellation, satellite, signal, and satellite signal, and how fit it is for a given purpose, allowing clients to discover data and data centers to synchronize it without transferring observations.
 
-  `GET /observations/v1/availability` - [API endpoint](../web_services/observations/availability.md)
+  `GET /observations/v1/station-availability` (and `constellation-`, `satellite-`, `signal-`, `satellite-signal-availability`) - [API endpoints](../web_services/observations/availability.md)
 
 ---
 

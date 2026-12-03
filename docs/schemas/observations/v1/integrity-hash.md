@@ -10,7 +10,7 @@ To enable trustless, high-speed synchronization across the IGS network, data cen
 
 To transition from opaque file-level management to true data interoperability, we define a row-level "fingerprint" that hashes both the _dimensions_ of an observation (Epoch, Constellation, Satellite, Signal) **and** scaled _measurement values_ (pseudorange, carrier phase, Doppler, SNR, and loss-of-lock indicators), together with the FDMA frequency channel those values depend on.
 
-The resulting hash is stored as `integrity_hash` in the [GNSS Availability Schema](./availability-spec.md).
+The resulting hash is stored as `integrity_hash` in the [GNSS Observation Availability Schema](./availability-spec.md).
 
 > [!NOTE]
 >
