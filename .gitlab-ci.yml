@@ -21,10 +21,10 @@ build:
     - uv init
     - uv add "jupyter-book>=2.1.2,<3"
 
-    # Install Node.js and dependencies
+    # Install Node.js (>= 22.0.0 required by MyST CLI) and dependencies
     - apt-get update
     - apt-get install -y curl procps
-    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     - apt-get install -y nodejs
 
     # Build the docs site located in the docs/ subfolder
