@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 614" width="1280" height="614" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">The IGS data architecture in one picture</title>
+  <desc id="desc">Stations and analysis centers send data to federated data centers. Each data center holds products defined by canonical schemas, with discovery tables summarizing them. Data centers verify one another by count and hash, and may implement only some products. Users receive the same rows as web services, tables, or legacy files such as RINEX and SP3. Analysis centers consume products and contribute new ones. Everything is built on open standards.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a86a1c"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .title { fill: #1d1d1d; font-size: 15px; font-weight: 600; }
+    .label { fill: #1d1d1d; font-size: 13px; }
+    .sub { fill: #555; font-size: 12px; }
+    .small { fill: #555; font-size: 11px; }
+    .fmt { fill: #666; font-size: 10px; }
+    .hw { fill: #dbe7f3; stroke: #2f5d8a; }
+    .sw { fill: #f6e7cf; stroke: #a86a1c; }
+    .pf { fill: #ececec; stroke: #555; }
+    .pr { fill: #dcefdc; stroke: #3a7d3a; }
+    .disc { fill: #ebe4f3; stroke: #6b4c8a; }
+    .center { fill: #fafafa; stroke: #555; }
+    .gap { fill: none; stroke: #999; stroke-dasharray: 4 3; }
+    .flow { stroke: #555; stroke-width: 1.5; fill: none; }
+    .edge { stroke: #555; stroke-width: 1.2; }
+    .loop { stroke: #a86a1c; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="614"/>
+
+  <!-- Column headings -->
+  <text class="head" x="130" y="24" text-anchor="middle">WHERE DATA COMES FROM</text>
+  <text class="head" x="600" y="24" text-anchor="middle">DATA CENTERS</text>
+  <text class="head" x="1105" y="24" text-anchor="middle">HOW USERS GET IT</text>
+
+  <g transform="translate(0 -56)">
+  <!-- Sources -->
+  <rect class="hw" x="30" y="150" width="200" height="80" rx="6"/>
+  <text class="title" x="130" y="182" text-anchor="middle">Stations</text>
+  <text class="sub" x="130" y="204" text-anchor="middle">receivers · raw data</text>
+
+  <rect class="sw" x="30" y="290" width="200" height="90" rx="6"/>
+  <text class="title" x="130" y="320" text-anchor="middle">Analysis centers</text>
+  <text class="sub" x="130" y="342" text-anchor="middle">orbits · clocks · biases</text>
+  <text class="sub" x="130" y="360" text-anchor="middle">solutions</text>
+
+  <line class="flow" x1="230" y1="190" x2="298" y2="190" marker-end="url(#arrow)"/>
+  <line class="flow" x1="230" y1="335" x2="298" y2="335" marker-end="url(#arrow)"/>
+
+  <!-- Center A -->
+  <rect class="center" x="300" y="96" width="600" height="290" rx="8"/>
+  <text class="title" x="316" y="120">Center A</text>
+
+  <rect class="disc" x="320" y="132" width="560" height="32" rx="4"/>
+  <text class="label" x="600" y="153" text-anchor="middle"><tspan font-weight="600">Discovery</tspan> · what exists, and how good it is</text>
+
+  <rect class="pr" x="320" y="170" width="560" height="200" rx="4"/>
+  <text class="label" x="332" y="190" font-weight="600">Products · canonical schemas</text>
+
+  <g text-anchor="middle">
+    <rect fill="#ffffff" stroke="#3a7d3a" x="332" y="200" width="172" height="26" rx="4"/>
+    <text class="small" x="418" y="217">observations <tspan class="fmt">(RINEX obs)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="516" y="200" width="172" height="26" rx="4"/>
+    <text class="small" x="602" y="217">navigation <tspan class="fmt">(RINEX nav)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="700" y="200" width="172" height="26" rx="4"/>
+    <text class="small" x="786" y="217">orbits <tspan class="fmt">(SP3)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="332" y="244" width="172" height="26" rx="4"/>
+    <text class="small" x="418" y="261">clocks <tspan class="fmt">(RINEX clock)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="516" y="244" width="172" height="26" rx="4"/>
+    <text class="small" x="602" y="261">biases <tspan class="fmt">(Bias-SINEX)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="700" y="244" width="172" height="26" rx="4"/>
+    <text class="small" x="786" y="261">antennas <tspan class="fmt">(ANTEX)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="332" y="288" width="172" height="26" rx="4"/>
+    <text class="small" x="418" y="305">coordinates <tspan class="fmt">(SINEX)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="516" y="288" width="172" height="26" rx="4"/>
+    <text class="small" x="602" y="305">ionosphere <tspan class="fmt">(IONEX)</tspan></text>
+    <rect fill="#ffffff" stroke="#3a7d3a" x="700" y="288" width="172" height="26" rx="4"/>
+    <text class="small" x="786" y="305">troposphere <tspan class="fmt">(SINEX_TRO)</tspan></text>
+    <rect class="gap" x="332" y="332" width="172" height="26" rx="4"/>
+    <text class="small" x="418" y="349" font-style="italic">new products …</text>
+  </g>
+
+  <!-- Centers B and C -->
+  <rect class="center" x="300" y="446" width="280" height="84" rx="8"/>
+  <text class="title" x="316" y="470">Center B</text>
+  <g>
+    <rect class="pr" x="316" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="356" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="396" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="436" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="476" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="516" y="482" width="34" height="18" rx="3"/>
+  </g>
+  <text class="small" x="316" y="520">same contract</text>
+
+  <rect class="center" x="620" y="446" width="280" height="84" rx="8"/>
+  <text class="title" x="636" y="470">Center C</text>
+  <g>
+    <rect class="pr" x="636" y="482" width="34" height="18" rx="3"/>
+    <rect class="pr" x="676" y="482" width="34" height="18" rx="3"/>
+    <rect class="gap" x="716" y="482" width="34" height="18" rx="3"/>
+    <rect class="gap" x="756" y="482" width="34" height="18" rx="3"/>
+    <rect class="gap" x="796" y="482" width="34" height="18" rx="3"/>
+    <rect class="gap" x="836" y="482" width="34" height="18" rx="3"/>
+  </g>
+  <text class="small" x="636" y="520">partial: serves only some products</text>
+
+  <!-- Verification between centers -->
+  <line class="flow" x1="440" y1="390" x2="440" y2="442" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line class="flow" x1="760" y1="390" x2="760" y2="442" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line class="flow" x1="584" y1="488" x2="616" y2="488" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="sub" x="600" y="420" text-anchor="middle">verify: count + hash</text>
+
+  <!-- Users -->
+  <line class="flow" x1="900" y1="252" x2="950" y2="252"/>
+  <line class="flow" x1="950" y1="182" x2="950" y2="322"/>
+  <line class="flow" x1="950" y1="182" x2="998" y2="182" marker-end="url(#arrow)"/>
+  <line class="flow" x1="950" y1="252" x2="998" y2="252" marker-end="url(#arrow)"/>
+  <line class="flow" x1="950" y1="322" x2="998" y2="322" marker-end="url(#arrow)"/>
+
+  <rect class="pf" x="1000" y="155" width="210" height="54" rx="6"/>
+  <text class="title" x="1016" y="178">Web services</text>
+  <text class="sub" x="1016" y="197">any window, on request</text>
+  <rect class="pf" x="1000" y="225" width="210" height="54" rx="6"/>
+  <text class="title" x="1016" y="248">Tables</text>
+  <text class="sub" x="1016" y="267">query in place</text>
+  <rect class="pf" x="1000" y="295" width="210" height="54" rx="6"/>
+  <text class="title" x="1016" y="318">Legacy files</text>
+  <text class="sub" x="1016" y="337">RINEX, SP3, SINEX, …</text>
+
+  <path class="flow" d="M1218,157 H1228 V347 H1218 M1228,252 H1236"/>
+  <text class="sub" transform="translate(1254 252) rotate(-90)" text-anchor="middle">same rows</text>
+
+  <!-- Analysis centers consume and contribute -->
+  <path class="loop" d="M1105,352 V572 H130 V384" marker-end="url(#arrow-sw)"/>
+  <text class="sub" x="640" y="564" text-anchor="middle" style="fill: #a86a1c">analysis centers consume products and contribute new ones</text>
+
+  <!-- Foundations -->
+  <rect class="pf" x="30" y="600" width="1220" height="48" rx="6"/>
+  <text class="label" x="640" y="629" text-anchor="middle"><tspan font-weight="600">Built on open standards</tspan></text>
+  </g>
+</svg>

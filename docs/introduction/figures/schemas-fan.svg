@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">Many formats, one schema, many encodings</title>
+  <desc id="desc">Today's formats, RINEX files, RTCM streams, receiver formats such as SBF and BINEX, SP3, SINEX, and IONEX, and provider messages, all feed into one canonical schema per product. The schema defines fields and types, units, missing values, time scale, and identifiers. It is served as tables queried in place, web service responses, and legacy files such as RINEX and SP3.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .title { fill: #1d1d1d; font-size: 15px; font-weight: 600; }
+    .label { fill: #1d1d1d; font-size: 14px; }
+    .sub { fill: #555; font-size: 12px; }
+    .pf { fill: #ececec; stroke: #555; }
+    .pr { fill: #dcefdc; stroke: #3a7d3a; }
+    .legacy { fill: #fffaf0; stroke: #b59f6b; }
+    .flow { stroke: #555; stroke-width: 1.5; fill: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="380"/>
+
+  <text class="head" x="160" y="28" text-anchor="middle">TODAY'S FORMATS</text>
+  <text class="head" x="640" y="28" text-anchor="middle">ONE SCHEMA PER PRODUCT</text>
+  <text class="head" x="1120" y="28" text-anchor="middle">ENCODINGS</text>
+
+  <!-- Inputs -->
+  <rect class="legacy" x="40" y="56" width="240" height="44" rx="6"/>
+  <text class="label" x="56" y="83">RINEX files</text>
+  <rect class="pf" x="40" y="112" width="240" height="44" rx="6"/>
+  <text class="label" x="56" y="139">RTCM streams</text>
+  <rect class="pf" x="40" y="168" width="240" height="44" rx="6"/>
+  <text class="label" x="56" y="195">Receiver formats <tspan class="sub">SBF, BINEX, …</tspan></text>
+  <rect class="legacy" x="40" y="224" width="240" height="44" rx="6"/>
+  <text class="label" x="56" y="251">SP3, SINEX, IONEX, …</text>
+  <rect class="pf" x="40" y="280" width="240" height="44" rx="6"/>
+  <text class="label" x="56" y="307">Provider messages</text>
+
+  <path class="flow" d="M280,78 C380,78 400,190 478,190" marker-end="url(#arrow)"/>
+  <path class="flow" d="M280,134 C380,134 400,190 478,190"/>
+  <path class="flow" d="M280,190 H478"/>
+  <path class="flow" d="M280,246 C380,246 400,190 478,190"/>
+  <path class="flow" d="M280,302 C380,302 400,190 478,190"/>
+
+  <!-- Schema -->
+  <rect class="pr" x="480" y="70" width="320" height="240" rx="8"/>
+  <text class="title" x="640" y="104" text-anchor="middle">Canonical schema</text>
+  <text class="sub" x="640" y="124" text-anchor="middle">one per product, independent of encoding</text>
+  <g class="label">
+    <text x="520" y="162">fields and types</text>
+    <text x="520" y="190">units</text>
+    <text x="520" y="218">missing values</text>
+    <text x="520" y="246">time scale</text>
+    <text x="520" y="274">identifiers</text>
+  </g>
+  <g fill="#3a7d3a">
+    <circle cx="506" cy="157" r="3"/>
+    <circle cx="506" cy="185" r="3"/>
+    <circle cx="506" cy="213" r="3"/>
+    <circle cx="506" cy="241" r="3"/>
+    <circle cx="506" cy="269" r="3"/>
+  </g>
+
+  <!-- Outputs -->
+  <path class="flow" d="M800,190 C880,190 900,114 998,114" marker-end="url(#arrow)"/>
+  <path class="flow" d="M800,190 H998" marker-end="url(#arrow)"/>
+  <path class="flow" d="M800,190 C880,190 900,266 998,266" marker-end="url(#arrow)"/>
+
+  <rect class="pf" x="1000" y="90" width="240" height="48" rx="6"/>
+  <text class="label" x="1016" y="111">Tables</text>
+  <text class="sub" x="1016" y="128">query in place</text>
+  <rect class="pf" x="1000" y="166" width="240" height="48" rx="6"/>
+  <text class="label" x="1016" y="187">Web service responses</text>
+  <text class="sub" x="1016" y="204">any window, on request</text>
+  <rect class="legacy" x="1000" y="242" width="240" height="48" rx="6"/>
+  <text class="label" x="1016" y="263">Legacy files</text>
+  <text class="sub" x="1016" y="280">RINEX, SP3, …</text>
+
+  <text class="sub" x="640" y="350" text-anchor="middle" font-style="italic">Legacy formats appear on both sides: read in, and written back out on request.</text>
+</svg>

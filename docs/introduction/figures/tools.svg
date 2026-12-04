@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" width="1280" height="330" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">From a parser per format to tools you already have</title>
+  <desc id="desc">Today, RINEX, SP3, SINEX, and IONEX files each need their own GNSS-specific parser before analysis can begin. With open standards, product tables are read directly by general-purpose tools: dataframe libraries such as pandas and Polars, SQL engines such as DuckDB and Trino, distributed compute such as Spark, and almost any programming language, including Python, R, Julia, MATLAB, C++, Rust, Go, Java, and JavaScript.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .t { fill: #1d1d1d; font-size: 13px; font-weight: 600; }
+    .s { fill: #555; font-size: 11.5px; }
+    .legacy { fill: #fffaf0; stroke: #b59f6b; }
+    .sw { fill: #f6e7cf; stroke: #a86a1c; }
+    .pr { fill: #dcefdc; stroke: #3a7d3a; }
+    .pf { fill: #ececec; stroke: #555; }
+    .flow { stroke: #555; stroke-width: 1.4; fill: none; }
+    .note { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+    .sep { stroke: #ddd; stroke-width: 1.5; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="330"/>
+
+  <!-- Today -->
+  <text class="head" x="20" y="28">TODAY: A PARSER PER FORMAT</text>
+  <g>
+    <rect class="legacy" x="20" y="50" width="100" height="36" rx="5"/><text class="t" x="70" y="73" text-anchor="middle">RINEX</text>
+    <rect class="legacy" x="20" y="102" width="100" height="36" rx="5"/><text class="t" x="70" y="125" text-anchor="middle">SP3</text>
+    <rect class="legacy" x="20" y="154" width="100" height="36" rx="5"/><text class="t" x="70" y="177" text-anchor="middle">SINEX</text>
+    <rect class="legacy" x="20" y="206" width="100" height="36" rx="5"/><text class="t" x="70" y="229" text-anchor="middle">IONEX</text>
+
+    <line class="flow" x1="120" y1="68" x2="168" y2="68" marker-end="url(#arrow)"/>
+    <line class="flow" x1="120" y1="120" x2="168" y2="120" marker-end="url(#arrow)"/>
+    <line class="flow" x1="120" y1="172" x2="168" y2="172" marker-end="url(#arrow)"/>
+    <line class="flow" x1="120" y1="224" x2="168" y2="224" marker-end="url(#arrow)"/>
+
+    <rect class="sw" x="170" y="50" width="150" height="36" rx="5"/><text class="t" x="245" y="73" text-anchor="middle">RINEX parser</text>
+    <rect class="sw" x="170" y="102" width="150" height="36" rx="5"/><text class="t" x="245" y="125" text-anchor="middle">SP3 parser</text>
+    <rect class="sw" x="170" y="154" width="150" height="36" rx="5"/><text class="t" x="245" y="177" text-anchor="middle">SINEX parser</text>
+    <rect class="sw" x="170" y="206" width="150" height="36" rx="5"/><text class="t" x="245" y="229" text-anchor="middle">IONEX parser</text>
+
+    <path class="flow" d="M320,68 C380,68 380,146 438,146" marker-end="url(#arrow)"/>
+    <path class="flow" d="M320,120 C380,120 380,146 438,146"/>
+    <path class="flow" d="M320,172 C380,172 380,146 438,146"/>
+    <path class="flow" d="M320,224 C380,224 380,146 438,146"/>
+
+    <rect class="pf" x="440" y="124" width="160" height="44" rx="6"/><text class="t" x="520" y="151" text-anchor="middle">your analysis</text>
+  </g>
+  <text class="note" x="310" y="286" text-anchor="middle">GNSS-specific, and each one maintained by someone in our community</text>
+
+  <line class="sep" x1="640" y1="20" x2="640" y2="310"/>
+
+  <!-- Tomorrow -->
+  <text class="head" x="664" y="28">WITH OPEN STANDARDS: TOOLS YOU ALREADY HAVE</text>
+  <rect class="pr" x="664" y="112" width="170" height="68" rx="6"/>
+  <text class="t" x="749" y="140" text-anchor="middle">product tables</text>
+  <text class="s" x="749" y="158" text-anchor="middle">every IGS product</text>
+
+  <path class="flow" d="M834,146 C870,146 870,68 908,68" marker-end="url(#arrow)"/>
+  <path class="flow" d="M834,146 C870,146 870,124 908,124" marker-end="url(#arrow)"/>
+  <path class="flow" d="M834,146 C870,146 870,180 908,180" marker-end="url(#arrow)"/>
+  <path class="flow" d="M834,146 C870,146 870,236 908,236" marker-end="url(#arrow)"/>
+
+  <rect class="pf" x="910" y="46" width="350" height="44" rx="6"/>
+  <text class="t" x="926" y="65">dataframe libraries</text>
+  <text class="s" x="926" y="81">pandas, Polars</text>
+  <rect class="pf" x="910" y="102" width="350" height="44" rx="6"/>
+  <text class="t" x="926" y="121">SQL engines</text>
+  <text class="s" x="926" y="137">DuckDB, Trino</text>
+  <rect class="pf" x="910" y="158" width="350" height="44" rx="6"/>
+  <text class="t" x="926" y="177">distributed compute</text>
+  <text class="s" x="926" y="193">Spark</text>
+  <rect class="pf" x="910" y="214" width="350" height="44" rx="6"/>
+  <text class="t" x="926" y="233">almost any programming language</text>
+  <text class="s" x="926" y="249">Python, R, Julia, MATLAB, C++, Rust, Go, Java, …</text>
+  <text class="note" x="960" y="286" text-anchor="middle">read directly, by tools the wider data community maintains</text>
+</svg>
