@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 500" width="1280" height="500" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">How IGS data moves today</title>
+  <desc id="desc">Stations and analysis centers produce a pile of product-specific files: RINEX observation and navigation, SP3, clock, SINEX, Bias-SINEX, ANTEX, IONEX, SINEX_TRO, and site logs. Data centers mirror the files over FTP, each with its own layout, and nothing checks that they agree. Users need a parser for every format, and cannot tell whether the data they need is in a file without downloading it.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#777"/>
+    </marker>
+    <marker id="arrow-note" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a6d3b"/>
+    </marker>
+    <g id="paper">
+      <path d="M0,0 H52 L66,14 V80 H0 Z" fill="#fffaf0" stroke="#b59f6b" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M52,0 V14 H66" fill="none" stroke="#b59f6b" stroke-width="1.5" stroke-linejoin="round"/>
+      <line x1="10" y1="58" x2="56" y2="58" stroke="#e6dcc3" stroke-width="2" stroke-linecap="round"/>
+      <line x1="10" y1="66" x2="46" y2="66" stroke="#e6dcc3" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="station">
+      <path d="M-11,-2 A11,9 0 0 1 11,-2 Z" fill="#dbe7f3" stroke="#2f5d8a" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="-17" y="-2" width="34" height="5" rx="2" fill="#dbe7f3" stroke="#2f5d8a" stroke-width="1.5"/>
+      <rect x="-5" y="3" width="10" height="27" fill="#ececec" stroke="#555" stroke-width="1.5"/>
+      <path d="M-14,34 Q0,28 14,34" fill="none" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="monitor">
+      <rect x="-22" y="-16" width="44" height="30" rx="4" fill="#f6e7cf" stroke="#a86a1c" stroke-width="1.5"/>
+      <line x1="0" y1="14" x2="0" y2="22" stroke="#a86a1c" stroke-width="2" stroke-linecap="round"/>
+      <line x1="-9" y1="22" x2="9" y2="22" stroke="#a86a1c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="server">
+      <path d="M-40,-24 V24 A40,10 0 0 0 40,24 V-24" fill="#ececec" stroke="#555" stroke-width="1.5"/>
+      <ellipse cx="0" cy="-24" rx="40" ry="10" fill="#f7f7f7" stroke="#555" stroke-width="1.5"/>
+      <path d="M-40,0 A40,10 0 0 0 40,0" fill="none" stroke="#bbb" stroke-width="1.2"/>
+    </g>
+    <g id="person">
+      <circle cx="0" cy="-16" r="10" fill="#ececec" stroke="#555" stroke-width="1.5"/>
+      <path d="M-16,16 Q-16,-2 0,-2 Q16,-2 16,16 Z" fill="#ececec" stroke="#555" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .who { fill: #333; font-size: 14px; font-weight: 600; }
+    .file { fill: #5a4a26; font-size: 11px; font-weight: 600; }
+    .note { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+    .say { fill: #333; font-size: 13px; font-style: italic; }
+    .bubble { fill: #ffffff; stroke: #999; stroke-width: 1.3; }
+    .flow { stroke: #777; stroke-width: 1.6; fill: none; }
+    .mirror { stroke: #777; stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+    .rt { stroke: #8a6d3b; stroke-width: 1.8; fill: none; }
+    .mono { fill: #5a4a26; font-size: 10px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="500"/>
+
+  <!-- Stations and analysis centers -->
+  <use href="#station" x="72" y="112"/>
+  <use href="#station" x="120" y="92"/>
+  <use href="#station" x="164" y="122"/>
+  <text class="who" x="118" y="182" text-anchor="middle">stations</text>
+
+  <use href="#monitor" x="88" y="312"/>
+  <use href="#monitor" x="142" y="330"/>
+  <text class="who" x="118" y="380" text-anchor="middle">analysis centers</text>
+
+  <path class="flow" d="M184,128 C215,124 232,138 258,140" marker-end="url(#arrow)"/>
+  <path class="flow" d="M172,330 C208,332 228,326 254,322" marker-end="url(#arrow)"/>
+
+  <!-- A pile of files -->
+  <text class="note" x="410" y="38" text-anchor="middle">one format per product, each with its own rules</text>
+
+  <g transform="translate(270 80) rotate(-6)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">RINEX obs</text></g>
+  <g transform="translate(362 62) rotate(5)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">RINEX nav</text></g>
+  <g transform="translate(456 90) rotate(-3)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">SP3</text></g>
+  <g transform="translate(300 186) rotate(7)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">CLK</text></g>
+  <g transform="translate(396 178) rotate(-8)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">SINEX</text></g>
+  <g transform="translate(490 198) rotate(4)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">Bias-SINEX</text></g>
+  <g transform="translate(266 296) rotate(-4)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">ANTEX</text></g>
+  <g transform="translate(362 290) rotate(6)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">IONEX</text></g>
+  <g transform="translate(462 306) rotate(-6)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">SINEX_TRO</text></g>
+
+  <g transform="translate(286 396) rotate(3)"><use href="#paper"/><text class="file" x="33" y="40" text-anchor="middle">site log</text></g>
+
+  <path class="flow" d="M566,236 C612,236 640,180 688,150" marker-end="url(#arrow)"/>
+
+  <!-- Data centers mirroring over FTP -->
+  <text class="note" x="780" y="58" text-anchor="middle">each with its own layout</text>
+
+  <use href="#server" x="740" y="130"/>
+  <text class="who" x="740" y="137" text-anchor="middle">FTP</text>
+  <use href="#server" x="822" y="268"/>
+  <text class="who" x="822" y="275" text-anchor="middle">FTP</text>
+  <use href="#server" x="728" y="398"/>
+  <text class="who" x="728" y="405" text-anchor="middle">FTP</text>
+
+  <path class="mirror" d="M778,160 C800,180 810,200 812,230" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="mirror" d="M808,306 C800,340 785,360 762,374" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="mirror" d="M694,372 C660,320 660,210 702,160" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="note" x="780" y="464" text-anchor="middle">mirrored, but are they the same?</text>
+
+  <path class="flow" d="M866,262 C910,250 930,200 978,188" marker-end="url(#arrow)"/>
+  <path class="flow" d="M866,276 C910,290 930,330 978,344" marker-end="url(#arrow)"/>
+
+  <!-- Users and what they run into -->
+  <use href="#person" x="1000" y="184"/>
+  <path class="bubble" d="M1034,152 H1236 A14,14 0 0 1 1250,166 V188 A14,14 0 0 1 1236,202 H1046 L1030,210 L1034,196 A14,14 0 0 1 1030,188 V166 A14,14 0 0 1 1034,152 Z"/>
+  <text class="say" x="1048" y="173">I need a parser for</text>
+  <text class="say" x="1048" y="191">every one of these.</text>
+
+  <use href="#person" x="1000" y="344"/>
+  <path class="bubble" d="M1034,312 H1236 A14,14 0 0 1 1250,326 V348 A14,14 0 0 1 1236,362 H1046 L1030,370 L1034,356 A14,14 0 0 1 1030,348 V326 A14,14 0 0 1 1034,312 Z"/>
+  <text class="say" x="1048" y="333">Is what I need even in there?</text>
+  <text class="say" x="1048" y="351">Download it to find out.</text>
+
+</svg>

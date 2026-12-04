@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">Two data centers narrow a year to one signal</title>
+  <desc id="desc">Two data centers compare a year of one station's observations. Each step compares a count and a hash for each cell. All months match except July; within July, all days match except the 14th; within that day, all hours except 09:00; within that hour, all constellations except Galileo; within Galileo, all satellites except E11; and within E11, all signals except 5Q. Only that one signal, satellite, and hour needs repair, and no observations were transferred to find it.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .lv { fill: #1d1d1d; font-size: 14px; font-weight: 600; }
+    .lvs { fill: #666; font-size: 12px; }
+    .ok { fill: #dcefdc; stroke: #3a7d3a; }
+    .bad { fill: #f3c9c3; stroke: #c0392b; stroke-width: 1.8; }
+    .c { fill: #2d4d2d; font-size: 11px; }
+    .cb { fill: #8a2a1f; font-size: 11px; font-weight: 700; }
+    .zoom { stroke: #c0392b; stroke-width: 1; stroke-dasharray: 4 3; fill: none; opacity: 0.7; }
+    .note { fill: #8a6d3b; font-size: 12.5px; font-style: italic; }
+    .final { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+  </style>
+  <rect class="bg" x="0" y="0" width="1280" height="470"/>
+  <text class="head" x="30" y="28">CENTER A COMPARES ONE STATION'S OBSERVATIONS WITH CENTER B</text>
+  <text class="lv" x="30" y="65">2024</text>
+  <text class="lvs" x="30" y="80">by month</text>
+  <rect class="ok" x="250" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="283.5" y="70" text-anchor="middle">J</text>
+  <rect class="ok" x="320" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="353.5" y="70" text-anchor="middle">F</text>
+  <rect class="ok" x="390" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="423.5" y="70" text-anchor="middle">M</text>
+  <rect class="ok" x="460" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="493.5" y="70" text-anchor="middle">A</text>
+  <rect class="ok" x="530" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="563.5" y="70" text-anchor="middle">M</text>
+  <rect class="ok" x="600" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="633.5" y="70" text-anchor="middle">J</text>
+  <rect class="bad" x="670" y="50" width="67" height="32" rx="3"/>
+  <text class="cb" x="703.5" y="70" text-anchor="middle">J</text>
+  <rect class="ok" x="740" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="773.5" y="70" text-anchor="middle">A</text>
+  <rect class="ok" x="810" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="843.5" y="70" text-anchor="middle">S</text>
+  <rect class="ok" x="880" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="913.5" y="70" text-anchor="middle">O</text>
+  <rect class="ok" x="950" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="983.5" y="70" text-anchor="middle">N</text>
+  <rect class="ok" x="1020" y="50" width="67" height="32" rx="3"/>
+  <text class="c" x="1053.5" y="70" text-anchor="middle">D</text>
+  <text class="note" x="1104" y="70">1 of 12 months differs</text>
+  <text class="lv" x="30" y="127">July</text>
+  <text class="lvs" x="30" y="142">by day</text>
+  <path class="zoom" d="M670,82 L250,112"/>
+  <path class="zoom" d="M737,82 L1146,112"/>
+  <rect class="ok" x="250" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="263.0" y="132" text-anchor="middle">1</text>
+  <rect class="ok" x="279" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="292.0" y="132" text-anchor="middle">2</text>
+  <rect class="ok" x="308" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="321.0" y="132" text-anchor="middle">3</text>
+  <rect class="ok" x="337" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="350.0" y="132" text-anchor="middle">4</text>
+  <rect class="ok" x="366" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="379.0" y="132" text-anchor="middle">5</text>
+  <rect class="ok" x="395" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="408.0" y="132" text-anchor="middle">6</text>
+  <rect class="ok" x="424" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="437.0" y="132" text-anchor="middle">7</text>
+  <rect class="ok" x="453" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="466.0" y="132" text-anchor="middle">8</text>
+  <rect class="ok" x="482" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="495.0" y="132" text-anchor="middle">9</text>
+  <rect class="ok" x="511" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="524.0" y="132" text-anchor="middle">10</text>
+  <rect class="ok" x="540" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="553.0" y="132" text-anchor="middle">11</text>
+  <rect class="ok" x="569" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="582.0" y="132" text-anchor="middle">12</text>
+  <rect class="ok" x="598" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="611.0" y="132" text-anchor="middle">13</text>
+  <rect class="bad" x="627" y="112" width="26" height="32" rx="3"/>
+  <text class="cb" x="640.0" y="132" text-anchor="middle">14</text>
+  <rect class="ok" x="656" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="669.0" y="132" text-anchor="middle">15</text>
+  <rect class="ok" x="685" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="698.0" y="132" text-anchor="middle">16</text>
+  <rect class="ok" x="714" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="727.0" y="132" text-anchor="middle">17</text>
+  <rect class="ok" x="743" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="756.0" y="132" text-anchor="middle">18</text>
+  <rect class="ok" x="772" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="785.0" y="132" text-anchor="middle">19</text>
+  <rect class="ok" x="801" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="814.0" y="132" text-anchor="middle">20</text>
+  <rect class="ok" x="830" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="843.0" y="132" text-anchor="middle">21</text>
+  <rect class="ok" x="859" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="872.0" y="132" text-anchor="middle">22</text>
+  <rect class="ok" x="888" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="901.0" y="132" text-anchor="middle">23</text>
+  <rect class="ok" x="917" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="930.0" y="132" text-anchor="middle">24</text>
+  <rect class="ok" x="946" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="959.0" y="132" text-anchor="middle">25</text>
+  <rect class="ok" x="975" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="988.0" y="132" text-anchor="middle">26</text>
+  <rect class="ok" x="1004" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="1017.0" y="132" text-anchor="middle">27</text>
+  <rect class="ok" x="1033" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="1046.0" y="132" text-anchor="middle">28</text>
+  <rect class="ok" x="1062" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="1075.0" y="132" text-anchor="middle">29</text>
+  <rect class="ok" x="1091" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="1104.0" y="132" text-anchor="middle">30</text>
+  <rect class="ok" x="1120" y="112" width="26" height="32" rx="3"/>
+  <text class="c" x="1133.0" y="132" text-anchor="middle">31</text>
+  <text class="note" x="1163" y="132">1 of 31 days</text>
+  <text class="lv" x="30" y="189">14 July</text>
+  <text class="lvs" x="30" y="204">by hour</text>
+  <path class="zoom" d="M627,144 L250,174"/>
+  <path class="zoom" d="M653,144 L1135,174"/>
+  <rect class="ok" x="250" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="267.0" y="194" text-anchor="middle">00</text>
+  <rect class="ok" x="287" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="304.0" y="194" text-anchor="middle">01</text>
+  <rect class="ok" x="324" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="341.0" y="194" text-anchor="middle">02</text>
+  <rect class="ok" x="361" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="378.0" y="194" text-anchor="middle">03</text>
+  <rect class="ok" x="398" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="415.0" y="194" text-anchor="middle">04</text>
+  <rect class="ok" x="435" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="452.0" y="194" text-anchor="middle">05</text>
+  <rect class="ok" x="472" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="489.0" y="194" text-anchor="middle">06</text>
+  <rect class="ok" x="509" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="526.0" y="194" text-anchor="middle">07</text>
+  <rect class="ok" x="546" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="563.0" y="194" text-anchor="middle">08</text>
+  <rect class="bad" x="583" y="174" width="34" height="32" rx="3"/>
+  <text class="cb" x="600.0" y="194" text-anchor="middle">09</text>
+  <rect class="ok" x="620" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="637.0" y="194" text-anchor="middle">10</text>
+  <rect class="ok" x="657" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="674.0" y="194" text-anchor="middle">11</text>
+  <rect class="ok" x="694" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="711.0" y="194" text-anchor="middle">12</text>
+  <rect class="ok" x="731" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="748.0" y="194" text-anchor="middle">13</text>
+  <rect class="ok" x="768" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="785.0" y="194" text-anchor="middle">14</text>
+  <rect class="ok" x="805" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="822.0" y="194" text-anchor="middle">15</text>
+  <rect class="ok" x="842" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="859.0" y="194" text-anchor="middle">16</text>
+  <rect class="ok" x="879" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="896.0" y="194" text-anchor="middle">17</text>
+  <rect class="ok" x="916" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="933.0" y="194" text-anchor="middle">18</text>
+  <rect class="ok" x="953" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="970.0" y="194" text-anchor="middle">19</text>
+  <rect class="ok" x="990" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="1007.0" y="194" text-anchor="middle">20</text>
+  <rect class="ok" x="1027" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="1044.0" y="194" text-anchor="middle">21</text>
+  <rect class="ok" x="1064" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="1081.0" y="194" text-anchor="middle">22</text>
+  <rect class="ok" x="1101" y="174" width="34" height="32" rx="3"/>
+  <text class="c" x="1118.0" y="194" text-anchor="middle">23</text>
+  <text class="note" x="1152" y="194">1 of 24 hours</text>
+  <text class="lv" x="30" y="251">09:00 to 10:00</text>
+  <text class="lvs" x="30" y="266">by constellation</text>
+  <path class="zoom" d="M583,206 L250,236"/>
+  <path class="zoom" d="M617,206 L597,236"/>
+  <rect class="ok" x="250" y="236" width="67" height="32" rx="3"/>
+  <text class="c" x="283.5" y="256" text-anchor="middle">G</text>
+  <rect class="ok" x="320" y="236" width="67" height="32" rx="3"/>
+  <text class="c" x="353.5" y="256" text-anchor="middle">R</text>
+  <rect class="bad" x="390" y="236" width="67" height="32" rx="3"/>
+  <text class="cb" x="423.5" y="256" text-anchor="middle">E</text>
+  <rect class="ok" x="460" y="236" width="67" height="32" rx="3"/>
+  <text class="c" x="493.5" y="256" text-anchor="middle">C</text>
+  <rect class="ok" x="530" y="236" width="67" height="32" rx="3"/>
+  <text class="c" x="563.5" y="256" text-anchor="middle">J</text>
+  <text class="note" x="614" y="256">1 of 5 constellations</text>
+  <text class="lv" x="30" y="313">Galileo</text>
+  <text class="lvs" x="30" y="328">by satellite</text>
+  <path class="zoom" d="M390,268 L250,298"/>
+  <path class="zoom" d="M457,268 L947,298"/>
+  <rect class="ok" x="250" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="283.5" y="318" text-anchor="middle">E02</text>
+  <rect class="ok" x="320" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="353.5" y="318" text-anchor="middle">E05</text>
+  <rect class="ok" x="390" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="423.5" y="318" text-anchor="middle">E07</text>
+  <rect class="bad" x="460" y="298" width="67" height="32" rx="3"/>
+  <text class="cb" x="493.5" y="318" text-anchor="middle">E11</text>
+  <rect class="ok" x="530" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="563.5" y="318" text-anchor="middle">E12</text>
+  <rect class="ok" x="600" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="633.5" y="318" text-anchor="middle">E19</text>
+  <rect class="ok" x="670" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="703.5" y="318" text-anchor="middle">E24</text>
+  <rect class="ok" x="740" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="773.5" y="318" text-anchor="middle">E26</text>
+  <rect class="ok" x="810" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="843.5" y="318" text-anchor="middle">E30</text>
+  <rect class="ok" x="880" y="298" width="67" height="32" rx="3"/>
+  <text class="c" x="913.5" y="318" text-anchor="middle">E33</text>
+  <text class="note" x="964" y="318">1 of 10 satellites</text>
+  <text class="lv" x="30" y="375">E11</text>
+  <text class="lvs" x="30" y="390">by signal</text>
+  <path class="zoom" d="M460,330 L250,360"/>
+  <path class="zoom" d="M527,330 L527,360"/>
+  <rect class="ok" x="250" y="360" width="67" height="32" rx="3"/>
+  <text class="c" x="283.5" y="380" text-anchor="middle">1C</text>
+  <rect class="bad" x="320" y="360" width="67" height="32" rx="3"/>
+  <text class="cb" x="353.5" y="380" text-anchor="middle">5Q</text>
+  <rect class="ok" x="390" y="360" width="67" height="32" rx="3"/>
+  <text class="c" x="423.5" y="380" text-anchor="middle">7Q</text>
+  <rect class="ok" x="460" y="360" width="67" height="32" rx="3"/>
+  <text class="c" x="493.5" y="380" text-anchor="middle">8Q</text>
+  <text class="note" x="544" y="380">1 of 4 signals</text>
+  <text class="final" x="640" y="426" text-anchor="middle">Each cell compares a count and a hash. Only E11 5Q, 09:00 to 10:00 on 14 July, needs repair; no observations moved to find it.</text>
+</svg>

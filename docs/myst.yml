@@ -20,6 +20,29 @@ project:
   jupyter: false
   toc:
     - file: README.md
+    - file: introduction/README.md
+      title: Introduction
+      children:
+        - file: introduction/motivation.md
+          title: Motivation
+        - file: introduction/overview.md
+          title: Overview
+        - title: Principles
+          children:
+            - file: introduction/canonical-schemas.md
+              title: Canonical Schemas
+            - file: introduction/discovery.md
+              title: Discovery
+            - file: introduction/federation.md
+              title: Federation
+            - file: introduction/open-standards.md
+              title: Open Standards
+        - file: introduction/in-practice.md
+          title: In Practice
+        - file: introduction/adoption.md
+          title: Adoption
+        - file: introduction/status.md
+          title: Status
     - file: conventions/README.md
       title: Conventions
       children:
