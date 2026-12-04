@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" width="1280" height="480" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">One RINEX epoch as observation rows</title>
+  <desc id="desc">A RINEX 3 observation file declares six observation types for GPS and four for Galileo, then records one epoch with two satellites, G05 and E11, as fixed-width text. The same content becomes three rows, one per satellite signal: GPS satellite 5 signal 1C, GPS satellite 5 signal 2W, and Galileo satellite 11 signal 1C. Each row carries the nine-character station ID, the epoch in GPS Time, the constellation, satellite, signal, code, phase, Doppler, and SNR. The 2W signal has no Doppler or SNR, so those values are null.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: #3d3320; white-space: pre; }
+    .dim { fill: #a8987a; }
+    .col { font-size: 12px; font-weight: 600; fill: #1d1d1d; }
+    .cell { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; fill: #1d1d1d; }
+    .code { fill: #999; }
+    .null { fill: #999; font-style: italic; }
+    .note { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+    .flow { stroke: #555; stroke-width: 1.5; fill: none; }
+    .hl { fill: #f6e7cf; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="480"/>
+
+  <!-- RINEX -->
+  <text class="head" x="30" y="28">RINEX OBSERVATION FILE</text>
+  <rect x="30" y="40" width="1220" height="160" rx="6" fill="#fffaf0" stroke="#b59f6b"/>
+  <g class="mono" xml:space="preserve">
+    <text x="50" y="68">G    6 C1C L1C D1C S1C C2W L2W                              <tspan class="dim">SYS / # / OBS TYPES</tspan></text>
+    <text x="50" y="88">E    4 C1C L1C D1C S1C                                      <tspan class="dim">SYS / # / OBS TYPES</tspan></text>
+    <text x="50" y="108" class="dim">…</text>
+    <text x="50" y="134">&gt; 2024 01 01 00 00  0.0000000  0  2</text>
+    <text x="50" y="158">G05  22000000.250   115600000.750         500.500          49.750    22000003.125    90080000.125</text>
+    <text x="50" y="182">E11  23100000.125   121300000.500        -812.250          45.500</text>
+  </g>
+  <text class="note" x="1230" y="134" text-anchor="end">one epoch: satellites and signals packed into fixed-width text</text>
+
+  <!-- Arrow -->
+  <path class="flow" d="M640,208 V250" marker-end="url(#arrow)"/>
+  <text class="note" x="656" y="234">same content</text>
+
+  <!-- Rows -->
+  <text class="head" x="30" y="282">OBSERVATION ROWS</text>
+  <rect x="30" y="294" width="1220" height="122" rx="6" fill="#ffffff" stroke="#3a7d3a"/>
+  <rect x="31" y="295" width="1218" height="30" rx="5" fill="#dcefdc"/>
+  <g class="col">
+    <text x="46" y="315">station_id</text>
+    <text x="250" y="315">epoch (GPS Time)</text>
+    <text x="430" y="315">constellation</text>
+    <text x="540" y="315">satellite</text>
+    <text x="620" y="315">signal</text>
+    <text x="700" y="315">code</text>
+    <text x="840" y="315">phase</text>
+    <text x="990" y="315">doppler</text>
+    <text x="1110" y="315">snr</text>
+  </g>
+  <line x1="30" y1="355" x2="1250" y2="355" stroke="#e3e3e3"/>
+  <line x1="30" y1="385" x2="1250" y2="385" stroke="#e3e3e3"/>
+  <g class="cell" xml:space="preserve">
+    <text x="46" y="345">ALGO00CAN</text>
+    <text x="250" y="345">2024-01-01 00:00:00</text>
+    <text x="430" y="345">G</text>
+    <text x="540" y="345">5</text>
+    <text x="620" y="345">1C</text>
+    <text x="700" y="345">22000000.250</text>
+    <text x="840" y="345">115600000.750</text>
+    <text x="990" y="345">500.500</text>
+    <text x="1110" y="345">49.75</text>
+
+    <text x="46" y="375">ALGO00CAN</text>
+    <text x="250" y="375">2024-01-01 00:00:00</text>
+    <text x="430" y="375">G</text>
+    <text x="540" y="375">5</text>
+    <text x="620" y="375">2W</text>
+    <text x="700" y="375">22000003.125</text>
+    <text x="840" y="375">90080000.125</text>
+    <text x="990" y="375" class="null">null</text>
+    <text x="1110" y="375" class="null">null</text>
+
+    <text x="46" y="405">ALGO00CAN</text>
+    <text x="250" y="405">2024-01-01 00:00:00</text>
+    <text x="430" y="405">E</text>
+    <text x="540" y="405">11</text>
+    <text x="620" y="405">1C</text>
+    <text x="700" y="405">23100000.125</text>
+    <text x="840" y="405">121300000.500</text>
+    <text x="990" y="405">-812.250</text>
+    <text x="1110" y="405">45.50</text>
+  </g>
+
+  <!-- Notes -->
+  <text class="note" x="46" y="444">the nine-character station ID</text>
+  <text class="note" x="430" y="444">G05 becomes constellation G, satellite 5</text>
+  <text class="note" x="990" y="444">not reported: null, not blank or zero</text>
+  <text class="note" x="640" y="470" text-anchor="middle">one row per epoch, satellite, and signal</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 180" width="1280" height="180" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">What open standards provide, and what IGS specifies</title>
+  <desc id="desc">Two layers. Data builds on Apache Arrow, Parquet, and Iceberg; IGS specifies the product schemas and shared conventions. Web services build on HTTP, content negotiation, and standard problem details; IGS specifies routing, conformance, and versioning.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .layer { fill: #1d1d1d; font-size: 15px; font-weight: 600; }
+    .std { fill: #ececec; stroke: #555; }
+    .igs { fill: #dcefdc; stroke: #3a7d3a; }
+    .t { fill: #1d1d1d; font-size: 14px; }
+    .s { fill: #555; font-size: 12px; }
+    .plus { fill: #999; font-size: 20px; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="180"/>
+
+  <text class="head" x="210" y="28">BUILT ON OPEN STANDARDS</text>
+  <text class="head" x="820" y="28">IGS SPECIFIES</text>
+
+  <text class="layer" x="30" y="72">Data</text>
+  <rect class="std" x="210" y="46" width="570" height="44" rx="6"/>
+  <text class="t" x="226" y="73">Apache Arrow · Parquet · Iceberg</text>
+  <text class="plus" x="792" y="75">+</text>
+  <rect class="igs" x="820" y="46" width="430" height="44" rx="6"/>
+  <text class="t" x="836" y="66">product schemas</text>
+  <text class="s" x="836" y="82">time scales, satellite identifiers, missing values</text>
+
+  <text class="layer" x="30" y="132">Web services</text>
+  <rect class="std" x="210" y="106" width="570" height="44" rx="6"/>
+  <text class="t" x="226" y="133">HTTP · content negotiation · standard problem details</text>
+  <text class="plus" x="792" y="135">+</text>
+  <rect class="igs" x="820" y="106" width="430" height="44" rx="6"/>
+  <text class="t" x="836" y="126">routing, conformance, versioning</text>
+  <text class="s" x="836" y="142">one URL pattern for every product</text>
+</svg>

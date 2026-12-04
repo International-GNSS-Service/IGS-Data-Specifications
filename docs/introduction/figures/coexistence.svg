@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 270" width="1280" height="270" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">Legacy formats in and out, canonical data in the middle</title>
+  <desc id="desc">A data center ingests what exists today: RINEX files, RTCM streams, and SP3, SINEX, and other product files. Inside, it keeps canonical tables and their availability. It serves legacy files such as RINEX and SP3, so existing tools keep working, and also serves tables and web services for new tools. Adoption proceeds one product at a time, and both ends keep working throughout.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .t { fill: #1d1d1d; font-size: 13px; font-weight: 600; }
+    .s { fill: #555; font-size: 11.5px; }
+    .legacy { fill: #fffaf0; stroke: #b59f6b; }
+    .pr { fill: #dcefdc; stroke: #3a7d3a; }
+    .pf { fill: #ececec; stroke: #555; }
+    .disc { fill: #ebe4f3; stroke: #6b4c8a; }
+    .center { fill: #fafafa; stroke: #555; }
+    .flow { stroke: #555; stroke-width: 1.4; fill: none; }
+    .note { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1280" height="270"/>
+
+  <text class="head" x="140" y="28" text-anchor="middle">IN: WHAT EXISTS TODAY</text>
+  <text class="head" x="640" y="28" text-anchor="middle">A DATA CENTER</text>
+  <text class="head" x="1140" y="28" text-anchor="middle">OUT</text>
+
+  <!-- Inputs -->
+  <rect class="legacy" x="30" y="56" width="220" height="40" rx="6"/><text class="t" x="46" y="81">RINEX files</text>
+  <rect class="legacy" x="30" y="108" width="220" height="40" rx="6"/><text class="t" x="46" y="133">RTCM streams</text>
+  <rect class="legacy" x="30" y="160" width="220" height="40" rx="6"/><text class="t" x="46" y="185">SP3, SINEX, other product files</text>
+
+  <path class="flow" d="M250,76 C320,76 330,134 398,134" marker-end="url(#arrow)"/>
+  <path class="flow" d="M250,128 C320,128 330,139 398,139" marker-end="url(#arrow)"/>
+  <path class="flow" d="M250,180 C320,180 330,144 398,144" marker-end="url(#arrow)"/>
+
+  <!-- Center -->
+  <rect class="center" x="400" y="48" width="480" height="146" rx="8"/>
+  <rect class="disc" x="420" y="66" width="440" height="30" rx="5"/>
+  <text class="t" x="640" y="86" text-anchor="middle">availability <tspan class="s" font-weight="400">· computed from the tables</tspan></text>
+  <rect class="pr" x="420" y="102" width="440" height="74" rx="6"/>
+  <text class="t" x="640" y="134" text-anchor="middle">canonical tables</text>
+  <text class="s" x="640" y="152" text-anchor="middle">one product at a time, observations first</text>
+
+  <!-- Outputs -->
+  <rect class="legacy" x="1030" y="82" width="220" height="40" rx="6"/><text class="t" x="1046" y="107">RINEX, SP3, … files</text>
+  <rect class="pf" x="1030" y="134" width="220" height="40" rx="6"/><text class="t" x="1046" y="159">tables and web services</text>
+
+  <path class="flow" d="M880,134 C950,134 960,102 1028,102" marker-end="url(#arrow)"/>
+  <path class="flow" d="M880,142 C950,142 960,154 1028,154" marker-end="url(#arrow)"/>
+
+  <rect class="legacy" x="1030" y="200" width="14" height="14" rx="3"/>
+  <text class="s" x="1050" y="212">existing tools keep working</text>
+  <rect class="pf" x="1030" y="222" width="14" height="14" rx="3"/>
+  <text class="s" x="1050" y="234">new tools and capabilities</text>
+
+  <text class="note" x="640" y="234" text-anchor="middle">Adopt one product at a time. Both ends keep working throughout.</text>
+</svg>

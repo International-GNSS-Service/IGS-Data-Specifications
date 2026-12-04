@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 312" width="1280" height="312" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+  <title id="title">One set of availability tables, every level of detail</title>
+  <desc id="desc">Three panels. The first shows a network of stations by day, each cell colored by how much of the day the station's data covers. One station-day is highlighted and expanded in the second panel, which shows that day by constellation and hour, with one Galileo hour partly missing. The GPS row is expanded in the third panel, which shows one satellite signal, G05 1C, over the day: its signal-to-noise ratio while tracked, a gap in tracking, and two loss-of-lock events. All three panels read the same availability tables.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .head { fill: #555; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .q { fill: #1d1d1d; font-size: 14px; font-weight: 600; }
+    .axis { fill: #666; font-size: 11px; }
+    .lab { fill: #333; font-size: 11.5px; }
+    .cell { stroke: #e3e3e3; stroke-width: 1; }
+    .hl { fill: none; stroke: #a86a1c; stroke-width: 2.2; }
+    .zoom { stroke: #a86a1c; stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+    .frame { fill: #fafafa; stroke: #ccc; }
+    .snr { fill: #dcefdc; stroke: #3a7d3a; stroke-width: 1.4; }
+    .lol { stroke: #c0392b; stroke-width: 2; }
+    .note { fill: #8a6d3b; font-size: 13px; font-style: italic; }
+    .legend { fill: #333; font-size: 12px; }
+  </style>
+  <rect class="bg" x="0" y="0" width="1280" height="312"/>
+  <text class="head" x="30" y="28">NETWORK</text>
+  <text class="q" x="30" y="50">Which stations have data, and when?</text>
+  <rect class="cell" x="70" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="92" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="114" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="136" y="70" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="158" y="70" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="180" y="70" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="202" y="70" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="224" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="246" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="268" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="290" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="312" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="334" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="356" y="70" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="70" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="92" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="114" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="136" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="158" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="180" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="202" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="224" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="246" y="92" width="22" height="22" fill="#cfe5cf"/>
+  <rect class="cell" x="268" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="290" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="312" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="334" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="356" y="92" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="70" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="92" y="114" width="22" height="22" fill="#cfe5cf"/>
+  <rect class="cell" x="114" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="136" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="158" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="180" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="202" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="224" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="246" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="268" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="290" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="312" y="114" width="22" height="22" fill="#cfe5cf"/>
+  <rect class="cell" x="334" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="356" y="114" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="70" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="92" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="114" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="136" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="158" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="180" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="202" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="224" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="246" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="268" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="290" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="312" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="334" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="356" y="136" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="70" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="92" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="114" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="136" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="158" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="180" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="202" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="224" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="246" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="268" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="290" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="312" y="158" width="22" height="22" fill="#ffffff"/>
+  <rect class="cell" x="334" y="158" width="22" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="356" y="158" width="22" height="22" fill="#7fb77f"/>
+  <text class="axis" x="62" y="107" text-anchor="end">EXMP</text>
+  <text class="axis" x="62" y="85" text-anchor="end">…</text>
+  <text class="axis" x="224" y="196" text-anchor="middle">days →</text>
+  <text class="axis" x="18" y="125.0" transform="rotate(-90 18 125.0)" text-anchor="middle">stations</text>
+  <rect class="hl" x="246" y="92" width="22" height="22"/>
+  <text class="head" x="440" y="28">ONE STATION-DAY</text>
+  <text class="q" x="440" y="50">Which constellations were tracked, and when?</text>
+  <rect class="frame" x="446" y="62" width="380" height="126" rx="6"/>
+  <text class="lab" x="468" y="85" text-anchor="middle">G</text>
+  <rect class="cell" x="480" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="494" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="508" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="522" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="536" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="550" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="564" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="578" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="592" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="606" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="620" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="634" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="648" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="662" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="676" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="690" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="704" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="718" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="732" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="746" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="760" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="774" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="788" y="70" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="802" y="70" width="14" height="22" fill="#7fb77f"/>
+  <text class="lab" x="468" y="107" text-anchor="middle">R</text>
+  <rect class="cell" x="480" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="494" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="508" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="522" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="536" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="550" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="564" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="578" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="592" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="606" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="620" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="634" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="648" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="662" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="676" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="690" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="704" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="718" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="732" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="746" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="760" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="774" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="788" y="92" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="802" y="92" width="14" height="22" fill="#7fb77f"/>
+  <text class="lab" x="468" y="129" text-anchor="middle">E</text>
+  <rect class="cell" x="480" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="494" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="508" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="522" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="536" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="550" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="564" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="578" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="592" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="606" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="620" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="634" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="648" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="662" y="114" width="14" height="22" fill="#cfe5cf"/>
+  <rect class="cell" x="676" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="690" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="704" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="718" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="732" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="746" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="760" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="774" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="788" y="114" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="802" y="114" width="14" height="22" fill="#7fb77f"/>
+  <text class="lab" x="468" y="151" text-anchor="middle">C</text>
+  <rect class="cell" x="480" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="494" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="508" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="522" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="536" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="550" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="564" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="578" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="592" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="606" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="620" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="634" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="648" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="662" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="676" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="690" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="704" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="718" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="732" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="746" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="760" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="774" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="788" y="136" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="802" y="136" width="14" height="22" fill="#7fb77f"/>
+  <text class="lab" x="468" y="173" text-anchor="middle">J</text>
+  <rect class="cell" x="480" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="494" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="508" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="522" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="536" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="550" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="564" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="578" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="592" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="606" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="620" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="634" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="648" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="662" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="676" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="690" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="704" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="718" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="732" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="746" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="760" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="774" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="788" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="cell" x="802" y="158" width="14" height="22" fill="#7fb77f"/>
+  <rect class="hl" x="480" y="70" width="336" height="22"/>
+  <text class="axis" x="480" y="202" text-anchor="middle">0h</text>
+  <text class="axis" x="564" y="202" text-anchor="middle">6h</text>
+  <text class="axis" x="648" y="202" text-anchor="middle">12h</text>
+  <text class="axis" x="732" y="202" text-anchor="middle">18h</text>
+  <text class="axis" x="816" y="202" text-anchor="middle">24h</text>
+  <path class="zoom" d="M268,92 L446,62"/>
+  <path class="zoom" d="M268,114 L446,188"/>
+  <text class="head" x="900" y="28">ONE SATELLITE SIGNAL</text>
+  <text class="q" x="900" y="50">How well was G05 1C tracked?</text>
+  <rect class="frame" x="900" y="62" width="340" height="126" rx="6"/>
+  <path class="snr" d="M936.7,174 C954.3,84 1007.1,84 1024.7,174 Z"/>
+  <path class="snr" d="M1094.0,174 C1104.7,100 1120.7,90 1128.7,92 L1128.7,174 Z"/>
+  <path class="snr" d="M1138.0,174 L1138.0,94 C1150.0,96 1168.7,110 1179.3,174 Z"/>
+  <line x1="910" y1="174" x2="1230" y2="174" stroke="#999"/>
+  <line class="lol" x1="978.0" y1="72" x2="978.0" y2="84"/>
+  <line class="lol" x1="1138.0" y1="72" x2="1138.0" y2="84"/>
+  <text class="axis" x="910.0" y="204" text-anchor="middle">0h</text>
+  <text class="axis" x="990.0" y="204" text-anchor="middle">6h</text>
+  <text class="axis" x="1070.0" y="204" text-anchor="middle">12h</text>
+  <text class="axis" x="1150.0" y="204" text-anchor="middle">18h</text>
+  <text class="axis" x="1230.0" y="204" text-anchor="middle">24h</text>
+  <text class="axis" x="1133.3" y="188" text-anchor="middle">gap</text>
+  <path class="zoom" d="M816,70 L900,62"/>
+  <path class="zoom" d="M816,92 L900,188"/>
+  <rect x="30" y="228" width="16" height="16" fill="#7fb77f" stroke="#ccc"/>
+  <text class="legend" x="52" y="241">full coverage</text>
+  <rect x="160" y="228" width="16" height="16" fill="#cfe5cf" stroke="#ccc"/>
+  <text class="legend" x="182" y="241">partial</text>
+  <rect x="254" y="228" width="16" height="16" fill="#ffffff" stroke="#ccc"/>
+  <text class="legend" x="276" y="241">no data</text>
+  <rect class="snr" x="900" y="228" width="16" height="16"/>
+  <text class="legend" x="922" y="241">SNR while tracked</text>
+  <line class="lol" x1="1062" y1="228" x2="1062" y2="244"/>
+  <text class="legend" x="1070" y="241">loss of lock</text>
+  <text class="note" x="640" y="280" text-anchor="middle">All three read the same availability tables. A coarser view is an exact roll-up of a finer one,</text>
+  <text class="note" x="640" y="300" text-anchor="middle">so nothing is downloaded or re-processed to answer any of these questions.</text>
+</svg>

@@ -1,6 +1,14 @@
 # IGS Data and Service Specifications
 
-This site documents the schemas, web service APIs, and protocols that define how GNSS data is structured, exchanged, and synchronized across IGS-compatible services.
+This site documents the schemas, web service APIs, and protocols that define how GNSS data is structured, exchanged, and synchronized across IGS-compatible services. It is the working output of the IGS Pilot Project on Data Architecture, chartered to develop and validate a modern, interoperable data architecture for IGS data and products.
+
+The project is working toward one destination:
+
+> Every IGS product, from observations to orbits, clocks, biases, coordinates, ionosphere, and troposphere, is defined by a canonical schema built on open standards, discoverable before download, and served the same way by every data center.
+
+Today's formats keep working along the way: data centers, analysis centers, and users can adopt the new architecture one product at a time. Observations come first.
+
+**New here?** Start with the [Introduction](introduction/README.md): why the IGS data architecture is changing, where it is headed, and how to take part.
 
 The specifications here are intended for:
 
@@ -12,6 +20,10 @@ The specifications here are intended for:
 ---
 
 ## What's in This Site
+
+### [Introduction](introduction/README.md)
+
+The vision behind the specifications: the motivation, an overview, the principles that shape the architecture, and the project's status.
 
 ### [Conventions](conventions/README.md)
 
