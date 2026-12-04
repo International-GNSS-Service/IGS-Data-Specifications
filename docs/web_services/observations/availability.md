@@ -52,13 +52,13 @@ A filter on a dimension the grain does not have is a validation error (`422`).
 
 `resolution` selects the bin duration: `5m`, `1h`, and `1d` return rows of the `_5m`, `_1h`, and `_1d` tables of the endpoint's grain. `start_datetime` and `end_datetime` SHOULD fall on bin boundaries of the requested resolution ([§4.2](../../schemas/observations/v1/availability-spec.md#42-time-bins)); rows are returned for every bin that starts within the window.
 
-A server answers a resolution either from the materialized table of that duration or by rolling up a shorter materialized table of the same grain with the schema's [roll-up rules](../../schemas/observations/v1/availability-spec.md#6-roll-up-rules). Both MUST return the same rows. A resolution the server can produce neither way is a validation error (`422`).
+A server answers a resolution either from the materialized table of that duration or by rolling up a shorter materialized table of the same grain with the schema's [roll-up rules](../../schemas/observations/v1/availability-spec.md#5-roll-up-rules). Both MUST return the same rows. A resolution the server can produce neither way is a validation error (`422`).
 
 Longer windows (weeks, months, years) are not served. Clients compute them from `1d` rows with the same roll-up rules.
 
 ### Property selection
 
-Key columns (`station_id`, `time_bin`, `bin_duration`, and the dimensions of the endpoint's grain) are always returned. `properties` selects among the other columns of the grain, as listed in the [Availability Schema](../../schemas/observations/v1/availability-spec.md#7-table-definitions). Naming a column of another grain is a validation error (`422`).
+Key columns (`station_id`, `time_bin`, `bin_duration`, and the dimensions of the endpoint's grain) are always returned. `properties` selects among the other columns of the grain, as listed in the [Availability Schema](../../schemas/observations/v1/availability-spec.md#6-table-definitions). Naming a column of another grain is a validation error (`422`).
 
 Optional columns the server does not compute are returned as null ([§4.3](../../schemas/observations/v1/availability-spec.md#43-values)), whether or not they are named in `properties`.
 

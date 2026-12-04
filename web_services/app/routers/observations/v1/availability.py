@@ -21,8 +21,6 @@ class StationAvailabilityProperty(str, Enum):
     tracked_constellations = "tracked_constellations"
     integrity_hash = "integrity_hash"
     satellites_per_epoch = "satellites_per_epoch"
-    nominal_interval_s = "nominal_interval_s"
-    expected_epoch_count = "expected_epoch_count"
 
 
 class ConstellationAvailabilityProperty(str, Enum):
@@ -36,7 +34,6 @@ class ConstellationAvailabilityProperty(str, Enum):
     integrity_hash = "integrity_hash"
     satellite_epoch_count = "satellite_epoch_count"
     satellites_per_epoch = "satellites_per_epoch"
-    expected_satellite_epoch_count = "expected_satellite_epoch_count"
 
 
 class SatelliteAvailabilityProperty(str, Enum):
@@ -47,8 +44,6 @@ class SatelliteAvailabilityProperty(str, Enum):
     last_epoch = "last_epoch"
     tracked_signals = "tracked_signals"
     integrity_hash = "integrity_hash"
-    expected_epoch_count = "expected_epoch_count"
-    elevation = "elevation"
 
 
 class SignalAvailabilityProperty(str, Enum):
@@ -64,7 +59,6 @@ class SignalAvailabilityProperty(str, Enum):
     doppler_count = "doppler_count"
     snr_count = "snr_count"
     snr = "snr"
-    expected_observation_count = "expected_observation_count"
 
 
 class SatelliteSignalAvailabilityProperty(str, Enum):
@@ -78,7 +72,6 @@ class SatelliteSignalAvailabilityProperty(str, Enum):
     doppler_count = "doppler_count"
     snr_count = "snr_count"
     snr = "snr"
-    expected_observation_count = "expected_observation_count"
 
 
 # Query parameters shared by every grain.
