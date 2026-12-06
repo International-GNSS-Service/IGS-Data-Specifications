@@ -113,13 +113,21 @@ RINEX 2 observation files, RINEX 3/4 files without a `GLONASS SLOT / FRQ #` reco
 
 The core scientific payload. Nulls are explicitly permitted, as a receiver may track Code without successfully locking onto Carrier Phase.
 
-| Field     | Type      | Required | Description                                                                                |
-| --------- | --------- | -------- | ------------------------------------------------------------------------------------------ |
-| `phase`   | `float64` | No       | Carrier phase observation (Cycles).                                                        |
-| `code`    | `float64` | No       | Pseudorange observation (Meters).                                                          |
-| `doppler` | `float64` | No       | Doppler observation (Hz).                                                                  |
-| `snr`     | `float64` | No       | Raw signal-to-noise ratio / Carrier-to-noise density ($C/N_0$ in dB-Hz).                   |
-| `ssi`     | `uint8`   | No       | Legacy Signal Strength Indicator. A qualitative integer (1-9) preserved from legacy RINEX. |
+| Field     | Type             | Required | Description                                                                                |
+| --------- | ---------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `phase`   | `decimal(15, 4)` | No       | Carrier phase observation (Cycles).                                                        |
+| `code`    | `decimal(13, 4)` | No       | Pseudorange observation (Meters).                                                          |
+| `doppler` | `decimal(11, 4)` | No       | Doppler observation (Hz).                                                                  |
+| `snr`     | `decimal(7, 4)`  | No       | Raw signal-to-noise ratio / Carrier-to-noise density ($C/N_0$ in dB-Hz).                   |
+| `ssi`     | `uint8`          | No       | Legacy Signal Strength Indicator. A qualitative integer (1-9) preserved from legacy RINEX. |
+
+#### Fixed-point measurements
+
+`phase`, `code`, `doppler` and `snr` are fixed-point decimals with four fractional digits: a quantum of 10⁻⁴ cycles, metres, Hz or dB-Hz. See [ADR-002](../../../decisions/ADR-002/index.md).
+
+- **Quantize at decode.** Producers MUST compute each value as the source's exact value rounded half to even to the nearest 10⁻⁴, without a floating-point intermediate. The exact value is the rational number defined by the source format's fields (integer fields and their resolutions). For sources that carry IEEE 754 doubles, it is the exact binary value of the double; for decimal text (RINEX), it is the text.
+- **One integer.** Every encoding carries the same scaled integer, the value × 10,000, and the [Integrity Hash](./integrity-hash.md) hashes that integer. In Parquet and Iceberg the columns are `decimal(p, 4)`; in Arrow they are `decimal64(p, 4)`. Any standard encoding of these types is acceptable.
+- **Range.** The precisions cover every physical value, including low Earth orbit PNT and signals of opportunity up to E band (86 GHz) and receivers at cislunar distances, with room for exact addition and subtraction within 64-bit decimal arithmetic in common query engines. A value whose magnitude exceeds its precision cannot be represented and MUST be written as null.
 
 ### 4.5 Health Flags & Indicators
 
