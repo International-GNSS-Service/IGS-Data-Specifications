@@ -30,7 +30,20 @@ Three problems follow from storing doubles:
 
 ## 3. Rationale
 
-### 3.1 Why four fractional digits?
+### 3.1 Why fixed-point rather than `float64`?
+
+**Size.** A double carries more digits than the source sent. Its trailing mantissa bits are decoder rounding, they look random, and no encoding or compressor removes them. A scaled integer holds only the resolution the source carried, so it compresses to a fraction of the double:
+
+- In Parquet with zstd, with each representation's best encoding and rows grouped by signal within 5-minute bins, whole files at scale 4 are 23–43% smaller than with `float64` measurements (16–35% for the measurement columns with rows in epoch-major order). The measurement columns are almost the whole file, so the saving applies to the archive nearly unchanged.
+- In Arrow IPC the measurement columns are 32–58% smaller. In a real-time Protobuf stream, plain scaled integers are 4–20% smaller, and delta coding the integers brings the stream to 7.7–9.5 bytes per observation against 14–27 for `float64` messages.
+
+See [Size](./size.md).
+
+**Reproducibility.** A fixed-point value is defined by the source, not by the decoder. When every producer computes it exactly from the source's fields (section 3.3), the same bytes yield the same integer everywhere, so products computed live agree with products recomputed from an archive, and copies at different data centers hash alike. A floating-point decoder's values differ from the stored decimal for more than 99.9% of phases in every binary source measured, and a carrier-phase velocity computed live from them over 40 BINEX streams matches its archive recomputation in no epoch.
+
+See [Reproducibility](./reproducibility.md).
+
+### 3.2 Why four fractional digits?
 
 RINEX, from which IGS products have been computed for decades, already stores every observation as a fixed-point decimal with three fractional digits (`F14.3`). This schema keeps that model and adds a fourth digit, because modern binary streams carry finer resolution than three digits can hold.
 
@@ -59,19 +72,19 @@ Scale 4 preserves every field listed except BINEX's fine-mode phase on L2 and L5
 
 The finer grid also matters for derived products. Over 143,871 epochs from 40 real-time streams, a carrier-phase velocity computed from stored scale-4 decimals differs from the same velocity computed from full-precision doubles by 0.04 / 0.03 / 0.07 mm/s RMS (east / north / up), against 0.24 / 0.25 / 0.54 mm/s at scale 3 (see [Reproducibility](./reproducibility.md#velocity)).
 
-### 3.2 Why quantize at decode rather than round a double?
+### 3.3 Why quantize at decode rather than round a double?
 
 Rounding a double is not the same as rounding the value the receiver sent. The double already carries the decoder's rounding error, and near a rounding boundary that error decides which way the value goes. Computing the rounded integer directly from the wire integers (exact rational arithmetic, which needs at most 128-bit intermediates) removes the decoder from the result: every conforming producer stores the same integer for the same bytes.
 
 That property is what makes real-time and archived processing agree. If the real-time path hands consumers the same decimal that the archive stores, a product computed live and the same product recomputed from the archive are bit-identical, on any day, by any data center, with any conforming decoder. Without it, a reprocessing campaign cannot distinguish a real change from decoder noise.
 
-### 3.3 Why a decimal type rather than an integer column?
+### 3.4 Why a decimal type rather than an integer column?
 
 A decimal carries its scale in the schema, so query engines return metres, cycles, Hz and dB-Hz without a convention that every client must know. Parquet and Iceberg store `decimal(p, s)` with `p ≤ 18` as plain 64-bit integers (32-bit for `p ≤ 9`), so the storage is an integer column either way.
 
-The precisions are not chosen to save storage: any precision from 10 to 18 occupies the same 64-bit integer. Section 3.4 explains how each was chosen.
+The precisions are not chosen to save storage: any precision from 10 to 18 occupies the same 64-bit integer. Section 3.5 explains how each was chosen.
 
-### 3.4 Why these precisions?
+### 3.5 Why these precisions?
 
 The precisions are sized for the receivers and signals the network may ingest, including LEO-PNT and signals of opportunity up to E band (86 GHz) and receivers at cislunar distances. Values outside a column's precision MUST be written as null, so an undersized type silently drops observations; while Iceberg allows widening precision later, doing so still requires coordinating downstream schemas and cannot recover previously dropped values.
 
