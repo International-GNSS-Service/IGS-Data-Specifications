@@ -16,17 +16,19 @@ Three problems follow from storing doubles:
 
 ## 2. Decisions
 
-1. **Fixed-point observables.** `code`, `phase`, `doppler` and `snr` are decimals with four fractional digits:
+1. **Fixed-point observables.** The four measurements (`code`, `phase`, `doppler`, `snr`) are decimals with four fractional digits; `lock_time` and `clock_offset` are decimals at their sources' resolution:
 
-   | Field     | Type             | Quantum        | Range                |
-   | --------- | ---------------- | -------------- | -------------------- |
-   | `code`    | `decimal(13, 4)` | 0.1 mm         | ±10⁹ m               |
-   | `phase`   | `decimal(15, 4)` | 10⁻⁴ cycles    | ±10¹¹ cycles         |
-   | `doppler` | `decimal(11, 4)` | 0.1 mHz        | ±10⁷ Hz              |
-   | `snr`     | `decimal(7, 4)`  | 10⁻⁴ dB-Hz     | ±10³ dB-Hz           |
+   | Field          | Type              | Quantum     | Range        |
+   | -------------- | ----------------- | ----------- | ------------ |
+   | `code`         | `decimal(13, 4)`  | 0.1 mm      | ±10⁹ m       |
+   | `phase`        | `decimal(15, 4)`  | 10⁻⁴ cycles | ±10¹¹ cycles |
+   | `doppler`      | `decimal(11, 4)`  | 0.1 mHz     | ±10⁷ Hz      |
+   | `snr`          | `decimal(7, 4)`   | 10⁻⁴ dB-Hz  | ±10³ dB-Hz   |
+   | `lock_time`    | `decimal(11, 3)`  | 1 ms        | 0 to 10⁸ s   |
+   | `clock_offset` | `decimal(15, 12)` | 1 ps        | ±10³ s       |
 
-2. **Quantize at decode, exactly.** Producers MUST compute each stored value as the source's exact value rounded half to even to the nearest 10⁻⁴, with no floating-point intermediate. The exact value is the rational number the source format's field definitions describe (for example RTCM MSM7 `(DF397 + DF398·2⁻¹⁰ + DF405·2⁻²⁹) · c / 1000`); for sources that carry IEEE doubles it is the exact binary value of the double, and for decimal text it is the text.
-3. **One integer everywhere.** The integrity hash uses exactly the scaled integers that are stored and exchanged (the value × 10,000) for all four fields.
+2. **Quantize at decode, exactly.** Producers MUST compute each stored value as the source's exact value rounded half to even to the field's quantum, with no floating-point intermediate. The exact value is the rational number the source format's field definitions describe (for example RTCM MSM7 `(DF397 + DF398·2⁻¹⁰ + DF405·2⁻²⁹) · c / 1000`); for sources that carry IEEE doubles it is the exact binary value of the double, and for decimal text it is the text.
+3. **One integer everywhere.** The integrity hash uses exactly the scaled integers that are stored and exchanged (the value × 10,000) for the four measurements.
 
 ## 3. Rationale
 
@@ -76,7 +78,7 @@ The finer grid also matters for derived products. Over 143,871 epochs from 40 re
 
 Rounding a double is not the same as rounding the value the receiver sent. The double already carries the decoder's rounding error, and near a rounding boundary that error decides which way the value goes. Computing the rounded integer directly from the wire integers (exact rational arithmetic, which needs at most 128-bit intermediates) removes the decoder from the result: every conforming producer stores the same integer for the same bytes.
 
-That property is what makes real-time and archived processing agree. If the real-time path hands consumers the same decimal that the archive stores, a product computed live and the same product recomputed from the archive are bit-identical, on any day, by any data center, with any conforming decoder. Without it, a reprocessing campaign cannot distinguish a real change from decoder noise.
+That property is what makes real-time and archived processing agree. If the real-time path hands consumers the same decimal that the archive stores, a product computed live and the same product recomputed from the archive start from identical inputs, on any day, by any data center, with any conforming decoder. Without it, a reprocessing campaign cannot distinguish a real change from decoder noise.
 
 ### 3.4 Why a decimal type rather than an integer column?
 
