@@ -20,7 +20,7 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Observation Availa
 
 ### 1.1 Scope & Limitations
 
-**This is a value-integrity check.** The integrity hash verifies that two data centers possess both the same _set_ of observations and the same _measurement values_ at a fixed precision.
+**This is a value-integrity check.** The integrity hash verifies that two data centers possess both the same _set_ of observations and the same _measurement values_ at the schema's fixed precision (four fractional digits).
 
 > [!WARNING]
 >
@@ -72,34 +72,30 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `0–7`       | **Epoch**          | `int64`    | 8 bytes  | The integer microsecond value of the [`epoch`](./observation-spec.md#42-time--synchronization) column (a GPS Time timestamp, no leap-second conversion).          |
 | `8–15`      | **Pseudorange**    | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                          |
 | `16–23`     | **Phase**          | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                        |
-| `24–27`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported.       |
-| `28–31`     | **Doppler**        | `int32`    | 4 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding).                                                                                                              |
-| `32–35`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding).                                                                                                                  |
-| `36–39`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`).                                                    |
-| `40–43`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
-| `44–47`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
-| `48–49`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS).               |
-| `50`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`.                            |
-| `51–63`     | **Reserved**       | `[13]byte` | 13 bytes | Strictly `\x00`. Reserved for future expansion.                                                                                                                     |
+| `24–31`     | **Doppler**        | `int64`    | 8 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding). |
+| `32–35`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported. |
+| `36–39`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding). |
+| `40–43`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`). |
+| `44–47`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
+| `48–51`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
+| `52–53`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS). |
+| `54`        | **LLI Flags**      | `uint8`    | 1 byte   | Packed from `loss_of_lock`, `half_cycle_ambiguity`, and `boc_tracking` — see [§3.4](#34-lli-flag-bit-definitions). Bits 3–7 MUST be `0`. |
+| `55–63`     | **Reserved**       | `[9]byte`  | 9 bytes  | Strictly `\x00`. Reserved for future expansion. |
 
 ### 3.3 Measurement Encoding
 
-Floating-point measurements are scaled and rounded to fixed-precision integers before hashing. This ensures identical values produce identical hashes regardless of floating-point behavior in the source software.
+Measurements are [fixed-point decimals](./observation-spec.md#fixed-point-measurements) with four fractional digits. The hash uses exactly the scaled integers that are stored and exchanged: the decimal's unscaled value, the measurement × 10,000. No floating-point arithmetic is involved, so identical values produce identical hashes in every implementation.
 
 | Field       | Original Unit | Scale Factor | Detection Threshold | Null Sentinel           |
 | :---------- | :------------ | :----------- | :------------------ | :---------------------- |
-| Pseudorange | meters        | × 1000       | ±1 mm               | `math.MinInt64` (int64) |
-| Phase       | cycles        | × 1000       | ±0.001 cycles       | `math.MinInt64` (int64) |
-| Doppler     | Hz            | × 1000       | ±1 mHz              | `math.MinInt32` (int32) |
-| SNR (C/N₀)  | dB-Hz         | × 100        | ±0.01 dB-Hz         | `math.MinInt32` (int32) |
+| Pseudorange | meters        | × 10,000     | ±0.1 mm             | `math.MinInt64` (int64) |
+| Phase       | cycles        | × 10,000     | ±0.0001 cycles      | `math.MinInt64` (int64) |
+| Doppler     | Hz            | × 10,000     | ±0.1 mHz            | `math.MinInt64` (int64) |
+| SNR (C/N₀)  | dB-Hz         | × 10,000     | ±0.0001 dB-Hz       | `math.MinInt32` (int32) |
 
-#### 3.3.1 Scaling steps
+#### 3.3.1 Scaled values
 
-The following steps MUST occur on each measurement to ensure consistent hashing.
-
-1. Multiply the raw floating point measurement by the scale factor.
-2. Round to even (banker's rounding).
-3. Cast to the integer type.
+Each measurement field holds the decimal's unscaled integer, cast to the field's integer type. Implementations that hold the measurement as a decimal read the unscaled value directly; they MUST NOT convert it to floating point first.
 
 #### 3.3.2 Null sentinels
 
@@ -108,11 +104,7 @@ Each measurement field has a null sentinel, the minimum value of its integer typ
 - `math.MinInt64` = `-9223372036854775808` (`0x8000000000000000`)
 - `math.MinInt32` = `-2147483648` (`0x80000000`)
 
-The sentinel MUST be written in place of the scaled value when the raw measurement:
-
-- is null (the observable is absent),
-- is not finite (`NaN`, `+Inf`, `-Inf`), or
-- falls outside the range of the field's integer type after scaling and rounding.
+The sentinel MUST be written in place of the scaled value when the measurement is null (the observable is absent). Every value of the measurement's decimal type fits its field, so the sentinel never stands for anything else.
 
 A stored zero `phase` or `doppler` is a value, not null (see [Missing, Invalid, and Zero Values](./observation-spec.md#46-missing-invalid-and-zero-values)): it is scaled normally, to `0`.
 
@@ -136,16 +128,16 @@ Complete mapping from [observation schema](./observation-spec.md) columns to the
 | :--------------------- | :--------------- | :------- |
 | `station_id`           | —                | No       |
 | `epoch`                | bytes `0–7`      | Yes      |
-| `epoch_frac_ps`        | bytes `24–27`    | Yes      |
+| `epoch_frac_ps`        | bytes `32–35`    | Yes      |
 | `clock_offset`         | —                | No       |
-| `constellation`        | bytes `48–49`    | Yes      |
-| `satellite`            | bytes `40–43`    | Yes      |
-| `signal`               | bytes `36–39`    | Yes      |
-| `fcn`                  | bytes `44–47`    | Yes      |
+| `constellation`        | bytes `52–53`    | Yes      |
+| `satellite`            | bytes `44–47`    | Yes      |
+| `signal`               | bytes `40–43`    | Yes      |
+| `fcn`                  | bytes `48–51`    | Yes      |
 | `code`                 | bytes `8–15`     | Yes      |
 | `phase`                | bytes `16–23`    | Yes      |
-| `doppler`              | bytes `28–31`    | Yes      |
-| `snr`                  | bytes `32–35`    | Yes      |
+| `doppler`              | bytes `24–31`    | Yes      |
+| `snr`                  | bytes `36–39`    | Yes      |
 | `ssi`                  | —                | No       |
 | `loss_of_lock`         | LLI bit `0`      | Yes      |
 | `half_cycle_ambiguity` | LLI bit `1`      | Yes      |
@@ -170,53 +162,48 @@ import (
 )
 
 const (
-    codeScale    = 1e3 // ±1 mm
-    phaseScale   = 1e3 // ±1 milli-cycle
-    dopplerScale = 1e3 // ±1 mHz
-    snrScale     = 1e2 // ±0.01 dB-Hz
-)
-
-const (
     NullSentry64 int64 = math.MinInt64
     NullSentry32 int32 = math.MinInt32
 )
 
 // GetIntegrityHash computes the integrity hash for an epoch.
 // Packs each observation into the 64-byte payload (§3.2) and XORs the row hashes.
+// CodeScaled, PhaseScaled, DopplerScaled and SnrScaled return the stored
+// scaled integers (value × 10,000), or the null sentinel (§3.3.2).
 func (e *Epoch) GetIntegrityHash() (h uint64) {
     var b [64]byte // zero-initialised; trailing bytes remain zero
 
     // Epoch-level fields (Write once)
     binary.LittleEndian.PutUint64(b[0:], uint64(e.Time.UnixMicro()))
-    binary.LittleEndian.PutUint32(b[24:], uint32(e.EpochFracPs))
+    binary.LittleEndian.PutUint32(b[32:], uint32(e.EpochFracPs))
 
     for _, sat := range e.Satellites {
-        binary.LittleEndian.PutUint32(b[40:], uint32(sat.SatelliteID))
+        binary.LittleEndian.PutUint32(b[44:], uint32(sat.SatelliteID))
 
         // 1–2 byte constellation ID, right-padded with nulls (e.g., "G" -> 'G', 0x00).
         // Clear both bytes first: the buffer is reused across satellites.
-        b[48], b[49] = 0, 0
-        copy(b[48:50], sat.Constellation)
+        b[52], b[53] = 0, 0
+        copy(b[52:54], sat.Constellation)
 
         for _, obs := range sat.Observations {
             // 8-byte measurements
             binary.LittleEndian.PutUint64(b[8:], uint64(obs.CodeScaled()))
             binary.LittleEndian.PutUint64(b[16:], uint64(obs.PhaseScaled()))
+            binary.LittleEndian.PutUint64(b[24:], uint64(obs.DopplerScaled()))
 
             // 4-byte fields
-            binary.LittleEndian.PutUint32(b[28:], uint32(obs.DopplerScaled()))
-            binary.LittleEndian.PutUint32(b[32:], uint32(obs.SnrScaled()))
+            binary.LittleEndian.PutUint32(b[36:], uint32(obs.SnrScaled()))
 
             // Signal code, right-padded with nulls to 4 bytes (e.g., "1C" -> '1', 'C', 0x00, 0x00).
             // Clear all 4 bytes first: the buffer is reused across observations.
-            clear(b[36:40])
-            copy(b[36:40], obs.Signal)
+            clear(b[40:44])
+            copy(b[40:44], obs.Signal)
 
             // FDMA channel, or the null sentinel for CDMA signals
-            binary.LittleEndian.PutUint32(b[44:], uint32(obs.FcnOrNull()))
+            binary.LittleEndian.PutUint32(b[48:], uint32(obs.FcnOrNull()))
 
             // 1-byte flags
-            b[50] = byte(obs.Flags & 0x07)
+            b[54] = byte(obs.Flags & 0x07)
 
             h ^= xxhash.Sum64(b[:])
         }
@@ -227,39 +214,36 @@ func (e *Epoch) GetIntegrityHash() (h uint64) {
 
 ### 4.2 Python Implementation
 
-In Python, use the struct module. The format string `<qqqiii4sii2sB13x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
+In Python, use the struct module. The format string `<qqqqii4sii2sB9x` is strictly required to enforce Little-Endian encoding and the explicit 64-byte payload padding.
 
 ```python
-import math
 import struct
-import xxhash
+from decimal import Decimal
 
-CODE_SCALE    = 1e3  # ±1 mm
-PHASE_SCALE   = 1e3  # ±1 milli-cycle
-DOPPLER_SCALE = 1e3  # ±1 mHz
-SNR_SCALE     = 1e2  # ±0.01 dB-Hz
+import xxhash
 
 # (min, max) of each payload integer type; min is the null sentinel
 INT64 = (-0x8000_0000_0000_0000, 0x7FFF_FFFF_FFFF_FFFF)
 INT32 = (-0x8000_0000, 0x7FFF_FFFF)
 
-def _scale(value: float, factor: float, int_range: tuple[int, int]) -> int:
+def _scale(value: Decimal | None, int_range: tuple[int, int]) -> int:
+    # value is the stored decimal (four fractional digits); scaleb(4) is exact.
     int_min, int_max = int_range
     null_sentinel = int_min
-    if value is None or not math.isfinite(value):
+    if value is None:
         return null_sentinel
-    scaled = round(value * factor)
+    scaled = int(value.scaleb(4))
     if not int_min <= scaled <= int_max:
         return null_sentinel
     return scaled
 
 def generate_integrity_hash(
     epoch_us: int,           # integer microsecond value of the epoch column
-    pseudorange: float,      # metres
-    phase: float,            # cycles
+    pseudorange: Decimal | None,  # metres
+    phase: Decimal | None,        # cycles
     epoch_frac_ps: int,      # picosecond remainder within epoch microsecond
-    doppler: float,          # Hz
-    snr: float,              # dB-Hz
+    doppler: Decimal | None,      # Hz
+    snr: Decimal | None,          # dB-Hz
     signal_code: bytes,      # up to 4 bytes (e.g., b'1C')
     satellite: int,          # logical broadcast index (e.g., 1 for GPS PRN 1)
     fcn: int | None,         # FDMA frequency channel number; None for CDMA signals
@@ -271,23 +255,23 @@ def generate_integrity_hash(
 
     Format breakdown (64 bytes, Little-Endian):
       '<'   : Little-Endian
-      'q'x3 : int64 x3 (24 bytes) - epoch, pseudorange, phase
-      'i'x3 : int32 x3 (12 bytes) - epoch_frac_ps, doppler, snr
+      'q'x4 : int64 x4 (32 bytes) - epoch, pseudorange, phase, doppler
+      'i'x2 : int32 x2 (8 bytes)  - epoch_frac_ps, snr
       '4s'  : [4]byte  (4 bytes)  - Signal code string
       'i'   : int32    (4 bytes)  - Logical broadcast index (satellite)
       'i'   : int32    (4 bytes)  - FDMA frequency channel number (fcn)
       '2s'  : [2]byte  (2 bytes)  - Constellation string
       'B'   : uint8    (1 byte)   - LLI flags
-      '13x' : Padding  (13 bytes) - trailing zeros
+      '9x'  : Padding  (9 bytes)  - trailing zeros
     """
     payload = struct.pack(
-        '<qqqiii4sii2sB13x',
+        '<qqqqii4sii2sB9x',
         epoch_us,
-        _scale(pseudorange, CODE_SCALE,    INT64),
-        _scale(phase,       PHASE_SCALE,   INT64),
+        _scale(pseudorange, INT64),
+        _scale(phase,       INT64),
+        _scale(doppler,     INT64),
         epoch_frac_ps,
-        _scale(doppler,     DOPPLER_SCALE, INT32),
-        _scale(snr,         SNR_SCALE,     INT32),
+        _scale(snr,         INT32),
         signal_code,
         satellite,
         INT32[0] if fcn is None else fcn,

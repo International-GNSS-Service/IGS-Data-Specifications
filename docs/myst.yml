@@ -90,5 +90,10 @@ project:
     - title: Decisions
       children:
         - file: decisions/ADR-001.md
+        - file: decisions/ADR-002/index.md
+          children:
+            - file: decisions/ADR-002/method.md
+            - file: decisions/ADR-002/size.md
+            - file: decisions/ADR-002/reproducibility.md
     - file: CONTRIBUTING.md
       title: Contributing
