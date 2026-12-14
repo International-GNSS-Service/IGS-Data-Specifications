@@ -30,7 +30,7 @@ The hash is sensitive to:
 
 - Epoch time (`epoch` + `epoch_frac_ps`)
 - Satellite identity (`constellation` + `satellite` — see [Satellite Identifiers](../../../conventions/satellite-identifiers.md))
-- Signal code (`signal` — frequency band + attribute)
+- Signal code (`signal` — see [Signal Identifiers](../../../conventions/signal-identifiers.md))
 - Measurements: `code`, `phase`, `doppler`, `snr`
 - FDMA frequency channel (`fcn`), required to interpret FDMA phase and Doppler
 - Receiver health flags encoded in the LLI byte: `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking` (see [§3.4](#34-lli-flag-bit-definitions))
@@ -75,7 +75,7 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 | `24–31`     | **Doppler**        | `int64`    | 8 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding). |
 | `32–35`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported. |
 | `36–39`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding). |
-| `40–43`     | **Signal Code**    | `[4]byte`  | 4 bytes  | ASCII string, right-padded with null bytes (`\x00`). Combines frequency band and attribute (e.g., `1C\x00\x00`). |
+| `40–43`     | **Signal Code**    | `[4]byte`  | 4 bytes  | Canonical signal identifier per [Signal Identifiers](../../../conventions/signal-identifiers.md), encoded as ASCII and right-padded with null bytes (`\x00`, e.g., `1C\x00\x00`). |
 | `44–47`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
 | `48–51`     | **FCN**            | `int32`    | 4 bytes  | The [`fcn`](./observation-spec.md#the-fcn-field) column value, unscaled. Null (CDMA signals, or an unresolved FDMA channel) is encoded as the `math.MinInt32` [null sentinel](#332-null-sentinels). |
 | `52–53`     | **Constellation**  | `[2]byte`  | 2 bytes  | Canonical constellation identifier matching `[A-Z]{1,2}` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md), right-padded with null bytes (e.g., `'G\x00'` for GPS). |

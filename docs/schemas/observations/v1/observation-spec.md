@@ -48,10 +48,10 @@ Currently, this specification uses a single, global identifier for spatial origi
 
 Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis.
 
-| Field           | Type            | Required | Description                                                                                                                                                         |
-| --------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `epoch`         | `timestamp(us)` | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                                              |
-| `epoch_frac_ps` | `int32`         | **Yes**  | Picosecond remainder within the microsecond of `epoch` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
+| Field           | Type              | Required | Description                                                                                                                                                         |
+| --------------- | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epoch`         | `timestamp(us)`   | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                                              |
+| `epoch_frac_ps` | `int32`           | **Yes**  | Picosecond remainder within the microsecond of `epoch` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
 | `clock_offset`  | `decimal(15, 12)` | No       | Receiver clock offset in seconds, if calculated/provided by the receiver: a quantum of 1 ps (RINEX's `F15.12` resolution), range ±1000 s. See [Fixed-point measurements](#fixed-point-measurements). |
 
 ### 4.3 Observation Dimensions
@@ -60,36 +60,17 @@ These fields define the specific target and signal of the measurement.
 
 | Field           | Type     | Required | Description                                                                                                                                                                   |
 | --------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                                    |
-| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                                      |
-| `signal`        | `string` | **Yes**  | 2-character signal code derived from the RINEX 3/4 observation code (e.g., `1C`, `2W`, `5Q`). See [The `signal` Code](#the-signal-code) below.                                |
+| `constellation` | `string` | **Yes**  | Canonical constellation identifier. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                               |
+| `satellite`     | `int32`  | **Yes**  | Logical broadcast index within the constellation. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md).                                                 |
+| `signal`        | `string` | **Yes**  | Canonical signal identifier representing the frequency band and tracking mode (e.g., `1C`, `2W`, `5Q`). See [Signal Identifiers](../../../conventions/signal-identifiers.md). |
 | `fcn`           | `int32`  | No       | Frequency Channel Number of an FDMA signal (e.g., GLONASS `-7` to `+6`). Populated for FDMA signals when it can be determined, since their phase and Doppler cannot be interpreted without it. Null for CDMA signals. See [The `fcn` Field](#the-fcn-field) below. |
 
-This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID and normalize to the canonical `(constellation, satellite)` pair per [Satellite Identifiers](../../../conventions/satellite-identifiers.md).
-
-#### The `signal` Code
-
-RINEX 3/4 identifies every observation with a three-character code composed of three positional components:
-
-| Position | Name          | Description                                                                                          | Examples           |
-| -------- | ------------- | ---------------------------------------------------------------------------------------------------- | ------------------ |
-| 1st      | **Type**      | The observable type: pseudorange (`C`), carrier phase (`L`), Doppler (`D`), or SNR (`S`).            | `C`, `L`, `D`, `S` |
-| 2nd      | **Band**      | The frequency band digit, constellation-dependent (e.g., `1` = L1/G1/E1, `2` = L2/G2, `5` = L5/E5a). | `1`, `2`, `5`, `7` |
-| 3rd      | **Attribute** | The tracking mode or channel (e.g., `C` = C/A, `W` = Z-tracking, `Q` = pilot, `L` = L2C long code).  | `C`, `W`, `P`, `Q` |
-
-For example, `C1W` is a pseudorange (`C`) on band 1 (`1`) using Z-tracking (`W`).
-
-This schema's long columnar structure already separates the observable type into dedicated columns (`code`, `phase`, `doppler`, `snr`), so the first character is redundant. The `signal` field therefore stores only the **band + attribute** pair — the second and third characters — as a 2-character code (e.g., `1W`, `2W`, `5Q`).
-
 > [!NOTE]
-> _Refer to **§5.2.17 Observation Codes** in the [RINEX 4.02 format specification](https://files.igs.org/pub/data/format/rinex_4.02.pdf) for more detail on the three-character code._
-
-> [!NOTE]
-> _Legacy RINEX 2.11 codes lack the attribute character and must be resolved to a concrete `signal` value, see [Appendix A](#appendix-a-rinex-211-signal-code-mapping)._
+> This schema stores `constellation` and `satellite` as separate columns rather than a single RINEX-style Space Vehicle Identifier (SVID). When ingesting RINEX observation files, producers must decode each file's SVID to `(constellation, satellite)` per [Satellite Identifiers](../../../conventions/satellite-identifiers.md) and normalize observation codes to canonical `signal` values per [Signal Identifiers](../../../conventions/signal-identifiers.md) (see [Appendix A](#appendix-a-rinex-2-11-signal-code-mapping) for RINEX 2.11).
 
 #### The `fcn` Field
 
-FDMA constellations transmit each satellite's signals on a separate carrier frequency within a band. The `fcn` field records which one: the carrier frequency is the band's base frequency plus `fcn` times the band's channel spacing, both defined by the constellation (e.g., GLONASS G1: 1602 MHz + `fcn` × 562.5 kHz; G2: 1246 MHz + `fcn` × 437.5 kHz). Without it, FDMA carrier phase and Doppler cannot be converted to distance or velocity.
+FDMA constellations transmit each satellite's signals on a separate carrier frequency within a band. The `fcn` field records which channel is used; combining `fcn` with the band's base frequency and channel spacing (defined in [Signal Identifiers](../../../conventions/signal-identifiers.md)) yields the exact carrier frequency. Without it, FDMA carrier phase and Doppler cannot be converted to distance or velocity.
 
 Producers decode `fcn` from the source when the source carries it:
 
@@ -133,13 +114,13 @@ The core scientific payload. Nulls are explicitly permitted, as a receiver may t
 
 Legacy bit-packed integer flags and encoded streams are explicitly decoded into native, physically meaningful columns. This allows for rapid SQL filtering without requiring researchers to implement complex RTCM/RINEX decoding tables in their queries, while enumerations are preserved natively.
 
-| Field                  | Type      | Required | Description                                                                                                                                                                                                                                             |
-| ---------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loss_of_lock`         | `bool`    | **Yes**  | Explicit Loss of Lock Indicator. Unpacked from RINEX LLI (Bit 0), or inferred from lock-time resets: RTCM `lock_time_indicator`, SBF MeasEpoch `LockTime` of `0`, or SBF Meas3 slip-counter (`lockCount`) transitions in the Meas3PP block. Without Meas3PP, Meas3 loss of lock can only be inferred from the coarse lock-time indicator, which may miss slips; Meas3 producers should log Meas3PP. |
-| `half_cycle_ambiguity` | `bool`    | **Yes**  | Half-cycle ambiguity indicator. Unpacked from RINEX LLI (Bit 1), RTCM DF420, SBF MeasEpoch `ObsInfo` (Bit 2), or an SBF Meas3 lock-time indicator of `0`.                                                                                                                       |
-| `boc_tracking`         | `bool`    | **Yes**  | Indicates BOC-tracking of an MBOC-modulated signal (which may suffer from increased noise). Unpacked from RINEX LLI (Bit 2).                                                                                                                            |
+| Field                  | Type             | Required | Description                                                                                                                                                                                                                                             |
+| ---------------------- | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loss_of_lock`         | `bool`           | **Yes**  | Explicit Loss of Lock Indicator. Unpacked from RINEX LLI (Bit 0), or inferred from lock-time resets: RTCM `lock_time_indicator`, SBF MeasEpoch `LockTime` of `0`, or SBF Meas3 slip-counter (`lockCount`) transitions in the Meas3PP block. Without Meas3PP, Meas3 loss of lock can only be inferred from the coarse lock-time indicator, which may miss slips; Meas3 producers should log Meas3PP. |
+| `half_cycle_ambiguity` | `bool`           | **Yes**  | Half-cycle ambiguity indicator. Unpacked from RINEX LLI (Bit 1), RTCM DF420, SBF MeasEpoch `ObsInfo` (Bit 2), or an SBF Meas3 lock-time indicator of `0`.                                                                                                                       |
+| `boc_tracking`         | `bool`           | **Yes**  | Indicates BOC-tracking of an MBOC-modulated signal (which may suffer from increased noise). Unpacked from RINEX LLI (Bit 2).                                                                                                                            |
 | `lock_time`            | `decimal(11, 3)` | No       | Continuous carrier-phase tracking lock time in seconds, with a quantum of 1 ms; every known source reports whole milliseconds or seconds. Range up to 10⁸ s (about 3.2 years). Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
-| `epoch_flag`           | `uint8`   | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
+| `epoch_flag`           | `uint8`          | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
 
 ### 4.6 Missing, Invalid, and Zero Values
 
@@ -169,7 +150,7 @@ Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the r
 
 ### A.1 The Problem
 
-RINEX 2.11 uses only a two-character observation descriptor (e.g., `P1`, `L2`) composed of an observable type and a band digit. Unlike RINEX 3/4 (see [Section 4.3](#the-signal-code)), no attribute character exists. This creates a fundamental ambiguity: a column labeled `L2` could contain L2C (civil) or L2W (semicodeless Z-tracking) observations depending on the receiver and its configuration. The RINEX 2.11 format provides no mechanism to resolve this at the file level.
+RINEX 2.11 uses only a two-character observation descriptor (e.g., `P1`, `L2`) composed of an observable type and a band digit. Unlike RINEX 3/4 (see [Signal Identifiers](../../../conventions/signal-identifiers.md)), no attribute character exists. This creates a fundamental ambiguity: a column labeled `L2` could contain L2C (civil) or L2W (semicodeless Z-tracking) observations depending on the receiver and its configuration. The RINEX 2.11 format provides no mechanism to resolve this at the file level.
 
 Because this schema requires every row to carry a concrete `signal` value, ingesting RINEX 2.11 data requires a deterministic mapping from the legacy codes to RINEX 3/4 signal codes. The mapping below documents default assumptions to apply **only when a RINEX 2.11 file is the sole available source**. When better information exists, it should be used instead:
 

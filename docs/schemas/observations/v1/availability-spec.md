@@ -85,14 +85,14 @@ Every table carries the key columns of its grain:
 
 | Column          | Type            | Grains                                             | Description                                                                                                                                             |
 | --------------- | --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `station_id`    | `string`        | all                                                | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                   |
-| `time_bin`      | `timestamp(us)` | all                                                | The start of the time bin in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                    |
+| `station_id`    | `string`        | all                                                | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                         |
+| `time_bin`      | `timestamp(us)` | all                                                | The start of the time bin in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                          |
 | `bin_duration`  | `int32`         | all                                                | The duration of the time bin in seconds (`300`, `3600`, or `86400`). Constant within a table; retained so that rows are self-describing when exchanged. |
-| `constellation` | `string`        | constellation, satellite, signal, satellite signal | Canonical constellation identifier.                                                                                                                     |
-| `satellite`     | `int32`         | satellite, satellite signal                        | Logical broadcast index within the constellation.                                                                                                       |
-| `signal`        | `string`        | signal, satellite signal                           | 2-character signal code (band + attribute, e.g., `1C`).                                                                                                 |
+| `constellation` | `string`        | constellation, satellite, signal, satellite signal | Canonical constellation identifier.                                                                                                             |
+| `satellite`     | `int32`         | satellite, satellite signal                        | Logical broadcast index within the constellation.                                                                                                          |
+| `signal`        | `string`        | signal, satellite signal                           | Canonical signal identifier (band + attribute, e.g., `1C`).                                                                                                 |
 
-`constellation`, `satellite`, and `signal` use the canonical values of the [observation schema](./observation-spec.md) and [Satellite Identifiers](../../../conventions/satellite-identifiers.md). Key columns are always required.
+`constellation`, `satellite`, and `signal` use the canonical values of the [observation schema](./observation-spec.md), [Satellite Identifiers](../../../conventions/satellite-identifiers.md), and [Signal Identifiers](../../../conventions/signal-identifiers.md). Key columns are always required.
 
 ### 4.2 Time Bins
 
