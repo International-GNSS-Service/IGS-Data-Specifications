@@ -30,9 +30,9 @@ This endpoint requires a valid OAuth 2.0 Bearer token (see [Authentication](../a
 | `end_datetime`   | RFC 3339 datetime | Yes      | End of the requested time window (exclusive, GPS Time)                                                                                                                                                                                                   |
 | `sampling_rate`  | integer           | No       | Sample rate in seconds (must be > 0)                                                                                                                                                                                                                     |
 | `properties`     | array of strings  | No       | Observation properties to include. Defaults to all except `doppler`. Allowed values: `fcn`, `code`, `phase`, `snr`, `doppler`, `ssi`, `epoch_flag`, `epoch_frac_ps`, `clock_offset`, `loss_of_lock`, `half_cycle_ambiguity`, `boc_tracking`, `lock_time` |
-| `constellations` | array of strings  | No       | Satellite systems to include: `G` (GPS), `R` (GLONASS), `E` (Galileo), `J` (QZSS), `C` (BeiDou), `I` (NavIC), `S` (SBAS)                                                                                                                                 |
-| `satellites`     | array of integers | No       | Satellite PRN/slot numbers to include                                                                                                                                                                                                                    |
-| `signals`        | array of strings  | No       | Observation codes to include (two characters, e.g., `1C`)                                                                                                                                                                                                |
+| `constellations` | array of strings  | No       | Canonical constellation identifiers to include (e.g., `G`, `R`, `E`; see [Satellite Identifiers](../../conventions/satellite-identifiers.md)) |
+| `satellites`     | array of integers | No       | Logical satellite indices to include (see [Satellite Identifiers](../../conventions/satellite-identifiers.md))                                |
+| `signals`        | array of strings  | No       | Canonical signal identifiers to include (e.g., `1C`, `2W`; see [Signal Identifiers](../../conventions/signal-identifiers.md))                |
 
 ## Response Formats
 

@@ -42,9 +42,9 @@ These endpoints require a valid OAuth 2.0 Bearer token (see [Authentication](../
 | `end_datetime`   | RFC 3339 datetime | Yes      | End of the query time window (exclusive, GPS Time).                                                                                |
 | `station_id`     | array of strings  | No       | Nine-character IGS station identifiers to include (e.g., `ALGO00CAN`). Omit to query across all stations.                          |
 | `properties`     | array of strings  | No       | Columns of the endpoint's grain to return (see [Property selection](#property-selection)). When omitted, all columns are returned. |
-| `constellations` | array of strings  | No       | Constellations to include (e.g., `G`, `E`). Not accepted by `station-availability`.                                                |
-| `satellites`     | array of integers | No       | Satellites to include. Accepted only by `satellite-availability` and `satellite-signal-availability`.                              |
-| `signals`        | array of strings  | No       | Signal codes to include (e.g., `1C`). Accepted only by `signal-availability` and `satellite-signal-availability`.                  |
+| `constellations` | array of strings  | No       | Canonical constellation identifiers to include (e.g., `G`, `E`; see [Satellite Identifiers](../../conventions/satellite-identifiers.md)). Not accepted by `station-availability`. |
+| `satellites`     | array of integers | No       | Logical satellite indices to include (see [Satellite Identifiers](../../conventions/satellite-identifiers.md)). Accepted only by `satellite-availability` and `satellite-signal-availability`. |
+| `signals`        | array of strings  | No       | Canonical signal identifiers to include (e.g., `1C`; see [Signal Identifiers](../../conventions/signal-identifiers.md)). Accepted only by `signal-availability` and `satellite-signal-availability`. |
 
 A filter on a dimension the grain does not have is a validation error (`422`).
 
