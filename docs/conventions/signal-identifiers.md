@@ -56,7 +56,7 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 > [!NOTE]
 > **GPS Anti-Spoofing (AS):** Various techniques may be used by GPS receivers to track the encrypted GPS P(Y)-Code during Antispoofing (AS). In view of different properties of the resulting observations, which need to be considered in the observation modelling, distinct attributes are used to unambiguously distinguish the respective observations.
 > - True codeless (squaring-type) receivers use `N`
-> - semi-codeless receivers tracking L1 C/A and L2 via codeless techniques use `D`
+> - Semi-codeless receivers tracking L1 C/A and L2 via codeless techniques use `D`
 > - Z-tracking and similar under AS use `W`
 > - Y-code tracking receivers (e.g., SAASM) use `Y`
 
@@ -64,19 +64,22 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 
 | `signal` | Band | Frequency (MHz) | Channel or Code | Notes |
 | -------- | ---- | --------------- | --------------- | ----- |
-| **`1C`** | G1   | $1602 + k \times 9/16$ | C/A      | FDMA ($k = \text{fcn}$, spacing $562.5\text{ kHz}$). |
-| **`1P`** | G1   | $1602 + k \times 9/16$ | P        | FDMA ($k = \text{fcn}$, spacing $562.5\text{ kHz}$). |
-| **`4A`** | G1a  | `1600.995`      | L1OCd           | CDMA (`fcn` is null). |
-| **`4B`** | G1a  | `1600.995`      | L1OCp           | CDMA (`fcn` is null). |
-| **`4X`** | G1a  | `1600.995`      | L1OCd + L1OCp   | CDMA (`fcn` is null). |
-| **`2C`** | G2   | $1246 + k \times 7/16$ | C/A      | FDMA ($k = \text{fcn}$, spacing $437.5\text{ kHz}$). |
-| **`2P`** | G2   | $1246 + k \times 7/16$ | P        | FDMA ($k = \text{fcn}$, spacing $437.5\text{ kHz}$). |
-| **`6A`** | G2a  | `1248.06`       | L2CSI           | CDMA (`fcn` is null). |
-| **`6B`** | G2a  | `1248.06`       | L2OCp           | CDMA (`fcn` is null). |
-| **`6X`** | G2a  | `1248.06`       | L2CSI + L2OCp   | CDMA (`fcn` is null). |
-| **`3I`** | G3   | `1202.025`      | I               | CDMA (`fcn` is null). |
-| **`3Q`** | G3   | `1202.025`      | Q               | CDMA (`fcn` is null). |
-| **`3X`** | G3   | `1202.025`      | I+Q             | CDMA (`fcn` is null). |
+| **`1C`** | G1   | $1602 + k \times 9/16$ | C/A             | FDMA ($k =$ `fcn`, spacing 562.5 kHz). |
+| **`1P`** | G1   | $1602 + k \times 9/16$ | P               | FDMA ($k =$ `fcn`, spacing 562.5 kHz). |
+| **`4A`** | G1a  | `1600.995`             | L1OCd           | CDMA (`fcn` is null).                  |
+| **`4B`** | G1a  | `1600.995`             | L1OCp           | CDMA (`fcn` is null).                  |
+| **`4X`** | G1a  | `1600.995`             | L1OCd + L1OCp   | CDMA (`fcn` is null).                  |
+| **`2C`** | G2   | $1246 + k \times 7/16$ | C/A             | FDMA ($k =$ `fcn`, spacing 437.5 kHz). |
+| **`2P`** | G2   | $1246 + k \times 7/16$ | P               | FDMA ($k =$ `fcn`, spacing 437.5 kHz). |
+| **`6A`** | G2a  | `1248.06`              | L2CSI           | CDMA (`fcn` is null).                  |
+| **`6B`** | G2a  | `1248.06`              | L2OCp           | CDMA (`fcn` is null).                  |
+| **`6X`** | G2a  | `1248.06`              | L2CSI + L2OCp   | CDMA (`fcn` is null).                  |
+| **`3I`** | G3   | `1202.025`             | I               | CDMA (`fcn` is null).                  |
+| **`3Q`** | G3   | `1202.025`             | Q               | CDMA (`fcn` is null).                  |
+| **`3X`** | G3   | `1202.025`             | I+Q             | CDMA (`fcn` is null).                  |
+
+> [!NOTE]
+> For GLONASS FDMA bands (`G1`, `G2`), RINEX 4.02 Table 11 gives $k = -7$ to $+12$; RTCM 3 legacy messages (1009–1012) can encode up to $+13$.
 
 ### Galileo Signals (`E`)
 
@@ -192,7 +195,7 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 Producers MUST strip the leading observable type (`C`, `L`, `D`, `S`) from RINEX 3/4 observation codes and route each value to its corresponding measurement column (`code`, `phase`, `doppler`, `snr`) under the canonical `signal` code above.
 
 - **RINEX `X` pseudo-observations** (receiver channel numbers) are not stored as signals.
-- **RINEX 2.11** observation codes lack an attribute character and MUST be resolved to a concrete `signal` code at ingest per Appendix A of the [Observations Schema](../schemas/observations/observation-spec.md#appendix-a-rinex-211-signal-code-mapping).
+- **RINEX 2.11** observation codes lack an attribute character and MUST be resolved to a concrete `signal` code at ingest per Appendix A of the [Observations Schema](../schemas/observations/v1/observation-spec.md#appendix-a-rinex-2-11-signal-code-mapping).
 
 > [!NOTE]
 > The canonical signal tables above follow RINEX 4.02 §5.2.17 (Tables 10–16).
