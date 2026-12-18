@@ -33,7 +33,7 @@ class ObservationProperty(str, Enum):
     lock_time = "lock_time"
 
 
-Signal = Annotated[str, StringConstraints(min_length=2, max_length=2)]
+Signal = Annotated[str, StringConstraints(pattern=r"^[1-9][A-Z]$")]
 
 
 router = APIRouter(tags=["observations"])
@@ -98,7 +98,7 @@ def get_observations(
     ),
     signals: Optional[List[Signal]] = Query(
         None,
-        description="List of observation codes to include, e.g., '1C'.",
+        description="List of signals to include, e.g., '1C'.",
         examples=["1C"],
     ),
 ):

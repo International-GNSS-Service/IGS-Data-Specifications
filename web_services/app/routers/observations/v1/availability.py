@@ -119,7 +119,7 @@ SatellitesQuery = Annotated[
 ]
 SignalsQuery = Annotated[
     Optional[List[Signal]],
-    Query(description="Signal codes to include, e.g., '1C'.", examples=[["1C"]]),
+    Query(description="Signals to include, e.g., '1C'.", examples=[["1C"]]),
 ]
 
 RESPONSES = {
