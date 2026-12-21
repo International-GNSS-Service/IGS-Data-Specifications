@@ -98,7 +98,7 @@ The core scientific payload. Nulls are explicitly permitted, as a receiver may t
 | --------- | ---------------- | -------- | ------------------------------------------------------------------------------------------ |
 | `phase`   | `decimal(15, 4)` | No       | Carrier phase observation (Cycles).                                                        |
 | `code`    | `decimal(13, 4)` | No       | Pseudorange observation (Meters).                                                          |
-| `doppler` | `decimal(11, 4)` | No       | Doppler observation (Hz).                                                                  |
+| `doppler` | `decimal(11, 4)` | No       | Doppler observation (Hz). Positive when the satellite is approaching.                      |
 | `snr`     | `decimal(7, 4)`  | No       | Raw signal-to-noise ratio / Carrier-to-noise density ($C/N_0$ in dB-Hz).                   |
 | `ssi`     | `uint8`          | No       | Legacy Signal Strength Indicator. A qualitative integer (1-9) preserved from legacy RINEX. |
 
