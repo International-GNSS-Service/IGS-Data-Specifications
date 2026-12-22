@@ -55,7 +55,7 @@ Unlike `v1`, `v2`, …, **`vnext` has no backward-compatibility guarantee.** Whe
 
 A [vendor-defined product](routing.md#vendor-defined-products-and-aspects) can become a canonical IGS product. The same lifecycle applies to vendor-defined aspects and to vendor-defined schema fields.
 
-1. **Incubation** at `/x-{vendor}-{product}/{version}` (e.g., `/x-example-tdcp/v1`). The defining organization owns the contract and its stability guarantees. Other data centers MAY implement it under the same path and conformance URI.
+1. **Incubation** at `/ext-{vendor}-{product}/{version}` (e.g., `/ext-example-tdcp/v1`). The defining organization owns the contract and its stability guarantees. Other data centers MAY implement it under the same path and conformance URI.
 2. **Staging** at `/{product}/vnext`, once the product is proposed for standardization. The IGS chooses the canonical `{product}` name, which need not match the vendor name. The `vnext` rules apply: no backward-compatibility guarantee.
 3. **Standardization** at `/{product}/v1` (or the next integer version), once the contract is frozen in a product specification.
 

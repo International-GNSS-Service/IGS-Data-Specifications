@@ -142,7 +142,7 @@ These rules govern data exchanged in this schema, in any encoding this specifica
 
 ### 4.7 Vendor-Defined Fields
 
-Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
+Data centers MAY add vendor-defined fields in an `ext_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
 
 ---
 

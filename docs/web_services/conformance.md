@@ -38,9 +38,9 @@ Every compliant IGS Web Services node MUST implement `GET /conformance` (relativ
 
 Vendor-defined products and aspects (see [Vendor-Defined Products and Aspects](routing.md#vendor-defined-products-and-aspects)) MUST be advertised in `conforms_to`, using URIs in a namespace controlled by the defining organization rather than the IGS namespace:
 
-- `https://{vendor-domain}/spec/api/x-{vendor}-{product}/{version}` for a vendor-defined product.
-- `https://{vendor-domain}/spec/api/x-{vendor}-{product}/{version}/{aspect}` for an aspect of a vendor-defined product.
-- `https://{vendor-domain}/spec/api/{product}/{version}/x-{vendor}-{aspect}` for a vendor-defined aspect of a canonical product.
+- `https://{vendor-domain}/spec/api/ext-{vendor}-{product}/{version}` for a vendor-defined product.
+- `https://{vendor-domain}/spec/api/ext-{vendor}-{product}/{version}/{aspect}` for an aspect of a vendor-defined product.
+- `https://{vendor-domain}/spec/api/{product}/{version}/ext-{vendor}-{aspect}` for a vendor-defined aspect of a canonical product.
 
 The URI SHOULD resolve to documentation of the extension, including the query parameters it accepts. A vendor-defined query parameter is documented by the contract it applies to; when it applies to a canonical contract, it is documented by a vendor-defined aspect URI or by the data center's own documentation.
 
@@ -53,16 +53,16 @@ A vendor-defined contract MAY have an entry in `limits`, keyed by its `conforms_
   "title": "Example Data Center IGS Web Services",
   "conforms_to": [
     "https://igs.org/spec/api/observations/v1",
-    "https://example.org/spec/api/observations/v1/x-example-tracking-status",
-    "https://example.org/spec/api/x-example-tdcp/v1",
-    "https://example.org/spec/api/x-example-tdcp/v1/metadata"
+    "https://example.org/spec/api/observations/v1/ext-example-tracking-status",
+    "https://example.org/spec/api/ext-example-tdcp/v1",
+    "https://example.org/spec/api/ext-example-tdcp/v1/metadata"
   ],
   "limits": {
     "https://igs.org/spec/api/observations/v1": {
       "max_epochs": 115200,
       "max_stations": 1
     },
-    "https://example.org/spec/api/x-example-tdcp/v1": {
+    "https://example.org/spec/api/ext-example-tdcp/v1": {
       "max_epochs": 86400,
       "max_stations": 10
     }
