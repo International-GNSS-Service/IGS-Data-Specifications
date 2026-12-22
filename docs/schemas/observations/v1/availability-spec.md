@@ -48,7 +48,7 @@ A **satellite signal** is one signal on one satellite. Satellite and signal are 
 
 Three bin durations are defined:
 
-| Bin duration | `bin_duration` | Table suffix | Purpose                                                                |
+| Bin duration | `bin_duration_s` | Table suffix | Purpose                                                                |
 | ------------ | -------------- | ------------ | ---------------------------------------------------------------------- |
 | 5 minutes    | `300`          | `_5m`        | Real-time operations: outages and signal dropouts.                     |
 | 1 hour       | `3600`         | `_1h`        | Near-real-time monitoring and per-satellite tracking.                  |
@@ -87,7 +87,7 @@ Every table carries the key columns of its grain:
 | --------------- | --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `station_id`    | `string`        | all                                                | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                         |
 | `time_bin_gpst` | `timestamp(us)` | all                                                | The start of the time bin in GPS Time, stored as a naive `timestamp(us)` with no timezone adjustment (e.g., `2024-01-01 12:05:00`).                                        |
-| `bin_duration`  | `int32`         | all                                                | The duration of the time bin in seconds (`300`, `3600`, or `86400`). Constant within a table; retained so that rows are self-describing when exchanged. |
+| `bin_duration_s` | `int32`         | all                                                | The duration of the time bin in seconds (`300`, `3600`, or `86400`). Constant within a table; retained so that rows are self-describing when exchanged. |
 | `constellation` | `string`        | constellation, satellite, signal, satellite signal | Canonical constellation identifier.                                                                                                             |
 | `satellite`     | `int32`         | satellite, satellite signal                        | Logical broadcast index within the constellation.                                                                                                          |
 | `signal`        | `string`        | signal, satellite signal                           | Canonical signal identifier (band + attribute, e.g., `1C`).                                                                                                 |
@@ -96,12 +96,13 @@ Every table carries the key columns of its grain:
 > - Key columns are always required.
 > - `constellation`, `satellite`, and `signal` use the canonical values of the [observation schema](./observation-spec.md), [Satellite Identifiers](../../../conventions/satellite-identifiers.md), and [Signal Identifiers](../../../conventions/signal-identifiers.md).
 > - Timestamp columns (`time_bin_gpst`, `first_epoch_gpst`, `last_epoch_gpst`) follow [Time Representation](../../../conventions/time-representation.md) and are stored as naive `timestamp(us)` values with no timezone adjustment.
+> - Column names and unit suffixes follow [Field Naming](../../../conventions/field-naming.md).
 
 ### 4.2 Time Bins
 
 Bins are aligned to the GPS day: every GPS day starts a bin at every duration, and all tables of the same duration share the same bin boundaries. A `_1d` bin is exactly one GPS day, matching daily RINEX files.
 
-All bins are **half-open intervals: `[time_bin_gpst, time_bin_gpst + bin_duration)`**.
+All bins are **half-open intervals: `[time_bin_gpst, time_bin_gpst + bin_duration_s)`**.
 
 - **Inclusive start:** Observations occurring exactly on the `time_bin_gpst` timestamp are **included** in that bin.
 - **Exclusive end:** Observations occurring exactly on the closing boundary are **excluded** from that bin and belong to the next one.
@@ -127,7 +128,7 @@ One struct type is used across grains. A struct is one column; its fields are no
 
 #### `stats`
 
-Summary statistics of a measured quantity, stored in mergeable form. Mean and standard deviation are derived on read: mean = `sum / count`, variance = `sum_sq / count − mean²`.
+Summary statistics of a measured quantity, stored in mergeable form. Following [Field Naming](../../../conventions/field-naming.md#nested-structs), inner fields are unitless and inherit their unit from the parent column name. Mean and standard deviation are derived on read: mean = `sum / count`, variance = `sum_sq / count − mean²`.
 
 | Field    | Type      | Description                  |
 | -------- | --------- | ---------------------------- |
@@ -145,7 +146,7 @@ Every column has one of four kinds, which determine how it combines across time 
 | ------------------ | ---------------- | ----------------- | ------------------------------------------------- |
 | **Additive**       | `SUM`            | `SUM`             | row counts, presence counts                       |
 | **Time-additive**  | `SUM`            | not derivable     | distinct epoch counts                             |
-| **Mergeable**      | merge rule       | merge rule        | lists, hashes, first and last epochs, `snr`       |
+| **Mergeable**      | merge rule       | merge rule        | lists, hashes, first and last epochs, `cn0_dbhz`  |
 | **Time-mergeable** | merge rule       | not derivable     | per-epoch statistics such as satellites per epoch |
 
 Merge rules:
@@ -165,7 +166,7 @@ Each grain lists its key and its non-key columns. Key columns are defined in [§
 
 ### 6.1 Station Availability
 
-Key: `(station_id, time_bin_gpst, bin_duration)`
+Key: `(station_id, time_bin_gpst, bin_duration_s)`
 
 |                          |             5m            |             1h            |             1d            |
 | ------------------------ | :-----------------------: | :-----------------------: | :-----------------------: |
@@ -185,7 +186,7 @@ Key: `(station_id, time_bin_gpst, bin_duration)`
 
 ### 6.2 Constellation Availability
 
-Key: `(station_id, time_bin_gpst, bin_duration, constellation)`
+Key: `(station_id, time_bin_gpst, bin_duration_s, constellation)`
 
 |                          |                5m               |                1h               |                1d               |
 | ------------------------ | :-----------------------------: | :-----------------------------: | :-----------------------------: |
@@ -207,7 +208,7 @@ Key: `(station_id, time_bin_gpst, bin_duration, constellation)`
 
 ### 6.3 Satellite Availability
 
-Key: `(station_id, time_bin_gpst, bin_duration, constellation, satellite)`
+Key: `(station_id, time_bin_gpst, bin_duration_s, constellation, satellite)`
 
 |                          |              5m             |              1h             |              1d             |
 | ------------------------ | :-------------------------: | :-------------------------: | :-------------------------: |
@@ -226,7 +227,7 @@ Key: `(station_id, time_bin_gpst, bin_duration, constellation, satellite)`
 
 ### 6.4 Signal Availability
 
-Key: `(station_id, time_bin_gpst, bin_duration, constellation, signal)`
+Key: `(station_id, time_bin_gpst, bin_duration_s, constellation, signal)`
 
 |                          |            5m            |            1h            |            1d            |
 | ------------------------ | :----------------------: | :----------------------: | :----------------------: |
@@ -237,22 +238,22 @@ Key: `(station_id, time_bin_gpst, bin_duration, constellation, signal)`
 | -------------------- | --------------- | -------- | ------------- | ---------------------------------------------------------------- |
 | `epoch_count`        | `int64`         | **Yes**  | Time-additive | Distinct epochs in the bin with at least one row for the signal. |
 | `observation_count`  | `int64`         | **Yes**  | Additive      | Observation rows for the signal in the bin.                      |
-| `code_count`         | `int64`         | **Yes**  | Additive      | Rows with non-null `code`.                                       |
-| `phase_count`        | `int64`         | **Yes**  | Additive      | Rows with non-null `phase`.                                      |
+| `pseudorange_count`  | `int64`         | **Yes**  | Additive      | Rows with non-null `pseudorange_m`.                              |
+| `phase_count`        | `int64`         | **Yes**  | Additive      | Rows with non-null `phase_cyc`.                                  |
+| `doppler_count`      | `int64`         | No       | Additive      | Rows with non-null `doppler_hz`.                                 |
+| `cn0_count`          | `int64`         | No       | Additive      | Rows with non-null `cn0_dbhz`.                                   |
 | `loss_of_lock_count` | `int64`         | **Yes**  | Additive      | Rows where `loss_of_lock` is `true`.                             |
 | `first_epoch_gpst`   | `timestamp(us)` | **Yes**  | Mergeable     | Earliest epoch in the bin with a row for the signal (naive `timestamp(us)`).     |
 | `last_epoch_gpst`    | `timestamp(us)` | **Yes**  | Mergeable     | Latest epoch in the bin with a row for the signal (naive `timestamp(us)`).       |
 | `tracked_satellites` | `list<int32>`   | **Yes**  | Mergeable     | Distinct satellites that tracked the signal in the bin.          |
 | `integrity_hash`     | `int64`         | **Yes**  | Mergeable     | XOR of the integrity hashes of the signal's observation rows.    |
-| `doppler_count`      | `int64`         | No       | Additive      | Rows with non-null `doppler`.                                    |
-| `snr_count`          | `int64`         | No       | Additive      | Rows with non-null `snr`.                                        |
-| `snr`                | `stats`         | No       | Mergeable     | Statistics of the non-null `snr` values (dB-Hz).                 |
+| `cn0_dbhz`           | `stats`         | No       | Mergeable     | Statistics of the non-null `cn0_dbhz` values (dB-Hz).            |
 
-Presence counts follow the observation schema's [null rules](./observation-spec.md#46-missing-invalid-and-zero-values): a zero `phase` is a value and is counted; a missing or invalid `code` or `phase` is null and is not.
+Presence counts follow the observation schema's [null rules](./observation-spec.md#46-missing-invalid-and-zero-values): a zero `phase_cyc` is a value and is counted; a missing or invalid `pseudorange_m` or `phase_cyc` is null and is not.
 
 ### 6.5 Satellite Signal Availability
 
-Key: `(station_id, time_bin_gpst, bin_duration, constellation, satellite, signal)`
+Key: `(station_id, time_bin_gpst, bin_duration_s, constellation, satellite, signal)`
 
 |                          |                 5m                 |                 1h                 |                 1d                 |
 | ------------------------ | :--------------------------------: | :--------------------------------: | :--------------------------------: |
@@ -264,15 +265,15 @@ The finest grain. The observation row key is unique, so `observation_count` is a
 | Column               | Type            | Required | Kind      | Description                                                                  |
 | -------------------- | --------------- | -------- | --------- | ---------------------------------------------------------------------------- |
 | `observation_count`  | `int64`         | **Yes**  | Additive  | Observation rows for the satellite signal in the bin, one per epoch tracked. |
-| `code_count`         | `int64`         | **Yes**  | Additive  | Rows with non-null `code`.                                                   |
-| `phase_count`        | `int64`         | **Yes**  | Additive  | Rows with non-null `phase`.                                                  |
+| `pseudorange_count`  | `int64`         | **Yes**  | Additive  | Observation rows with non-null `pseudorange_m`.                              |
+| `phase_count`        | `int64`         | **Yes**  | Additive  | Rows with non-null `phase_cyc`.                                              |
+| `doppler_count`      | `int64`         | No       | Additive  | Rows with non-null `doppler_hz`.                                             |
+| `cn0_count`          | `int64`         | No       | Additive  | Rows with non-null `cn0_dbhz`.                                               |
 | `loss_of_lock_count` | `int64`         | **Yes**  | Additive  | Rows where `loss_of_lock` is `true`.                                         |
 | `first_epoch_gpst`   | `timestamp(us)` | **Yes**  | Mergeable | Earliest epoch in the bin with a row for the satellite signal (naive `timestamp(us)`). |
 | `last_epoch_gpst`    | `timestamp(us)` | **Yes**  | Mergeable | Latest epoch in the bin with a row for the satellite signal (naive `timestamp(us)`).   |
 | `integrity_hash`     | `int64`         | **Yes**  | Mergeable | XOR of the integrity hashes of the satellite signal's observation rows.      |
-| `doppler_count`      | `int64`         | No       | Additive  | Rows with non-null `doppler`.                                                |
-| `snr_count`          | `int64`         | No       | Additive  | Rows with non-null `snr`.                                                    |
-| `snr`                | `stats`         | No       | Mergeable | Statistics of the non-null `snr` values (dB-Hz).                             |
+| `cn0_dbhz`           | `stats`         | No       | Mergeable | Statistics of the non-null `cn0_dbhz` values (dB-Hz).                        |
 
 ## 7. Computation
 
@@ -287,7 +288,7 @@ The following approach is recommended (non-normative):
 
 ## 8. Consistency Invariants
 
-For every `(station_id, time_bin_gpst, bin_duration)`, among tables of the same bin duration, where the columns compared are non-null on both sides:
+For every `(station_id, time_bin_gpst, bin_duration_s)`, among tables of the same bin duration, where the columns compared are non-null on both sides:
 
 - **Additive columns** of every coarser grain MUST equal the `SUM` over the matching rows of any finer grain that is materialized at the same bin duration.
 - **Lists** MUST equal the distinct sorted values in the matching finer rows (e.g., `satellite_availability.tracked_signals` is the distinct `signal` values of the satellite's rows).

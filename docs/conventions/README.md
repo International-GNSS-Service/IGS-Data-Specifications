@@ -4,6 +4,7 @@ This section defines cross-cutting conventions shared by product schemas, web se
 
 | Convention                                        | Scope                                                                                      |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Field Naming](field-naming.md)                   | Column naming, unit suffixes, compound-unit grammar, and nested struct rules.              |
 | [Satellite Identifiers](satellite-identifiers.md) | Canonical `constellation` and `satellite` identifiers, and normalization from RINEX SVIDs. |
 | [Signal Identifiers](signal-identifiers.md)       | Canonical `signal` codes, carrier frequencies, and FDMA channel parameters.                |
 | [Time Representation](time-representation.md)     | Time-scale suffixes, timezone-awareness storage rules, and sub-unit remainder pattern.     |

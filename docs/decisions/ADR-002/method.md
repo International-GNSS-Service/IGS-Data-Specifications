@@ -32,7 +32,7 @@ Each exact decoder was checked against the format definitions in exact rational 
 All encodings hold the same rows. Parquet and Arrow IPC hold them grouped by signal within 5-minute bins: (station, 5-minute bin, constellation, satellite, signal, epoch). The epoch-major comparison in [Size](./size.md#row-order) uses an epoch-major order (station, epoch, constellation, satellite, signal). Each source is one Parquet file with a single row group.
 
 - **Parquet.** zstd compression, no dictionary for the measurement columns. Decimals stored as integers (`INT64`, or `INT32` for precision ≤ 9). The measurement columns were written with each of `PLAIN`, `BYTE_STREAM_SPLIT` (BSS) and, for decimals, `DELTA_BINARY_PACKED`.
-- **Arrow IPC.** `decimal64` (`decimal32` for `snr`) or `float64`, zstd-compressed buffers.
+- **Arrow IPC.** `decimal64` (`decimal32` for `cn0_dbhz`) or `float64`, zstd-compressed buffers.
 - **Protobuf.** One message per epoch, zstd over batches of 64 messages in arrival order. `float64` measurements, scaled `sint64` measurements, and four delta codings of the scaled integers:
   - **Intra-epoch:** each signal minus the satellite's first signal for the same measurement.
   - **Inter-epoch:** each value minus the same signal's value in the previous epoch, restarted at a keyframe every K epochs (K = 60).

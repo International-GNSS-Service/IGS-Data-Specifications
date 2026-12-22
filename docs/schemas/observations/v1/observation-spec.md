@@ -52,7 +52,7 @@ Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during t
 | --------------- | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `epoch_gpst`    | `timestamp(us)`   | **Yes**  | The base timestamp in GPS Time, stored as a naive `timestamp(us)` with no timezone adjustment (e.g., `2026-02-24 00:00:00.000000`).                                       |
 | `epoch_frac_ps` | `int32`           | **Yes**  | Picosecond remainder within the microsecond of `epoch_gpst` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02.  |
-| `clock_offset`  | `decimal(15, 12)` | No       | Receiver clock offset in seconds, if calculated/provided by the receiver: a quantum of 1 ps (RINEX's `F15.12` resolution), range ±1000 s. See [Fixed-point measurements](#fixed-point-measurements). |
+| `clock_offset_s` | `decimal(15, 12)` | No       | Receiver clock offset in seconds, if calculated/provided by the receiver: a quantum of 1 ps (RINEX's `F15.12` resolution), range ±1000 s. See [Fixed-point measurements](#fixed-point-measurements). |
 
 ### 4.3 Observation Dimensions
 
@@ -92,22 +92,22 @@ RINEX 2 observation files, RINEX 3/4 files without a `GLONASS SLOT / FRQ #` reco
 
 ### 4.4 The Measurements (Observables)
 
-The core scientific payload. Nulls are explicitly permitted, as a receiver may track Code without successfully locking onto Carrier Phase.
+The core scientific payload. Nulls are explicitly permitted, as a receiver may track Code without successfully locking onto Carrier Phase. Column names follow [Field Naming](../../../conventions/field-naming.md) with explicit unit suffixes.
 
-| Field     | Type             | Required | Description                                                                                |
-| --------- | ---------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `phase`   | `decimal(15, 4)` | No       | Carrier phase observation (Cycles).                                                        |
-| `code`    | `decimal(13, 4)` | No       | Pseudorange observation (Meters).                                                          |
-| `doppler` | `decimal(11, 4)` | No       | Doppler observation (Hz). Positive when the satellite is approaching.                      |
-| `snr`     | `decimal(7, 4)`  | No       | Raw signal-to-noise ratio / Carrier-to-noise density ($C/N_0$ in dB-Hz).                   |
-| `ssi`     | `uint8`          | No       | Legacy Signal Strength Indicator. A qualitative integer (1-9) preserved from legacy RINEX. |
+| Field           | RINEX | Type             | Required | Description                                                                                |
+| --------------- | :---: | ---------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `phase_cyc`     | `L`   | `decimal(15, 4)` | No       | Carrier phase observation (cycles).                                                        |
+| `pseudorange_m` | `C`   | `decimal(13, 4)` | No       | Pseudorange observation (meters).                                                          |
+| `doppler_hz`    | `D`   | `decimal(11, 4)` | No       | Doppler observation (Hz). Positive when the satellite is approaching.                      |
+| `cn0_dbhz`      | `S`   | `decimal(7, 4)`  | No       | Raw signal-to-noise ratio / Carrier-to-noise density ($C/N_0$ in dB-Hz).                   |
+| `ssi`           | —     | `uint8`          | No       | Legacy Signal Strength Indicator. A qualitative integer (1-9) preserved from legacy RINEX. |
 
 #### Fixed-point measurements
 
-`phase`, `code`, `doppler` and `snr` are fixed-point decimals with four fractional digits: a quantum of 10⁻⁴ cycles, metres, Hz or dB-Hz. `lock_time` (1 ms, `decimal(11, 3)`) and `clock_offset` (1 ps, `decimal(15, 12)`) are fixed-point at their sources' resolution. See [ADR-002](../../../decisions/ADR-002/index.md).
+`phase_cyc`, `pseudorange_m`, `doppler_hz` and `cn0_dbhz` are fixed-point decimals with four fractional digits: a quantum of 10⁻⁴ cycles, metres, Hz or dB-Hz. `lock_time_s` (1 ms, `decimal(11, 3)`) and `clock_offset_s` (1 ps, `decimal(15, 12)`) are fixed-point at their sources' resolution. See [ADR-002](../../../decisions/ADR-002/index.md).
 
 - **Quantize at decode.** Producers MUST compute each value as the source's exact value rounded half to even to the field's quantum, without a floating-point intermediate. The exact value is the rational number defined by the source format's fields (integer fields and their resolutions). For sources that carry IEEE 754 doubles, it is the exact binary value of the double; for decimal text (RINEX), it is the text.
-- **One integer.** Every encoding carries the same scaled integer, the value × 10^scale (× 10,000 for the four measurements), and the [Integrity Hash](./integrity-hash.md) hashes the measurements' integers. In Parquet and Iceberg the columns are `decimal(p, s)`; in Arrow they are `decimal32(p, s)` for `p ≤ 9` (`snr`) and `decimal64(p, s)` for `10 ≤ p ≤ 18` (`phase`, `code`, `doppler`, `lock_time`, `clock_offset`). Any standard encoding of these types is acceptable.
+- **One integer.** Every encoding carries the same scaled integer, the value × 10^scale (× 10,000 for the four measurements), and the [Integrity Hash](./integrity-hash.md) hashes the measurements' integers. In Parquet and Iceberg the columns are `decimal(p, s)`; in Arrow they are `decimal32(p, s)` for `p ≤ 9` (`cn0_dbhz`) and `decimal64(p, s)` for `10 ≤ p ≤ 18` (`phase_cyc`, `pseudorange_m`, `doppler_hz`, `lock_time_s`, `clock_offset_s`). Any standard encoding of these types is acceptable.
 - **Range.** The precisions cover every physical value, including low Earth orbit PNT and signals of opportunity up to E band (86 GHz) and receivers at cislunar distances, with room for exact addition and subtraction within 64-bit decimal arithmetic in common query engines. A value whose magnitude exceeds its precision cannot be represented and MUST be written as null.
 
 ### 4.5 Health Flags & Indicators
@@ -119,7 +119,7 @@ Legacy bit-packed integer flags and encoded streams are explicitly decoded into 
 | `loss_of_lock`         | `bool`           | No       | Explicit Loss of Lock Indicator. Unpacked from RINEX LLI (Bit 0), or inferred from lock-time resets: RTCM `lock_time_indicator`, SBF MeasEpoch `LockTime` of `0`, or SBF Meas3 slip-counter (`lockCount`) transitions in the Meas3PP block. Without Meas3PP, Meas3 loss of lock can only be inferred from the coarse lock-time indicator, which may miss slips; Meas3 producers should log Meas3PP. Null when there is no phase observation. |
 | `half_cycle_ambiguity` | `bool`           | No       | Half-cycle ambiguity indicator. Unpacked from RINEX LLI (Bit 1), RTCM DF420, SBF MeasEpoch `ObsInfo` (Bit 2), or an SBF Meas3 lock-time indicator of `0`. Null when there is no phase observation.                                                                                                            |
 | `boc_tracking`         | `bool`           | No       | Indicates BOC-tracking of an MBOC-modulated signal (which may suffer from increased noise). Unpacked from RINEX LLI (Bit 2). Null when there is no phase observation.                                                                                                                                         |
-| `lock_time`            | `decimal(11, 3)` | No       | Continuous carrier-phase tracking lock time in seconds, with a quantum of 1 ms; every known source reports whole milliseconds or seconds. Range up to 10⁸ s (about 3.2 years). Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
+| `lock_time_s`          | `decimal(11, 3)` | No       | Continuous carrier-phase tracking lock time in seconds, with a quantum of 1 ms; every known source reports whole milliseconds or seconds. Range up to 10⁸ s (about 3.2 years). Decoded from the source's lock-time encoding (e.g., RTCM `lock_time_indicator` DF402/DF407, SBF MeasEpoch `LockTime`, SBF Meas3 lock-time indicator) so the data is physically meaningful at query time. Resolution is limited by the source encoding, which is often bucketed. Null when the source does not report lock time or reports it as unknown. _(Must be re-encoded according to the target format's range mappings if streaming back to legacy formats)._ |
 | `epoch_flag`           | `uint8`          | No       | Epoch event flag as defined in the RINEX specification enumeration (e.g., 0 = OK, 1 = Power Failure, 2 = Start Moving Antenna, 3 = New Site Occupation, 5 = External Event).                                                                            |
 
 ### 4.6 Missing, Invalid, and Zero Values
@@ -134,11 +134,11 @@ These rules govern data exchanged in this schema, in any encoding this specifica
   - RINEX: blank fields, and observations of `0.0`, which RINEX defines as missing. A blank or `0` signal strength indicator is a null `ssi`.
   - RTCM MSM: the reserved invalid values of the measurement fields.
   - SBF: "Do-Not-Use" values.
-- **Zero `code` and `snr` are invalid.** A pseudorange or carrier-to-noise density of `0.0` is not physically possible for a tracked signal. Producers MUST write such values as null.
+- **Zero `pseudorange_m` and `cn0_dbhz` are invalid.** A pseudorange or carrier-to-noise density of `0.0` is not physically possible for a tracked signal. Producers MUST write such values as null.
 - **Non-finite values** (`NaN`, `+Inf`, `-Inf`) MUST NOT be exchanged. Producers write null instead.
 
 > [!NOTE]
-> _Because RINEX writes missing observations as `0.0`, a zero `phase` or `doppler` cannot be preserved when writing RINEX: it reads back as null._
+> _Because RINEX writes missing observations as `0.0`, a zero `phase_cyc` or `doppler_hz` cannot be preserved when writing RINEX: it reads back as null._
 
 ### 4.7 Vendor-Defined Fields
 

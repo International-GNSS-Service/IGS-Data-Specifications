@@ -19,18 +19,18 @@ class Constellation(str, Enum):
 
 class ObservationProperty(str, Enum):
     fcn = "fcn"
-    code = "code"
-    phase = "phase"
-    snr = "snr"
-    doppler = "doppler"
+    pseudorange_m = "pseudorange_m"
+    phase_cyc = "phase_cyc"
+    cn0_dbhz = "cn0_dbhz"
+    doppler_hz = "doppler_hz"
     ssi = "ssi"
     epoch_flag = "epoch_flag"
     epoch_frac_ps = "epoch_frac_ps"
-    clock_offset = "clock_offset"
+    clock_offset_s = "clock_offset_s"
     loss_of_lock = "loss_of_lock"
     half_cycle_ambiguity = "half_cycle_ambiguity"
     boc_tracking = "boc_tracking"
-    lock_time = "lock_time"
+    lock_time_s = "lock_time_s"
 
 
 Signal = Annotated[str, StringConstraints(pattern=r"^[1-9][A-Z]$")]
@@ -82,8 +82,8 @@ def get_observations(
     ),
     properties: Optional[List[ObservationProperty]] = Query(
         None,
-        description="List of observation properties to include. Defaults to all except doppler.",
-        examples=["code", "phase", "snr"],
+        description="List of observation properties to include. Defaults to all except doppler_hz.",
+        examples=["pseudorange_m", "phase_cyc", "cn0_dbhz"],
     ),
     constellations: Optional[List[Constellation]] = Query(
         None,

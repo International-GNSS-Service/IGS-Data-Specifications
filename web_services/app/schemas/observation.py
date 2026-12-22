@@ -3,10 +3,10 @@ from typing import List, Optional
 
 
 class Observation(BaseModel):
-    phase: Optional[float]
-    code: Optional[float]
-    doppler: Optional[float]
-    snr: Optional[float]
+    phase_cyc: Optional[float]
+    pseudorange_m: Optional[float]
+    doppler_hz: Optional[float]
+    cn0_dbhz: Optional[float]
     constellation: Optional[str]
     satellite: Optional[int]
 
