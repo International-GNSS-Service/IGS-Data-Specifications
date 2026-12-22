@@ -31,7 +31,7 @@ Deployments SHOULD publish their service root URL through out-of-band channels (
 ## Product Identifiers
 
 - **Product** (`{product}`) is a **globally unique** slug in **kebab-case** (e.g., `observations`, `precise-orbits`, `station-metadata`). It names _what_ is being exchanged.
-- Products not defined by this specification use the reserved `x-{vendor}-` prefix (see [Vendor-Defined Products and Aspects](#vendor-defined-products-and-aspects)).
+- Products not defined by this specification use the reserved `ext-{vendor}-` prefix (see [Vendor-Defined Products and Aspects](#vendor-defined-products-and-aspects)).
 
 ### Product Specifications
 
@@ -89,21 +89,21 @@ Returns algorithmic quality control metrics and performance indicators (e.g., RM
 
 A data center MAY offer products, aspects, and query parameters that this specification does not define, such as local research products, supplementary metadata, or candidates for future standardization. These **vendor extensions** use a reserved prefix and the data center's registered vendor token (`{vendor}`, see [Vendor Identifiers](../conventions/vendor-identifiers.md)), so extensions from different data centers never collide with each other or with canonical names.
 
-| URI pattern                                    | Role                                              |
-| :--------------------------------------------- | :------------------------------------------------ |
-| `GET /x-{vendor}-{product}/{version}`          | Primary payload of a vendor-defined product.      |
-| `GET /x-{vendor}-{product}/{version}/{aspect}` | Supplementary aspect of a vendor-defined product. |
-| `GET /{product}/{version}/x-{vendor}-{aspect}` | Vendor-defined aspect of a canonical product.     |
+| URI pattern                                      | Role                                              |
+| :----------------------------------------------- | :------------------------------------------------ |
+| `GET /ext-{vendor}-{product}/{version}`          | Primary payload of a vendor-defined product.      |
+| `GET /ext-{vendor}-{product}/{version}/{aspect}` | Supplementary aspect of a vendor-defined product. |
+| `GET /{product}/{version}/ext-{vendor}-{aspect}` | Vendor-defined aspect of a canonical product.     |
 
 **Examples:**
 
-- `GET /x-example-tdcp/v1` — a vendor-defined product offered by a data center with the vendor token `example`.
-- `GET /x-example-tdcp/v1/metadata` — the standard `/metadata` aspect of a vendor-defined product.
-- `GET /observations/v1/x-example-tracking-status` — a vendor-defined aspect of the canonical `observations` product.
+- `GET /ext-example-tdcp/v1` — a vendor-defined product offered by a data center with the vendor token `example`.
+- `GET /ext-example-tdcp/v1/metadata` — the standard `/metadata` aspect of a vendor-defined product.
+- `GET /observations/v1/ext-example-tracking-status` — a vendor-defined aspect of the canonical `observations` product.
 
 ### Rules
 
-- **Prefix:** Vendor-defined products and vendor-defined aspects of canonical products MUST be named `x-{vendor}-{name}`, where `{name}` is kebab-case. Aspects of a vendor-defined product need no prefix, because the product is already in the vendor's namespace.
+- **Prefix:** Vendor-defined products and vendor-defined aspects of canonical products MUST be named `ext-{vendor}-{name}`, where `{name}` is kebab-case. Aspects of a vendor-defined product need no prefix, because the product is already in the vendor's namespace.
 - **Standard aspect semantics:** A vendor-defined product that offers an aspect with a standard name (`/metadata`, `/availability`, `/qa`) MUST give it the semantics this specification defines for that aspect.
 - **Same contract as canonical products:** Vendor extensions MUST follow every other rule of this specification, including:
   - Major versioning in the path (`v1`, `v2`, `vnext`; see [Versioning](versioning.md)).
@@ -119,10 +119,10 @@ A data center MAY offer products, aspects, and query parameters that this specif
 
 A data center MAY accept query parameters on any product or aspect, canonical or vendor-defined, beyond those its specification defines.
 
-- **Naming:** Vendor-defined query parameters MUST be named `x_{vendor}_{name}`, where `{name}` is snake_case. Parameters defined by the specification of a vendor-defined product need no prefix.
-- **Other vendors' parameters are ignored:** Servers MUST ignore query parameters beginning with `x_` that they do not recognize and that do not carry a vendor token registered to their own organization, and MUST NOT reject the request with `422 Unprocessable Content` because of them. A client can therefore send the same request to every data center in the federation.
+- **Naming:** Vendor-defined query parameters MUST be named `ext_{vendor}_{name}`, where `{name}` is snake_case. Parameters defined by the specification of a vendor-defined product need no prefix.
+- **Other vendors' parameters are ignored:** Servers MUST ignore query parameters beginning with `ext_` that they do not recognize and that do not carry a vendor token registered to their own organization, and MUST NOT reject the request with `422 Unprocessable Content` because of them. A client can therefore send the same request to every data center in the federation.
 - **Own parameters are validated:** A server that recognizes a vendor-defined parameter MUST validate it like any other parameter and return `422` for invalid values (see [Validation Failures](errors.md#validation-failures-422)). A server SHOULD also return `422` for an unrecognized parameter that carries its own organization's vendor token (e.g., a misspelled parameter name), because no other data center defines parameters in that namespace.
-- **Vendor fields in `properties`:** A product's `properties` parameter accepts `x_{vendor}` and `x_{vendor}.{name}` values, which select vendor-defined fields (see [Schema Extensibility](../schemas/README.md#schema-extensibility)), in addition to the values its specification allows. The same rules apply to these values as to parameter names: servers MUST ignore unrecognized values that do not carry their own organization's vendor token, and SHOULD return `422` for unrecognized values that do.
+- **Vendor fields in `properties`:** A product's `properties` parameter accepts `ext_{vendor}` and `ext_{vendor}.{name}` values, which select vendor-defined fields (see [Schema Extensibility](../schemas/README.md#schema-extensibility)), in addition to the values its specification allows. The same rules apply to these values as to parameter names: servers MUST ignore unrecognized values that do not carry their own organization's vendor token, and SHOULD return `422` for unrecognized values that do.
 - **No required parameters:** Vendor-defined parameters MUST be optional. A canonical product or aspect MUST return a conforming response when no vendor-defined parameters are sent.
 
 > [!WARNING]
