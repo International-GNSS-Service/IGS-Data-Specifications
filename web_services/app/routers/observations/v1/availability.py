@@ -49,29 +49,29 @@ class SatelliteAvailabilityProperty(str, Enum):
 class SignalAvailabilityProperty(str, Enum):
     epoch_count = "epoch_count"
     observation_count = "observation_count"
-    code_count = "code_count"
+    pseudorange_count = "pseudorange_count"
     phase_count = "phase_count"
+    doppler_count = "doppler_count"
+    cn0_count = "cn0_count"
     loss_of_lock_count = "loss_of_lock_count"
     first_epoch_gpst = "first_epoch_gpst"
     last_epoch_gpst = "last_epoch_gpst"
     tracked_satellites = "tracked_satellites"
     integrity_hash = "integrity_hash"
-    doppler_count = "doppler_count"
-    snr_count = "snr_count"
-    snr = "snr"
+    cn0_dbhz = "cn0_dbhz"
 
 
 class SatelliteSignalAvailabilityProperty(str, Enum):
     observation_count = "observation_count"
-    code_count = "code_count"
+    pseudorange_count = "pseudorange_count"
     phase_count = "phase_count"
+    doppler_count = "doppler_count"
+    cn0_count = "cn0_count"
     loss_of_lock_count = "loss_of_lock_count"
     first_epoch_gpst = "first_epoch_gpst"
     last_epoch_gpst = "last_epoch_gpst"
     integrity_hash = "integrity_hash"
-    doppler_count = "doppler_count"
-    snr_count = "snr_count"
-    snr = "snr"
+    cn0_dbhz = "cn0_dbhz"
 
 
 # Query parameters shared by every grain.
@@ -104,7 +104,7 @@ StationIdQuery = Annotated[
 ]
 PROPERTIES_DESCRIPTION = (
     "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, "
-    "`bin_duration`, and the grain's dimensions) are always returned. When omitted, "
+    "`bin_duration_s`, and the grain's dimensions) are always returned. When omitted, "
     "all columns are returned. Optional columns the server does not compute are null."
 )
 

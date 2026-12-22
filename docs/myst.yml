@@ -46,6 +46,8 @@ project:
     - file: conventions/README.md
       title: Conventions
       children:
+        - file: conventions/field-naming.md
+          title: Field Naming
         - file: conventions/satellite-identifiers.md
           title: Satellite Identifiers
         - file: conventions/signal-identifiers.md

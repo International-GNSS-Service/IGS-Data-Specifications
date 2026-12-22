@@ -6,7 +6,7 @@
 
 ## 1. Context
 
-The [observation schema](../../schemas/observations/v1/observation-spec.md) has to choose a type for the four measurements (`code`, `phase`, `doppler`, `snr`). Most GNSS software decodes them to `float64`, so storing that double is the obvious choice.
+The [observation schema](../../schemas/observations/v1/observation-spec.md) has to choose a type for the four measurements (`pseudorange_m`, `phase_cyc`, `doppler_hz`, `cn0_dbhz`). Most GNSS software decodes them to `float64`, so storing that double is the obvious choice.
 
 Three problems follow from storing doubles:
 
@@ -16,16 +16,16 @@ Three problems follow from storing doubles:
 
 ## 2. Decisions
 
-1. **Fixed-point observables.** The four measurements (`code`, `phase`, `doppler`, `snr`) are decimals with four fractional digits; `lock_time` and `clock_offset` are decimals at their sources' resolution:
+1. **Fixed-point observables.** The four measurements (`pseudorange_m`, `phase_cyc`, `doppler_hz`, `cn0_dbhz`) are decimals with four fractional digits; `lock_time_s` and `clock_offset_s` are decimals at their sources' resolution:
 
-   | Field          | Type              | Quantum     | Range        |
-   | -------------- | ----------------- | ----------- | ------------ |
-   | `code`         | `decimal(13, 4)`  | 0.1 mm      | ±10⁹ m       |
-   | `phase`        | `decimal(15, 4)`  | 10⁻⁴ cycles | ±10¹¹ cycles |
-   | `doppler`      | `decimal(11, 4)`  | 0.1 mHz     | ±10⁷ Hz      |
-   | `snr`          | `decimal(7, 4)`   | 10⁻⁴ dB-Hz  | ±10³ dB-Hz   |
-   | `lock_time`    | `decimal(11, 3)`  | 1 ms        | 0 to 10⁸ s   |
-   | `clock_offset` | `decimal(15, 12)` | 1 ps        | ±10³ s       |
+   | Field            | Type              | Quantum     | Range        |
+   | ---------------- | ----------------- | ----------- | ------------ |
+   | `pseudorange_m`  | `decimal(13, 4)`  | 0.1 mm      | ±10⁹ m       |
+   | `phase_cyc`      | `decimal(15, 4)`  | 10⁻⁴ cycles | ±10¹¹ cycles |
+   | `doppler_hz`     | `decimal(11, 4)`  | 0.1 mHz     | ±10⁷ Hz      |
+   | `cn0_dbhz`       | `decimal(7, 4)`   | 10⁻⁴ dB-Hz  | ±10³ dB-Hz   |
+   | `lock_time_s`    | `decimal(11, 3)`  | 1 ms        | 0 to 10⁸ s   |
+   | `clock_offset_s` | `decimal(15, 12)` | 1 ps        | ±10³ s       |
 
 2. **Quantize at decode, exactly.** Producers MUST compute each stored value as the source's exact value rounded half to even to the field's quantum, with no floating-point intermediate. The exact value is the rational number the source format's field definitions describe (for example RTCM MSM7 `(DF397 + DF398·2⁻¹⁰ + DF405·2⁻²⁹) · c / 1000`); for sources that carry IEEE doubles it is the exact binary value of the double, and for decimal text it is the text.
 3. **One integer everywhere.** The integrity hash uses exactly the scaled integers that are stored and exchanged (the value × 10,000) for the four measurements.
@@ -94,14 +94,14 @@ Each precision holds these bounds:
 
 | Field | Type | Range | Largest expected value | Headroom |
 | --- | --- | --- | --- | --- |
-| `code` | `decimal(13, 4)` | ±10⁹ m | 4.5·10⁸ m: cislunar distance, Earth–Moon L2 (Earth GEO ≤ 4·10⁷ m; LEO ≤ 4·10⁶ m) | 2.2× |
-| `phase` | `decimal(15, 4)` | ±10¹¹ cycles | 6.0·10¹⁰ cycles: cislunar distance at 40 GHz (LEO E band ≤ 1.2·10⁹; cislunar S band ≤ 3.7·10⁹) | 1.7× |
-| `doppler` | `decimal(11, 4)` | ±10⁷ Hz | 4.3·10⁶ Hz: 86 GHz at 15 km/s counter-rotating LEO (ground E band ≤ 2.2·10⁶; ground Ka band ≤ 1.0·10⁶; LEO L band ≤ 5·10⁴) | 2.3× |
-| `snr` | `decimal(7, 4)` | ±10³ dB-Hz | Below 10² dB-Hz for any receiver (`decimal(7, 4)` and `(6, 4)` are both 32-bit) | >10× |
+| `pseudorange_m` | `decimal(13, 4)` | ±10⁹ m | 4.5·10⁸ m: cislunar distance, Earth–Moon L2 (Earth GEO ≤ 4·10⁷ m; LEO ≤ 4·10⁶ m) | 2.2× |
+| `phase_cyc` | `decimal(15, 4)` | ±10¹¹ cycles | 6.0·10¹⁰ cycles: cislunar distance at 40 GHz (LEO E band ≤ 1.2·10⁹; cislunar S band ≤ 3.7·10⁹) | 1.7× |
+| `doppler_hz` | `decimal(11, 4)` | ±10⁷ Hz | 4.3·10⁶ Hz: 86 GHz at 15 km/s counter-rotating LEO (ground E band ≤ 2.2·10⁶; ground Ka band ≤ 1.0·10⁶; LEO L band ≤ 5·10⁴) | 2.3× |
+| `cn0_dbhz` | `decimal(7, 4)` | ±10³ dB-Hz | Below 10² dB-Hz for any receiver (`decimal(7, 4)` and `(6, 4)` are both 32-bit) | >10× |
 
-Cislunar distance sets `code` and `phase`; LEO signals at E band set `doppler`. The 10⁻⁴ quantum stays well below receiver noise even at 86 GHz (0.35 µm and 0.35 µm/s).
+Cislunar distance sets `pseudorange_m` and `phase_cyc`; LEO signals at E band set `doppler_hz`. The 10⁻⁴ quantum stays well below receiver noise even at 86 GHz (0.35 µm and 0.35 µm/s).
 
-The precisions stop short of 18 digits on purpose. Query engines such as Trino and Spark widen `decimal(p, s) ± decimal(p, s)` to `p + 1` digits and switch to 128-bit arithmetic beyond 18, so the spare digits let `phase`, `code` and `doppler` be added or subtracted three, five and seven times (epoch, between-signal, and double differences) in 64-bit arithmetic.
+The precisions stop short of 18 digits on purpose. Query engines such as Trino and Spark widen `decimal(p, s) ± decimal(p, s)` to `p + 1` digits and switch to 128-bit arithmetic beyond 18, so the spare digits let `phase_cyc`, `pseudorange_m` and `doppler_hz` be added or subtracted three, five and seven times (epoch, between-signal, and double differences) in 64-bit arithmetic.
 
 ## 4. Evidence
 

@@ -34,7 +34,7 @@ Bytes per observation for the four measurement columns in Parquet with zstd, eac
 
 ## Parquet: measurement columns by encoding
 
-The four measurement columns (`code`, `phase`, `doppler`, `snr`) together, zstd-compressed. Each representation is written with each encoding Parquet offers for it:
+The four measurement columns (`pseudorange_m`, `phase_cyc`, `doppler_hz`, `cn0_dbhz`) together, zstd-compressed. Each representation is written with each encoding Parquet offers for it:
 
 - **PLAIN**: values written as they are.
 - **BSS** (`BYTE_STREAM_SPLIT`): the first byte of every value, then the second byte of every value, and so on. Bytes that change little from row to row end up next to each other, where zstd compresses them well.
@@ -106,7 +106,7 @@ Bytes per observation per measurement column, Parquet with zstd, each representa
 
 In the table, each cell gives `float64` / scale 3 / scale 4.
 
-| Source | `code` | `phase` | `doppler` | `snr` |
+| Source | `pseudorange_m` | `phase_cyc` | `doppler_hz` | `cn0_dbhz` |
 | --- | --- | --- | --- | --- |
 | RTCM 3 MSM7 (A) | 4.74 / 2.26 / 2.68 | 5.05 / 2.66 / 3.07 | 5.22 / 1.57 / 1.94 | 0.64 / 1.31 / 1.30 |
 | RTCM 3 MSM7 (B) | 4.49 / 2.28 / 2.65 | 4.82 / 2.82 / 3.20 | 5.51 / 1.77 / 1.99 | 0.51 / 0.96 / 1.27 |
@@ -118,9 +118,9 @@ In the table, each cell gives `float64` / scale 3 / scale 4.
 | RINEX 3 (A) | 4.34 / 2.50 / 2.79 | 4.98 / 3.34 / 3.66 | 5.51 / 2.12 / 2.20 | 0.56 / 1.09 / 1.15 |
 | RINEX 3 (B) | 4.28 / 2.47 / 2.72 | 4.93 / 3.28 / 3.64 | 5.47 / 2.10 / 2.23 | 0.64 / 1.28 / 1.34 |
 
-- **`code` and `phase` carry most of the bytes.** At scale 4, decimals save 36–43% on `code` and 25–39% on `phase` (format P aside). The fourth digit adds 0.2–0.4 bytes to each.
-- **`doppler` depends on how the source encodes it.** Where it arrives as a short binary fraction or a single-precision value (SBF Meas3, BINEX, format P), `float64` is about as small as the decimal, or smaller. Elsewhere the decimal is 2.5–3 times smaller. RINEX 2.11 shows zero because the file carries no Doppler.
-- **`snr` is the one column where `float64` is usually smaller.** C/N₀ comes in coarse steps such as 0.25 or 1/16 dB-Hz, which are short binary fractions: as doubles they are mostly zero bytes, which BSS and zstd remove. The decimal multiplies them by 10⁴, which spreads them across the integer's low bytes. BINEX and format P are the exceptions. The column is small either way (0.4–1.4 bytes).
+- **`pseudorange_m` and `phase_cyc` carry most of the bytes.** At scale 4, decimals save 36–43% on `pseudorange_m` and 25–39% on `phase_cyc` (format P aside). The fourth digit adds 0.2–0.4 bytes to each.
+- **`doppler_hz` depends on how the source encodes it.** Where it arrives as a short binary fraction or a single-precision value (SBF Meas3, BINEX, format P), `float64` is about as small as the decimal, or smaller. Elsewhere the decimal is 2.5–3 times smaller. RINEX 2.11 shows zero because the file carries no Doppler.
+- **`cn0_dbhz` is the one column where `float64` is usually smaller.** C/N₀ comes in coarse steps such as 0.25 or 1/16 dB-Hz, which are short binary fractions: as doubles they are mostly zero bytes, which BSS and zstd remove. The decimal multiplies them by 10⁴, which spreads them across the integer's low bytes. BINEX and format P are the exceptions. The column is small either way (0.4–1.4 bytes).
 
 ## Parquet: whole file
 

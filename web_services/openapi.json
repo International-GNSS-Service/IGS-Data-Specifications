@@ -129,11 +129,11 @@
                 },
                 { "type": "null" }
               ],
-              "description": "List of observation properties to include. Defaults to all except doppler.",
-              "examples": ["code", "phase", "snr"],
+              "description": "List of observation properties to include. Defaults to all except doppler_hz.",
+              "examples": ["pseudorange_m", "phase_cyc", "cn0_dbhz"],
               "title": "Properties"
             },
-            "description": "List of observation properties to include. Defaults to all except doppler."
+            "description": "List of observation properties to include. Defaults to all except doppler_hz."
           },
           {
             "name": "constellations",
@@ -289,10 +289,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -409,10 +409,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -544,10 +544,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -682,10 +682,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -835,10 +835,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration_s`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -943,19 +943,19 @@
       },
       "Observation": {
         "properties": {
-          "phase": {
+          "phase_cyc": {
             "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Phase"
           },
-          "code": {
+          "pseudorange_m": {
             "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Code"
           },
-          "doppler": {
+          "doppler_hz": {
             "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Doppler"
           },
-          "snr": {
+          "cn0_dbhz": {
             "anyOf": [{ "type": "number" }, { "type": "null" }],
             "title": "Snr"
           },
@@ -970,10 +970,10 @@
         },
         "type": "object",
         "required": [
-          "phase",
-          "code",
-          "doppler",
-          "snr",
+          "phase_cyc",
+          "pseudorange_m",
+          "doppler_hz",
+          "cn0_dbhz",
           "constellation",
           "satellite"
         ],
@@ -983,18 +983,18 @@
         "type": "string",
         "enum": [
           "fcn",
-          "code",
-          "phase",
-          "snr",
-          "doppler",
+          "pseudorange_m",
+          "phase_cyc",
+          "cn0_dbhz",
+          "doppler_hz",
           "ssi",
           "epoch_flag",
           "epoch_frac_ps",
-          "clock_offset",
+          "clock_offset_s",
           "loss_of_lock",
           "half_cycle_ambiguity",
           "boc_tracking",
-          "lock_time"
+          "lock_time_s"
         ],
         "title": "ObservationProperty"
       },
@@ -1046,15 +1046,15 @@
         "type": "string",
         "enum": [
           "observation_count",
-          "code_count",
+          "pseudorange_count",
           "phase_count",
+          "doppler_count",
+          "cn0_count",
           "loss_of_lock_count",
           "first_epoch_gpst",
           "last_epoch_gpst",
           "integrity_hash",
-          "doppler_count",
-          "snr_count",
-          "snr"
+          "cn0_dbhz"
         ],
         "title": "SatelliteSignalAvailabilityProperty"
       },
@@ -1063,16 +1063,16 @@
         "enum": [
           "epoch_count",
           "observation_count",
-          "code_count",
+          "pseudorange_count",
           "phase_count",
+          "doppler_count",
+          "cn0_count",
           "loss_of_lock_count",
           "first_epoch_gpst",
           "last_epoch_gpst",
           "tracked_satellites",
           "integrity_hash",
-          "doppler_count",
-          "snr_count",
-          "snr"
+          "cn0_dbhz"
         ],
         "title": "SignalAvailabilityProperty"
       },

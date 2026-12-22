@@ -9,7 +9,7 @@ Signals are identified in context of their [`constellation`](./satellite-identif
 1. **`constellation` (String):** Canonical constellation identifier (see [Satellite Identifiers](./satellite-identifiers.md)).
 2. **`signal` (String):** Represents the **frequency band and tracking mode/attribute** (e.g., `1C`, `2W`, `5Q`).
 
-   In RINEX 3/4, observation codes are three characters (`tna`): observable type (`t ∈ {C, L, D, S}`), band digit (`n`), and attribute (`a`). Because the observation schema separates observable types into dedicated columns (`code`, `phase`, `doppler`, `snr`), the leading type character is dropped and `signal` stores only the band+attribute (`na`) pair.
+   In RINEX 3/4, observation codes are three characters (`tna`): observable type (`t ∈ {C, L, D, S}`), band digit (`n`), and attribute (`a`). Because the observation schema separates observable types into dedicated columns (`pseudorange_m`, `phase_cyc`, `doppler_hz`, `cn0_dbhz`), the leading type character is dropped and `signal` stores only the band+attribute (`na`) pair.
 
    > [!TIP]
    > For FDMA signals, the exact carrier frequency is determined by combining the band's base frequency and channel spacing below with the row's `fcn` column.
@@ -36,7 +36,7 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 | **`1W`** | L1   | `1575.42`       | Z-tracking and similar (AS on) | |
 | **`1Y`** | L1   | `1575.42`       | Y               |       |
 | **`1M`** | L1   | `1575.42`       | M               |       |
-| **`1N`** | L1   | `1575.42`       | Codeless        | No pseudorange (`code` is null). |
+| **`1N`** | L1   | `1575.42`       | Codeless        | No pseudorange (`pseudorange_m` is null). |
 | **`1R`** | L1   | `1575.42`       | M (RMP antenna) |       |
 | **`2C`** | L2   | `1227.60`       | C/A             |       |
 | **`2D`** | L2   | `1227.60`       | L1(C/A) + (P2-P1) (semi-codeless) | |
@@ -47,7 +47,7 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 | **`2W`** | L2   | `1227.60`       | Z-tracking and similar (AS on) | |
 | **`2Y`** | L2   | `1227.60`       | Y               |       |
 | **`2M`** | L2   | `1227.60`       | M               |       |
-| **`2N`** | L2   | `1227.60`       | Codeless        | No pseudorange (`code` is null). |
+| **`2N`** | L2   | `1227.60`       | Codeless        | No pseudorange (`pseudorange_m` is null). |
 | **`2R`** | L2   | `1227.60`       | M (RMP antenna) |       |
 | **`5I`** | L5   | `1176.45`       | I               |       |
 | **`5Q`** | L5   | `1176.45`       | Q               |       |
@@ -192,7 +192,7 @@ The following tables define the canonical `signal` codes, frequency bands, carri
 
 ## RINEX Normalization
 
-Producers MUST strip the leading observable type (`C`, `L`, `D`, `S`) from RINEX 3/4 observation codes and route each value to its corresponding measurement column (`code`, `phase`, `doppler`, `snr`) under the canonical `signal` code above.
+Producers MUST strip the leading observable type (`C`, `L`, `D`, `S`) from RINEX 3/4 observation codes and route each value to its corresponding measurement column (`pseudorange_m`, `phase_cyc`, `doppler_hz`, `cn0_dbhz`) under the canonical `signal` code above.
 
 - **RINEX `X` pseudo-observations** (receiver channel numbers) are not stored as signals.
 - **RINEX 2.11** observation codes lack an attribute character and MUST be resolved to a concrete `signal` code at ingest per Appendix A of the [Observations Schema](../schemas/observations/v1/observation-spec.md#appendix-a-rinex-2-11-signal-code-mapping).
