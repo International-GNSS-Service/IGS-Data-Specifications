@@ -81,11 +81,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the requested time window (GPS Time).",
+              "description": "Inclusive start of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the requested time window (GPS Time).",
-            "example": "2024-01-01T00:00:00Z"
+            "description": "Inclusive start of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+            "example": "2024-01-01T00:00:00"
           },
           {
             "name": "end_datetime",
@@ -94,11 +94,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the requested time window (GPS Time).",
+              "description": "Exclusive end of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the requested time window (GPS Time).",
-            "example": "2024-01-01T01:00:00Z"
+            "description": "Exclusive end of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+            "example": "2024-01-01T01:00:00"
           },
           {
             "name": "sampling_rate",
@@ -242,11 +242,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the query time window (GPS Time).",
-              "examples": ["2026-02-24T00:00:00Z"],
+              "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-24T00:00:00"],
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the query time window (GPS Time)."
+            "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "end_datetime",
@@ -255,11 +255,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the query time window (GPS Time).",
-              "examples": ["2026-02-25T00:00:00Z"],
+              "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-25T00:00:00"],
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the query time window (GPS Time)."
+            "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "station_id",
@@ -289,10 +289,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -344,11 +344,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the query time window (GPS Time).",
-              "examples": ["2026-02-24T00:00:00Z"],
+              "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-24T00:00:00"],
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the query time window (GPS Time)."
+            "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "end_datetime",
@@ -357,11 +357,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the query time window (GPS Time).",
-              "examples": ["2026-02-25T00:00:00Z"],
+              "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-25T00:00:00"],
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the query time window (GPS Time)."
+            "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "station_id",
@@ -409,10 +409,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -464,11 +464,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the query time window (GPS Time).",
-              "examples": ["2026-02-24T00:00:00Z"],
+              "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-24T00:00:00"],
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the query time window (GPS Time)."
+            "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "end_datetime",
@@ -477,11 +477,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the query time window (GPS Time).",
-              "examples": ["2026-02-25T00:00:00Z"],
+              "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-25T00:00:00"],
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the query time window (GPS Time)."
+            "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "station_id",
@@ -544,10 +544,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -599,11 +599,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the query time window (GPS Time).",
-              "examples": ["2026-02-24T00:00:00Z"],
+              "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-24T00:00:00"],
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the query time window (GPS Time)."
+            "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "end_datetime",
@@ -612,11 +612,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the query time window (GPS Time).",
-              "examples": ["2026-02-25T00:00:00Z"],
+              "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-25T00:00:00"],
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the query time window (GPS Time)."
+            "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "station_id",
@@ -682,10 +682,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -737,11 +737,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Inclusive start of the query time window (GPS Time).",
-              "examples": ["2026-02-24T00:00:00Z"],
+              "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-24T00:00:00"],
               "title": "Start Datetime"
             },
-            "description": "Inclusive start of the query time window (GPS Time)."
+            "description": "Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "end_datetime",
@@ -750,11 +750,11 @@
             "schema": {
               "type": "string",
               "format": "date-time",
-              "description": "Exclusive end of the query time window (GPS Time).",
-              "examples": ["2026-02-25T00:00:00Z"],
+              "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+              "examples": ["2026-02-25T00:00:00"],
               "title": "End Datetime"
             },
-            "description": "Exclusive end of the query time window (GPS Time)."
+            "description": "Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST."
           },
           {
             "name": "station_id",
@@ -835,10 +835,10 @@
                 },
                 { "type": "null" }
               ],
-              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
+              "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null.",
               "title": "Properties"
             },
-            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
+            "description": "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the grain's dimensions) are always returned. When omitted, all columns are returned. Optional columns the server does not compute are null."
           }
         ],
         "responses": {
@@ -920,8 +920,8 @@
           "epoch_count",
           "observation_count",
           "loss_of_lock_count",
-          "first_epoch",
-          "last_epoch",
+          "first_epoch_gpst",
+          "last_epoch_gpst",
           "tracked_satellites",
           "tracked_signals",
           "integrity_hash",
@@ -1035,8 +1035,8 @@
           "epoch_count",
           "observation_count",
           "loss_of_lock_count",
-          "first_epoch",
-          "last_epoch",
+          "first_epoch_gpst",
+          "last_epoch_gpst",
           "tracked_signals",
           "integrity_hash"
         ],
@@ -1049,8 +1049,8 @@
           "code_count",
           "phase_count",
           "loss_of_lock_count",
-          "first_epoch",
-          "last_epoch",
+          "first_epoch_gpst",
+          "last_epoch_gpst",
           "integrity_hash",
           "doppler_count",
           "snr_count",
@@ -1066,8 +1066,8 @@
           "code_count",
           "phase_count",
           "loss_of_lock_count",
-          "first_epoch",
-          "last_epoch",
+          "first_epoch_gpst",
+          "last_epoch_gpst",
           "tracked_satellites",
           "integrity_hash",
           "doppler_count",
@@ -1082,8 +1082,8 @@
           "epoch_count",
           "observation_count",
           "loss_of_lock_count",
-          "first_epoch",
-          "last_epoch",
+          "first_epoch_gpst",
+          "last_epoch_gpst",
           "tracked_constellations",
           "integrity_hash",
           "satellites_per_epoch"

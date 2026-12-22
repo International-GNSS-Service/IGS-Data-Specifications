@@ -60,5 +60,5 @@ When an `integrity_hash` conflict is localized, agents SHOULD utilize the requir
 - **`observation_count` Matches:** Indicates value corruption (e.g., floating-point truncation, incorrect scaling) rather than missing telemetry.
 - **Missing or extra rows at a finer grain, or `tracked_constellations`, `tracked_satellites`, or `tracked_signals` list differences:** Indicate issues on one node handling specific constellation(s), satellite(s), or signal(s).
 - **Presence count mismatch (`code_count`, `phase_count`):** Indicates one node dropped or nulled code or phase observations, e.g., by handling missing-value markers differently.
-- **`first_epoch` or `last_epoch` Mismatch:** Indicates one node is missing data at the start or end of the bin (e.g., a truncated file or a late arrival not yet ingested).
+- **`first_epoch_gpst` or `last_epoch_gpst` Mismatch:** Indicates one node is missing data at the start or end of the bin (e.g., a truncated file or a late arrival not yet ingested).
 - **`loss_of_lock_count` Mismatch:** Indicates a divergence in interpreting receiver health flags or RINEX Loss-of-Lock Indicator (LLI) bits.

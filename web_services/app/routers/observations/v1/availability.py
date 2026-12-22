@@ -16,8 +16,8 @@ class StationAvailabilityProperty(str, Enum):
     epoch_count = "epoch_count"
     observation_count = "observation_count"
     loss_of_lock_count = "loss_of_lock_count"
-    first_epoch = "first_epoch"
-    last_epoch = "last_epoch"
+    first_epoch_gpst = "first_epoch_gpst"
+    last_epoch_gpst = "last_epoch_gpst"
     tracked_constellations = "tracked_constellations"
     integrity_hash = "integrity_hash"
     satellites_per_epoch = "satellites_per_epoch"
@@ -27,8 +27,8 @@ class ConstellationAvailabilityProperty(str, Enum):
     epoch_count = "epoch_count"
     observation_count = "observation_count"
     loss_of_lock_count = "loss_of_lock_count"
-    first_epoch = "first_epoch"
-    last_epoch = "last_epoch"
+    first_epoch_gpst = "first_epoch_gpst"
+    last_epoch_gpst = "last_epoch_gpst"
     tracked_satellites = "tracked_satellites"
     tracked_signals = "tracked_signals"
     integrity_hash = "integrity_hash"
@@ -40,8 +40,8 @@ class SatelliteAvailabilityProperty(str, Enum):
     epoch_count = "epoch_count"
     observation_count = "observation_count"
     loss_of_lock_count = "loss_of_lock_count"
-    first_epoch = "first_epoch"
-    last_epoch = "last_epoch"
+    first_epoch_gpst = "first_epoch_gpst"
+    last_epoch_gpst = "last_epoch_gpst"
     tracked_signals = "tracked_signals"
     integrity_hash = "integrity_hash"
 
@@ -52,8 +52,8 @@ class SignalAvailabilityProperty(str, Enum):
     code_count = "code_count"
     phase_count = "phase_count"
     loss_of_lock_count = "loss_of_lock_count"
-    first_epoch = "first_epoch"
-    last_epoch = "last_epoch"
+    first_epoch_gpst = "first_epoch_gpst"
+    last_epoch_gpst = "last_epoch_gpst"
     tracked_satellites = "tracked_satellites"
     integrity_hash = "integrity_hash"
     doppler_count = "doppler_count"
@@ -66,8 +66,8 @@ class SatelliteSignalAvailabilityProperty(str, Enum):
     code_count = "code_count"
     phase_count = "phase_count"
     loss_of_lock_count = "loss_of_lock_count"
-    first_epoch = "first_epoch"
-    last_epoch = "last_epoch"
+    first_epoch_gpst = "first_epoch_gpst"
+    last_epoch_gpst = "last_epoch_gpst"
     integrity_hash = "integrity_hash"
     doppler_count = "doppler_count"
     snr_count = "snr_count"
@@ -85,15 +85,15 @@ ResolutionQuery = Annotated[
 StartQuery = Annotated[
     datetime,
     Query(
-        description="Inclusive start of the query time window (GPS Time).",
-        examples=["2026-02-24T00:00:00Z"],
+        description="Inclusive start of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+        examples=["2026-02-24T00:00:00"],
     ),
 ]
 EndQuery = Annotated[
     datetime,
     Query(
-        description="Exclusive end of the query time window (GPS Time).",
-        examples=["2026-02-25T00:00:00Z"],
+        description="Exclusive end of the query time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+        examples=["2026-02-25T00:00:00"],
     ),
 ]
 StationIdQuery = Annotated[
@@ -103,7 +103,7 @@ StationIdQuery = Annotated[
     ),
 ]
 PROPERTIES_DESCRIPTION = (
-    "Columns of this grain to return. Key columns (`station_id`, `time_bin`, "
+    "Columns of this grain to return. Key columns (`station_id`, `time_bin_gpst`, "
     "`bin_duration`, and the grain's dimensions) are always returned. When omitted, "
     "all columns are returned. Optional columns the server does not compute are null."
 )
@@ -136,6 +136,12 @@ RESPONSES = {
 
 
 router = APIRouter(tags=["observations"])
+
+# For all availability endpoints below: convert timezone-aware caller bounds
+# to naive GPST (applying offset + leap seconds) and treat naive bounds directly
+# as GPST. Filter time_bin_gpst with the resulting naive GPST literals rather
+# than casting the column, so partition pruning and statistics pushdown remain
+# intact.
 
 
 @router.get(
