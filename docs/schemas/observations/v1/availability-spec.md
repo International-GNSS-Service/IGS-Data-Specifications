@@ -86,24 +86,27 @@ Every table carries the key columns of its grain:
 | Column          | Type            | Grains                                             | Description                                                                                                                                             |
 | --------------- | --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `station_id`    | `string`        | all                                                | The canonical 9-character IGS station identifier (e.g., `ALGO00CAN`).                                                                                         |
-| `time_bin`      | `timestamp(us)` | all                                                | The start of the time bin in GPS Time (e.g., `2024-01-01 12:05:00`).                                                                                          |
+| `time_bin_gpst` | `timestamp(us)` | all                                                | The start of the time bin in GPS Time, stored as a naive `timestamp(us)` with no timezone adjustment (e.g., `2024-01-01 12:05:00`).                                        |
 | `bin_duration`  | `int32`         | all                                                | The duration of the time bin in seconds (`300`, `3600`, or `86400`). Constant within a table; retained so that rows are self-describing when exchanged. |
 | `constellation` | `string`        | constellation, satellite, signal, satellite signal | Canonical constellation identifier.                                                                                                             |
 | `satellite`     | `int32`         | satellite, satellite signal                        | Logical broadcast index within the constellation.                                                                                                          |
 | `signal`        | `string`        | signal, satellite signal                           | Canonical signal identifier (band + attribute, e.g., `1C`).                                                                                                 |
 
-`constellation`, `satellite`, and `signal` use the canonical values of the [observation schema](./observation-spec.md), [Satellite Identifiers](../../../conventions/satellite-identifiers.md), and [Signal Identifiers](../../../conventions/signal-identifiers.md). Key columns are always required.
+> [!NOTE]
+> - Key columns are always required.
+> - `constellation`, `satellite`, and `signal` use the canonical values of the [observation schema](./observation-spec.md), [Satellite Identifiers](../../../conventions/satellite-identifiers.md), and [Signal Identifiers](../../../conventions/signal-identifiers.md).
+> - Timestamp columns (`time_bin_gpst`, `first_epoch_gpst`, `last_epoch_gpst`) follow [Time Representation](../../../conventions/time-representation.md) and are stored as naive `timestamp(us)` values with no timezone adjustment.
 
 ### 4.2 Time Bins
 
 Bins are aligned to the GPS day: every GPS day starts a bin at every duration, and all tables of the same duration share the same bin boundaries. A `_1d` bin is exactly one GPS day, matching daily RINEX files.
 
-All bins are **half-open intervals: `[time_bin, time_bin + bin_duration)`**.
+All bins are **half-open intervals: `[time_bin_gpst, time_bin_gpst + bin_duration)`**.
 
-- **Inclusive start:** Observations occurring exactly on the `time_bin` timestamp are **included** in that bin.
+- **Inclusive start:** Observations occurring exactly on the `time_bin_gpst` timestamp are **included** in that bin.
 - **Exclusive end:** Observations occurring exactly on the closing boundary are **excluded** from that bin and belong to the next one.
 
-For a 5-minute `time_bin` of `2024-01-01 12:00:00`:
+For a 5-minute `time_bin_gpst` of `2024-01-01 12:00:00`:
 
 - An observation at `12:00:00.000` belongs in this bin.
 - An observation at `12:04:59.999` belongs in this bin.
@@ -115,7 +118,7 @@ This rule guarantees that when bins roll up into longer windows, no observation 
 
 - **Counts** are `int64`.
 - **Lists** hold distinct values sorted in ascending order (numeric order for integers, byte order for strings), so that equal sets always compare as equal lists across data centers.
-- **Epochs** are distinct observation timestamps (`epoch`, `epoch_frac_ps`).
+- **Epochs** are distinct observation timestamps (`epoch_gpst`, `epoch_frac_ps`).
 - **Missing values.** Null is the only representation of a missing value, as in the [observation schema](./observation-spec.md#46-missing-invalid-and-zero-values). Every column that is not required is nullable. An optional column is null when the implementation does not compute it. Zero is a value: a count of `0` means none were observed, never "not computed".
 
 ### 4.4 Shared Types
@@ -162,7 +165,7 @@ Each grain lists its key and its non-key columns. Key columns are defined in [§
 
 ### 6.1 Station Availability
 
-Key: `(station_id, time_bin, bin_duration)`
+Key: `(station_id, time_bin_gpst, bin_duration)`
 
 |                          |             5m            |             1h            |             1d            |
 | ------------------------ | :-----------------------: | :-----------------------: | :-----------------------: |
@@ -174,15 +177,15 @@ Key: `(station_id, time_bin, bin_duration)`
 | `epoch_count`            | `int64`         | **Yes**  | Time-additive  | Distinct observation epochs in the bin.                                                 |
 | `observation_count`      | `int64`         | **Yes**  | Additive       | Observation rows in the bin.                                                            |
 | `loss_of_lock_count`     | `int64`         | **Yes**  | Additive       | Rows where `loss_of_lock` is `true`.                                                    |
-| `first_epoch`            | `timestamp(us)` | **Yes**  | Mergeable      | Earliest observation epoch in the bin.                                                  |
-| `last_epoch`             | `timestamp(us)` | **Yes**  | Mergeable      | Latest observation epoch in the bin.                                                    |
+| `first_epoch_gpst`       | `timestamp(us)` | **Yes**  | Mergeable      | Earliest observation epoch in the bin (naive `timestamp(us)`).                          |
+| `last_epoch_gpst`        | `timestamp(us)` | **Yes**  | Mergeable      | Latest observation epoch in the bin (naive `timestamp(us)`).                            |
 | `tracked_constellations` | `list<string>`  | **Yes**  | Mergeable      | Distinct constellations present in the bin (e.g., `['E', 'G', 'R']`).                   |
 | `integrity_hash`         | `int64`         | **Yes**  | Mergeable      | XOR of the [integrity hashes](./integrity-hash.md) of all observation rows in the bin.  |
 | `satellites_per_epoch`   | `stats`         | No       | Time-mergeable | Distribution over epochs of the number of satellites with at least one observation row. |
 
 ### 6.2 Constellation Availability
 
-Key: `(station_id, time_bin, bin_duration, constellation)`
+Key: `(station_id, time_bin_gpst, bin_duration, constellation)`
 
 |                          |                5m               |                1h               |                1d               |
 | ------------------------ | :-----------------------------: | :-----------------------------: | :-----------------------------: |
@@ -194,8 +197,8 @@ Key: `(station_id, time_bin, bin_duration, constellation)`
 | `epoch_count`           | `int64`         | **Yes**  | Time-additive  | Distinct epochs in the bin with at least one row for the constellation.                             |
 | `observation_count`     | `int64`         | **Yes**  | Additive       | Observation rows for the constellation in the bin.                                                  |
 | `loss_of_lock_count`    | `int64`         | **Yes**  | Additive       | Rows where `loss_of_lock` is `true`.                                                                |
-| `first_epoch`           | `timestamp(us)` | **Yes**  | Mergeable      | Earliest epoch in the bin with a row for the constellation.                                         |
-| `last_epoch`            | `timestamp(us)` | **Yes**  | Mergeable      | Latest epoch in the bin with a row for the constellation.                                           |
+| `first_epoch_gpst`      | `timestamp(us)` | **Yes**  | Mergeable      | Earliest epoch in the bin with a row for the constellation (naive `timestamp(us)`).                 |
+| `last_epoch_gpst`       | `timestamp(us)` | **Yes**  | Mergeable      | Latest epoch in the bin with a row for the constellation (naive `timestamp(us)`).                   |
 | `tracked_satellites`    | `list<int32>`   | **Yes**  | Mergeable      | Distinct satellites tracked in the bin (e.g., `[1, 14, 21]`).                                       |
 | `tracked_signals`       | `list<string>`  | **Yes**  | Mergeable      | Distinct signals tracked in the bin (e.g., `['1C', '2W', '5Q']`).                                   |
 | `integrity_hash`        | `int64`         | **Yes**  | Mergeable      | XOR of the integrity hashes of the constellation's observation rows.                                |
@@ -204,7 +207,7 @@ Key: `(station_id, time_bin, bin_duration, constellation)`
 
 ### 6.3 Satellite Availability
 
-Key: `(station_id, time_bin, bin_duration, constellation, satellite)`
+Key: `(station_id, time_bin_gpst, bin_duration, constellation, satellite)`
 
 |                          |              5m             |              1h             |              1d             |
 | ------------------------ | :-------------------------: | :-------------------------: | :-------------------------: |
@@ -216,14 +219,14 @@ Key: `(station_id, time_bin, bin_duration, constellation, satellite)`
 | `epoch_count`        | `int64`         | **Yes**  | Time-additive | Distinct epochs in the bin with at least one row for the satellite. |
 | `observation_count`  | `int64`         | **Yes**  | Additive      | Observation rows for the satellite in the bin.                      |
 | `loss_of_lock_count` | `int64`         | **Yes**  | Additive      | Rows where `loss_of_lock` is `true`.                                |
-| `first_epoch`        | `timestamp(us)` | **Yes**  | Mergeable     | Earliest epoch in the bin with a row for the satellite.             |
-| `last_epoch`         | `timestamp(us)` | **Yes**  | Mergeable     | Latest epoch in the bin with a row for the satellite.               |
+| `first_epoch_gpst`   | `timestamp(us)` | **Yes**  | Mergeable     | Earliest epoch in the bin with a row for the satellite (naive `timestamp(us)`).     |
+| `last_epoch_gpst`    | `timestamp(us)` | **Yes**  | Mergeable     | Latest epoch in the bin with a row for the satellite (naive `timestamp(us)`).       |
 | `tracked_signals`    | `list<string>`  | **Yes**  | Mergeable     | Distinct signals tracked for the satellite in the bin.              |
 | `integrity_hash`     | `int64`         | **Yes**  | Mergeable     | XOR of the integrity hashes of the satellite's observation rows.    |
 
 ### 6.4 Signal Availability
 
-Key: `(station_id, time_bin, bin_duration, constellation, signal)`
+Key: `(station_id, time_bin_gpst, bin_duration, constellation, signal)`
 
 |                          |            5m            |            1h            |            1d            |
 | ------------------------ | :----------------------: | :----------------------: | :----------------------: |
@@ -237,8 +240,8 @@ Key: `(station_id, time_bin, bin_duration, constellation, signal)`
 | `code_count`         | `int64`         | **Yes**  | Additive      | Rows with non-null `code`.                                       |
 | `phase_count`        | `int64`         | **Yes**  | Additive      | Rows with non-null `phase`.                                      |
 | `loss_of_lock_count` | `int64`         | **Yes**  | Additive      | Rows where `loss_of_lock` is `true`.                             |
-| `first_epoch`        | `timestamp(us)` | **Yes**  | Mergeable     | Earliest epoch in the bin with a row for the signal.             |
-| `last_epoch`         | `timestamp(us)` | **Yes**  | Mergeable     | Latest epoch in the bin with a row for the signal.               |
+| `first_epoch_gpst`   | `timestamp(us)` | **Yes**  | Mergeable     | Earliest epoch in the bin with a row for the signal (naive `timestamp(us)`).     |
+| `last_epoch_gpst`    | `timestamp(us)` | **Yes**  | Mergeable     | Latest epoch in the bin with a row for the signal (naive `timestamp(us)`).       |
 | `tracked_satellites` | `list<int32>`   | **Yes**  | Mergeable     | Distinct satellites that tracked the signal in the bin.          |
 | `integrity_hash`     | `int64`         | **Yes**  | Mergeable     | XOR of the integrity hashes of the signal's observation rows.    |
 | `doppler_count`      | `int64`         | No       | Additive      | Rows with non-null `doppler`.                                    |
@@ -249,7 +252,7 @@ Presence counts follow the observation schema's [null rules](./observation-spec.
 
 ### 6.5 Satellite Signal Availability
 
-Key: `(station_id, time_bin, bin_duration, constellation, satellite, signal)`
+Key: `(station_id, time_bin_gpst, bin_duration, constellation, satellite, signal)`
 
 |                          |                 5m                 |                 1h                 |                 1d                 |
 | ------------------------ | :--------------------------------: | :--------------------------------: | :--------------------------------: |
@@ -264,8 +267,8 @@ The finest grain. The observation row key is unique, so `observation_count` is a
 | `code_count`         | `int64`         | **Yes**  | Additive  | Rows with non-null `code`.                                                   |
 | `phase_count`        | `int64`         | **Yes**  | Additive  | Rows with non-null `phase`.                                                  |
 | `loss_of_lock_count` | `int64`         | **Yes**  | Additive  | Rows where `loss_of_lock` is `true`.                                         |
-| `first_epoch`        | `timestamp(us)` | **Yes**  | Mergeable | Earliest epoch in the bin with a row for the satellite signal.               |
-| `last_epoch`         | `timestamp(us)` | **Yes**  | Mergeable | Latest epoch in the bin with a row for the satellite signal.                 |
+| `first_epoch_gpst`   | `timestamp(us)` | **Yes**  | Mergeable | Earliest epoch in the bin with a row for the satellite signal (naive `timestamp(us)`). |
+| `last_epoch_gpst`    | `timestamp(us)` | **Yes**  | Mergeable | Latest epoch in the bin with a row for the satellite signal (naive `timestamp(us)`).   |
 | `integrity_hash`     | `int64`         | **Yes**  | Mergeable | XOR of the integrity hashes of the satellite signal's observation rows.      |
 | `doppler_count`      | `int64`         | No       | Additive  | Rows with non-null `doppler`.                                                |
 | `snr_count`          | `int64`         | No       | Additive  | Rows with non-null `snr`.                                                    |
@@ -277,14 +280,14 @@ Availability tables are a function of the stored observation table, equivalent t
 
 The following approach is recommended (non-normative):
 
-- **Recompute affected bins.** Determine the affected (station, bin) pairs from the source tables' change metadata: the partition values and file-level `station_id` and `epoch` bounds of data and delete files added since the last processed snapshot. Recompute each affected bin completely from the stored rows rather than applying deltas. Complete recomputation is idempotent and safe to retry.
+- **Recompute affected bins.** Determine the affected (station, bin) pairs from the source tables' change metadata: the partition values and file-level `station_id` and `epoch_gpst` bounds of data and delete files added since the last processed snapshot. Recompute each affected bin completely from the stored rows rather than applying deltas. Complete recomputation is idempotent and safe to retry.
 - **Remove emptied bins.** A bin whose observation rows have all been deleted MUST have its availability rows removed at every grain.
 - **Record the source state.** Each commit to an availability table records the source table snapshots it reflects (e.g., as snapshot properties). A restarted computation resumes from them, and consumers can determine which source state the availability tables describe.
 - **Expose freshness.** Availability lags ingest by the computation cadence. Implementations should expose the most recent complete bin per table (a watermark) through the discovery interface, so that clients can distinguish data that is absent from data that is not yet reflected.
 
 ## 8. Consistency Invariants
 
-For every `(station_id, time_bin, bin_duration)`, among tables of the same bin duration, where the columns compared are non-null on both sides:
+For every `(station_id, time_bin_gpst, bin_duration)`, among tables of the same bin duration, where the columns compared are non-null on both sides:
 
 - **Additive columns** of every coarser grain MUST equal the `SUM` over the matching rows of any finer grain that is materialized at the same bin duration.
 - **Lists** MUST equal the distinct sorted values in the matching finer rows (e.g., `satellite_availability.tracked_signals` is the distinct `signal` values of the satellite's rows).

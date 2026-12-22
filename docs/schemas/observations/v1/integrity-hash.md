@@ -28,7 +28,7 @@ The resulting hash is stored as `integrity_hash` in the [GNSS Observation Availa
 
 The hash is sensitive to:
 
-- Epoch time (`epoch` + `epoch_frac_ps`)
+- Epoch time (`epoch_gpst` + `epoch_frac_ps`)
 - Satellite identity (`constellation` + `satellite` — see [Satellite Identifiers](../../../conventions/satellite-identifiers.md))
 - Signal code (`signal` — see [Signal Identifiers](../../../conventions/signal-identifiers.md))
 - Measurements: `code`, `phase`, `doppler`, `snr`
@@ -69,11 +69,11 @@ Fields are ordered from largest (`int64`) to smallest (`uint8`) so each is natur
 
 | Byte Offset | Field              | Type       | Size     | Description                                                                                                                                                         |
 | :---------- | :----------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | The integer microsecond value of the [`epoch`](./observation-spec.md#42-time--synchronization) column (a GPS Time timestamp, no leap-second conversion).          |
+| `0–7`       | **Epoch**          | `int64`    | 8 bytes  | The integer microsecond value of the [`epoch_gpst`](./observation-spec.md#42-time--synchronization) column (a naive GPS Time timestamp, no leap-second conversion).          |
 | `8–15`      | **Pseudorange**    | `int64`    | 8 bytes  | Scaled pseudorange — see [§3.3](#33-measurement-encoding).                                                                                                          |
 | `16–23`     | **Phase**          | `int64`    | 8 bytes  | Scaled carrier phase — see [§3.3](#33-measurement-encoding).                                                                                                        |
 | `24–31`     | **Doppler**        | `int64`    | 8 bytes  | Scaled Doppler — see [§3.3](#33-measurement-encoding). |
-| `32–35`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported. |
+| `32–35`     | **Epoch Fraction** | `int32`    | 4 bytes  | Picosecond remainder within the microsecond of `epoch_gpst` (see [observation schema](./observation-spec.md#42-time--synchronization)). Set to `0` if unsupported. |
 | `36–39`     | **SNR**            | `int32`    | 4 bytes  | Scaled SNR — see [§3.3](#33-measurement-encoding). |
 | `40–43`     | **Signal Code**    | `[4]byte`  | 4 bytes  | Canonical signal identifier per [Signal Identifiers](../../../conventions/signal-identifiers.md), encoded as ASCII and right-padded with null bytes (`\x00`, e.g., `1C\x00\x00`). |
 | `44–47`     | **Satellite**      | `int32`    | 4 bytes  | Logical broadcast index, matching the [`satellite`](./observation-spec.md#43-observation-dimensions) column. See [Satellite Identifiers](../../../conventions/satellite-identifiers.md). |
@@ -127,7 +127,7 @@ Complete mapping from [observation schema](./observation-spec.md) columns to the
 | Schema column          | Payload location | Included |
 | :--------------------- | :--------------- | :------- |
 | `station_id`           | —                | No       |
-| `epoch`                | bytes `0–7`      | Yes      |
+| `epoch_gpst`           | bytes `0–7`      | Yes      |
 | `epoch_frac_ps`        | bytes `32–35`    | Yes      |
 | `clock_offset`         | —                | No       |
 | `constellation`        | bytes `52–53`    | Yes      |
@@ -238,10 +238,10 @@ def _scale(value: Decimal | None, int_range: tuple[int, int]) -> int:
     return scaled
 
 def generate_integrity_hash(
-    epoch_us: int,           # integer microsecond value of the epoch column
+    epoch_us: int,           # integer microsecond value of the epoch_gpst column
     pseudorange: Decimal | None,  # metres
     phase: Decimal | None,        # cycles
-    epoch_frac_ps: int,      # picosecond remainder within epoch microsecond
+    epoch_frac_ps: int,      # picosecond remainder within epoch_gpst microsecond
     doppler: Decimal | None,      # Hz
     snr: Decimal | None,          # dB-Hz
     signal_code: bytes,      # up to 4 bytes (e.g., b'1C')
@@ -255,7 +255,7 @@ def generate_integrity_hash(
 
     Format breakdown (64 bytes, Little-Endian):
       '<'   : Little-Endian
-      'q'x4 : int64 x4 (32 bytes) - epoch, pseudorange, phase, doppler
+      'q'x4 : int64 x4 (32 bytes) - epoch_gpst, pseudorange, phase, doppler
       'i'x2 : int32 x2 (8 bytes)  - epoch_frac_ps, snr
       '4s'  : [4]byte  (4 bytes)  - Signal code string
       'i'   : int32    (4 bytes)  - Logical broadcast index (satellite)

@@ -58,7 +58,7 @@ Longer windows (weeks, months, years) are not served. Clients compute them from 
 
 ### Property selection
 
-Key columns (`station_id`, `time_bin`, `bin_duration`, and the dimensions of the endpoint's grain) are always returned. `properties` selects among the other columns of the grain, as listed in the [Availability Schema](../../schemas/observations/v1/availability-spec.md#6-table-definitions). Naming a column of another grain is a validation error (`422`).
+Key columns (`station_id`, `time_bin_gpst`, `bin_duration`, and the dimensions of the endpoint's grain) are always returned. `properties` selects among the other columns of the grain, as listed in the [Availability Schema](../../schemas/observations/v1/availability-spec.md#6-table-definitions). Naming a column of another grain is a validation error (`422`).
 
 Optional columns the server does not compute are returned as null ([§4.3](../../schemas/observations/v1/availability-spec.md#43-values)), whether or not they are named in `properties`.
 

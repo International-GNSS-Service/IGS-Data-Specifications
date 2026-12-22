@@ -69,13 +69,13 @@ def get_observations(
     ),
     start_datetime: datetime = Query(
         ...,
-        description="Inclusive start of the requested time window (GPS Time).",
-        example="2024-01-01T00:00:00Z",
+        description="Inclusive start of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+        example="2024-01-01T00:00:00",
     ),
     end_datetime: datetime = Query(
         ...,
-        description="Exclusive end of the requested time window (GPS Time).",
-        example="2024-01-01T01:00:00Z",
+        description="Exclusive end of the requested time window. Timezone-aware values are converted to GPST; naive values are interpreted as GPST.",
+        example="2024-01-01T01:00:00",
     ),
     sampling_rate: Optional[int] = Query(
         None, description="Sample rate in seconds.", gt=0, example=30
@@ -104,3 +104,7 @@ def get_observations(
 ):
     """Fetches a time-bounded stream of GNSS observations for a single station.
     Supports Apache Arrow streaming, Apache Parquet as well as RINEX generation via HTTP Content Negotiation (`Accept` header)."""
+    # Convert timezone-aware caller bounds to naive GPST (applying offset + leap
+    # seconds) and treat naive bounds directly as GPST. Filter epoch_gpst with
+    # the resulting naive GPST literals rather than casting the column, so
+    # partition pruning and statistics pushdown remain intact.

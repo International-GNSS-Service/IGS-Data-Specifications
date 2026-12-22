@@ -18,7 +18,7 @@ Instead of a "wide" structure where a single row contains an epoch and dozens of
 
 Each record is uniquely identified by the compound dimension:
 
-`(station_id, epoch, constellation, satellite, signal)`
+`(station_id, epoch_gpst, constellation, satellite, signal)`
 
 ## 3. Scope
 
@@ -46,12 +46,12 @@ Currently, this specification uses a single, global identifier for spatial origi
 
 ### 4.2 Time & Synchronization
 
-Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis.
+Time is strictly defined in GPS Time to avoid UTC leap-second anomalies during time-series analysis. Following [Time Representation](../../../conventions/time-representation.md), `epoch_gpst` is stored as a naive `timestamp(us)` with no timezone adjustment.
 
-| Field           | Type              | Required | Description                                                                                                                                                         |
-| --------------- | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `epoch`         | `timestamp(us)`   | **Yes**  | The base timestamp in GPS Time (microsecond precision aligned with Iceberg/Arrow, e.g., `2026-02-24 00:00:00.000000`).                                              |
-| `epoch_frac_ps` | `int32`           | **Yes**  | Picosecond remainder within the microsecond of `epoch` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02. |
+| Field           | Type              | Required | Description                                                                                                                                                               |
+| --------------- | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epoch_gpst`    | `timestamp(us)`   | **Yes**  | The base timestamp in GPS Time, stored as a naive `timestamp(us)` with no timezone adjustment (e.g., `2026-02-24 00:00:00.000000`).                                       |
+| `epoch_frac_ps` | `int32`           | **Yes**  | Picosecond remainder within the microsecond of `epoch_gpst` (range: `0–999,999`). Ensures lossless compatibility with the picosecond precision introduced in RINEX 4.02.  |
 | `clock_offset`  | `decimal(15, 12)` | No       | Receiver clock offset in seconds, if calculated/provided by the receiver: a quantum of 1 ps (RINEX's `F15.12` resolution), range ±1000 s. See [Fixed-point measurements](#fixed-point-measurements). |
 
 ### 4.3 Observation Dimensions
@@ -142,7 +142,7 @@ These rules govern data exchanged in this schema, in any encoding this specifica
 
 ### 4.7 Vendor-Defined Fields
 
-Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
+Data centers MAY add vendor-defined fields in an `x_{vendor}` struct under the rules of [Schema Extensibility](../../README.md#schema-extensibility). They are not part of the row key `(station_id, epoch_gpst, constellation, satellite, signal)` or of the [Integrity Hash](./integrity-hash.md), and a row with every vendor-defined field null is a complete observation.
 
 ---
 

@@ -50,6 +50,8 @@ project:
           title: Satellite Identifiers
         - file: conventions/signal-identifiers.md
           title: Signal Identifiers
+        - file: conventions/time-representation.md
+          title: Time Representation
         - file: conventions/vendor-identifiers.md
           title: Vendor Identifiers
     - file: schemas/README.md
